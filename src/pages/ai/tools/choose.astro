@@ -1,0 +1,29 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import ToolNav from '~/components/reisun/ai/ToolNav.astro';
+import Filters from '~/components/reisun/ai/Filters.astro';
+import PlanRows from '~/components/reisun/ai/PlanRows.astro';
+import { products } from '~/utils/catalog/site';
+---
+
+<AiLayout title="订阅选购助手" description="根据预算、适用地区和首次开通或续费资格查找匹配套餐。无匹配时不强推。" index>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '选购助手' }]} /><h1>订阅选购助手</h1>
+    <p class="stellar-lead">先排除不符合地区和资格的商品，再考虑预算。未知价格不会被当作零，且不会默认推荐最高档。</p>
+    <stellar-filters data-require-eligibility
+      ><Filters /><PlanRows products={products} interactive recommendable /></stellar-filters
+    >
+    <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="选购判断参考">
+      <table>
+        <caption>无脚本也可按下列条件判断</caption><thead
+          ><tr><th scope="col">你的情况</th><th scope="col">下一步</th></tr></thead
+        ><tbody>
+          <tr><th scope="row">首次开通</th><td>排除仅限续费或指定优惠的套餐</td></tr><tr
+            ><th scope="row">订阅未到期</th><td>核对原渠道、账期和续费资格，不重复付款</td></tr
+          ><tr><th scope="row">地区或费用不明</th><td>先核实，不把商品加入推荐</td></tr>
+        </tbody>
+      </table>
+    </div><ToolNav />
+  </section>
+</AiLayout>

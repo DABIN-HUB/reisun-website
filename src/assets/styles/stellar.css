@@ -1,0 +1,308 @@
+/* Channel-only identifiers and tokens. Do not alter the legacy site's theme. */
+.stellar {
+  --stellar-night: #101b3d;
+  --stellar-mint: #76e7cd;
+  --stellar-paper: #f4f6fc;
+  --stellar-ink: #1b2541;
+  --stellar-muted: #4e5a75;
+  --stellar-link: #254f94;
+  --stellar-rule: #d6ddee;
+  color: var(--stellar-ink);
+  background: var(--stellar-paper);
+  line-height: 1.65;
+}
+.stellar-wrap {
+  width: min(100% - 2rem, 70rem);
+  margin-inline: auto;
+  min-width: 0;
+}
+.stellar-mast {
+  color: #fff;
+  background: var(--stellar-night);
+  border-bottom: 1px solid #465374;
+}
+.stellar-mast-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.stellar-brand {
+  min-height: 3.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 750;
+}
+.stellar-brand svg {
+  color: var(--stellar-mint);
+}
+.stellar :focus-visible {
+  outline: 3px solid #4c75c0;
+  outline-offset: 3px;
+}
+.stellar-mast :focus-visible {
+  outline-color: var(--stellar-mint);
+}
+.stellar-section {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+.stellar h1,
+.stellar h2,
+.stellar h3 {
+  color: inherit;
+  font-weight: 800;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.stellar h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+}
+.stellar h2 {
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+}
+.stellar a {
+  text-underline-offset: 0.2em;
+}
+.stellar [hidden] {
+  display: none !important;
+}
+.stellar-nav,
+.stellar-actions,
+.stellar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+.stellar-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.4rem;
+  color: #d9e4ff;
+  font-size: 0.92rem;
+}
+.stellar-nav a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.stellar-hero {
+  background: var(--stellar-night);
+  color: #fff;
+}
+.stellar-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+.stellar-orbit {
+  width: 100%;
+  max-height: 290px;
+  display: block;
+}
+.stellar-lead {
+  color: var(--stellar-muted);
+  max-width: 42rem;
+  margin-block: 0.9rem 1.35rem;
+  font-size: clamp(1rem, 2.2vw, 1.17rem);
+}
+.stellar-hero .stellar-lead {
+  color: #d2ddf5;
+}
+.stellar-button,
+.stellar-chips a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: var(--stellar-link);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.stellar-button:hover {
+  filter: brightness(0.91);
+}
+.stellar-button.secondary,
+.stellar-chips a {
+  color: var(--stellar-link);
+  background: white;
+  border-color: var(--stellar-rule);
+}
+.stellar-hero .stellar-button {
+  background: var(--stellar-mint);
+  color: var(--stellar-night);
+}
+.stellar-hero .stellar-button.secondary {
+  background: transparent;
+  border-color: #7285af;
+  color: #fff;
+}
+.stellar-duo,
+.stellar-steps,
+.stellar-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.stellar-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stellar-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.4rem;
+}
+.stellar-steps > div {
+  border-top: 2px solid #799bd7;
+  padding: 1rem 0;
+}
+.stellar-steps b {
+  display: block;
+  color: #315caa;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.4rem;
+}
+.stellar-panel,
+.stellar-empty {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: white;
+  border: 1px solid var(--stellar-rule);
+  border-radius: 0.75rem;
+  padding: clamp(0.8rem, 3vw, 1.45rem);
+}
+.stellar-list + .stellar-actions,
+.stellar-empty,
+.stellar-note {
+  margin-top: 1rem;
+}
+.stellar-panel h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+.stellar-panel p {
+  margin-top: 0.4rem;
+}
+.stellar-divider {
+  border-top: 1px solid var(--stellar-rule);
+}
+.stellar-chips {
+  margin-top: 0.55rem;
+  list-style: none;
+}
+.stellar-note,
+.stellar table caption,
+.stellar time {
+  color: var(--stellar-muted);
+  font-size: 0.91rem;
+}
+.stellar-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+.stellar-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 650;
+}
+.stellar-form :is(input, select) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #8291b0;
+  border-radius: 0.35rem;
+  padding: 0.5rem;
+  background: white;
+  color: var(--stellar-ink);
+}
+.stellar-filter-status {
+  grid-column: 1/-1;
+  color: var(--stellar-muted);
+}
+.stellar-actions {
+  margin-top: 1.15rem;
+}
+.stellar-spec {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+.stellar-spec dt {
+  font-weight: 700;
+}
+.stellar-history {
+  border-bottom: 1px solid var(--stellar-rule);
+  padding: 0.5rem 0;
+}
+.stellar-history summary {
+  cursor: pointer;
+  padding: 0.55rem 0;
+  min-height: 44px;
+  font-weight: 700;
+}
+.stellar-history svg {
+  max-width: 32rem;
+  width: 100%;
+  background: white;
+  margin-block: 0.75rem;
+}
+.stellar-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.stellar table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  min-width: 20rem;
+}
+.stellar table :is(td, th) {
+  padding: 0.55rem 0.75rem;
+  border-block-end: 1px solid var(--stellar-rule);
+  vertical-align: top;
+}
+.stellar table caption {
+  text-align: left;
+  padding-block-end: 0.75rem;
+}
+.stellar-article {
+  max-width: 49rem;
+}
+.stellar-prose > * + * {
+  margin-top: 1rem;
+}
+.stellar :is(.stellar-panel, .stellar-prose, .stellar-table-scroll) a:not(.stellar-button, .stellar-chips a) {
+  color: var(--stellar-link);
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .stellar-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .stellar-orbit {
+    height: 8rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .stellar-duo,
+  .stellar-steps {
+    grid-template-columns: 1fr;
+  }
+  .stellar-mast-inner {
+    display: block;
+  }
+  .stellar-nav {
+    gap: 0.3rem 1rem;
+  }
+}

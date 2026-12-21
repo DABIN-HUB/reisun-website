@@ -1,0 +1,20 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import PlanRows from '~/components/reisun/ai/PlanRows.astro';
+import { categories, products } from '~/utils/catalog/site';
+import type { Category } from '~/utils/catalog/schema';
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+const { category } = Astro.props as { category: Category };
+---
+
+<AiLayout title={`${category.label}订阅选购`} description={category.description} index>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '商品目录', href: '/ai/products' }, { text: category.label }]} />
+    <h1>{category.label}订阅选购</h1>
+    <p class="stellar-lead">{category.description}</p>
+    <PlanRows category={category} products={products.filter((product) => product.categoryIds.includes(category.id))} />
+  </section>
+</AiLayout>

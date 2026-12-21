@@ -253,13 +253,19 @@ class MetadataParser(html.parser.HTMLParser):
         self.robots = []
         self.crawler_noindex = False
         self.head_depth = 0
+        self.asset_refs = set()
 
     def handle_starttag(self, tag, attrs):
         if tag == 'head':
             self.head_depth += 1
+        values = dict(attrs)
+        if tag == 'script' and values.get('src'):
+            self.asset_refs.add(values['src'])
+        if tag == 'link' and values.get('href') and set((values.get('rel') or '').lower().split()).intersection(
+                {'stylesheet', 'preload', 'modulepreload'}):
+            self.asset_refs.add(values['href'])
         if tag not in ('link', 'meta'):
             return
-        values = dict(attrs)
         relevant = (tag == 'link' and 'canonical' in (values.get('rel') or '').lower().split())
         name = (values.get('name') or '').lower()
         crawler = bool(re.search(r'bot|spider|crawler|slurp', name)) or name in {
@@ -287,7 +293,7 @@ class MetadataParser(html.parser.HTMLParser):
             self.head_depth -= 1
 
 
-def html_metadata(data, rel, origin):
+def html_metadata(data, rel, origin, files=None):
     parser = MetadataParser()
     try:
         parser.feed(data.decode('utf-8', errors='strict'))
@@ -297,6 +303,12 @@ def html_metadata(data, rel, origin):
     route = html_route(rel)
     canonical = origin + url_path(route)
     clean_local_url(canonical, origin)
+    if files is not None:
+        for ref in sorted(parser.asset_refs):
+            parsed = urllib.parse.urlsplit(urllib.parse.urljoin(canonical, ref))
+            path = urllib.parse.unquote(parsed.path)
+            if parsed.netloc == urllib.parse.urlsplit(origin).netloc and path.startswith('/_astro/'):
+                require(path[1:] in files, 'missing_asset', 'HTML references a missing bundled asset.')
     require(parser.canonicals == [canonical], 'invalid_canonical',
             'Every HTML file must contain exactly one self canonical URL.')
     directives = set().union(*parser.robots) if parser.robots else set()
@@ -414,11 +426,28 @@ def validate_rss(rss, pages, origin):
 def artifact_metadata(root, files, origin):
     require({'index.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap-index.xml'} <= files.keys(),
             'missing_artifact', 'Required homepage, 404, robots, RSS, or sitemap artifact is absent.')
-    pages = {rel: html_metadata(read_bytes(root / rel), rel, origin)
+    pages = {rel: html_metadata(read_bytes(root / rel), rel, origin, files)
              for rel in files if rel.lower().endswith('.html')}
     routes = [page['path'] for page in pages.values()]
     require(len(routes) == len(set(routes)), 'duplicate_route', 'HTML files have conflicting routes.')
     indexable = sorted(page['canonical'] for page in pages.values() if page['indexable'])
+    ai_pages = {page['path']: page for page in pages.values()
+                if page['path'] == '/ai' or page['path'].startswith('/ai/')}
+    ai_plan = {}
+    if ai_pages or 'ai-index.json' in files:
+        require('ai-index.json' in files, 'missing_ai_plan', 'AI HTML requires an explicit index plan.')
+        try:
+            ai_plan = json.loads(read_bytes(root / 'ai-index.json').decode('utf-8'),
+                                 object_pairs_hook=no_duplicate_keys)
+        except (ValueError, UnicodeError, RecursionError):
+            raise PublishError('invalid_ai_plan', 'Invalid AI indexing plan JSON.')
+        expected_ai = {path for path, page in ai_pages.items() if page['indexable']}
+        require(isinstance(ai_plan, dict) and '/ai' in ai_plan and set(ai_plan) == expected_ai,
+                'invalid_ai_plan', 'AI indexing plan must match the indexable AI pages exactly.')
+        for value in ai_plan.values():
+            require(value is None or (isinstance(value, str) and re.fullmatch(
+                r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z', value)),
+                'invalid_ai_plan', 'AI lastmod must be a UTC timestamp or absent.')
     require(indexable and pages['index.html']['indexable'], 'not_production',
             'The homepage and a nonempty canonical set must be indexable.')
     try:
@@ -465,6 +494,12 @@ def artifact_metadata(root, files, origin):
                 require(len(pending) <= MAX_ENTRIES, 'entry_limit', 'Too many sitemap references.')
             else:
                 require(value not in locations, 'invalid_sitemap', 'Duplicate sitemap page URL.')
+                if decoded in ai_plan:
+                    dates = entry.findall(SITEMAP_NS + 'lastmod')
+                    expected_date = ai_plan[decoded]
+                    require((not dates if expected_date is None else
+                             len(dates) == 1 and dates[0].text == expected_date),
+                            'invalid_ai_lastmod', 'AI sitemap lastmod disagrees with the plan.')
                 locations.add(value)
                 require(len(locations) <= MAX_ENTRIES, 'entry_limit', 'Too many sitemap page URLs.')
     require(locations == set(indexable), 'sitemap_mismatch',

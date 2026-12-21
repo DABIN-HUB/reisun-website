@@ -1,5 +1,8 @@
 dist/
 node_modules/
+.astro/
+tests/
+docs/catalog-templates/
 .vscode/
 .github/
 .git/

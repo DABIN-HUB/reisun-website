@@ -13,7 +13,7 @@ export interface SearchBuildEnvironment {
 const publicPagePaths = new Set(['/', '/services', '/solutions', '/blog']);
 
 /** Only the requested public sections are eligible; explicit page-level noindex still wins. */
-export function isPublicIndexingPath(pathname: string, base = '/'): boolean {
+export function isPublicIndexingPath(pathname: string, base = '/', aiRoutes: readonly string[] = []): boolean {
   const basePath = `/${base.split('/').filter(Boolean).join('/')}`;
   let path = pathname.replace(/\/+$/, '') || '/';
 
@@ -23,7 +23,7 @@ export function isPublicIndexingPath(pathname: string, base = '/'): boolean {
     else return false;
   }
 
-  return publicPagePaths.has(path) || /^\/(?:solutions|blog)\/[^/]+$/.test(path);
+  return aiRoutes.includes(path) || publicPagePaths.has(path) || /^\/(?:solutions|blog)\/[^/]+$/.test(path);
 }
 
 const hasFlag = (value: string | undefined): boolean => Boolean(value && !['0', 'false'].includes(value.toLowerCase()));

@@ -29,3 +29,5 @@ pnpm-workspace.yaml
 
 # Oracle static publishing state (releases, manifests, logs, and assets).
 /site/
+__pycache__/
+*.pyc

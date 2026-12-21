@@ -1,0 +1,153 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import History from '~/components/reisun/ai/History.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { catalog, buildTime } from '~/utils/catalog/site';
+import { checkDetailLink } from '~/utils/catalog/links';
+import { eligibleOffer } from '~/utils/catalog/prices';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import { planRows, products } from '~/utils/catalog/site';
+import { formatPrice, eligibilityLabel, regionLabel, shanghai } from '~/utils/catalog/prices';
+import type { Product } from '~/utils/catalog/schema';
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+const { product } = Astro.props as { product: Product };
+const rows = planRows(product);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  description: product.summary,
+  url: `https://www.reisun.cn/ai/products/${product.slug}`,
+};
+const landings = rows.flatMap(({ plan, offers }) =>
+  offers
+    .filter((offer) => {
+      const source = catalog.sources.find((item) => item.id === offer.sourceId);
+      return (
+        source?.saleApproved &&
+        eligibleOffer(offer, plan, buildTime) &&
+        checkDetailLink(source.sourceUrl, offer.purchaseUrl, offer.externalItemId)
+      );
+    })
+    .map((offer) => ({ offer, plan }))
+);
+---
+
+<AiLayout title={product.name} description={product.summary} index>
+  <StructuredData slot="head" schema={schema} />
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '商品目录', href: '/ai/products' }, { text: product.name }]} />
+    <h1>{product.name}</h1>
+    <p class="stellar-lead">{product.summary}</p>
+    <p>内容更新：{shanghai(product.updatedAt)}（北京时间）</p>
+    <div class="stellar-list">
+      {
+        rows.map(({ plan, status, fee, checked }) => (
+          <article class="stellar-panel">
+            <h2>
+              {plan.tier} · {regionLabel[plan.region]} · {plan.termMonths} 个月
+            </h2>
+            <dl class="stellar-spec">
+              <div>
+                <>
+                  <dt>适用资格</dt>
+                  <dd>{plan.eligibility.map((item) => eligibilityLabel[item]).join('、')}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>交付方式</dt>
+                  <dd>{plan.delivery}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>适用限制</dt>
+                  <dd>{plan.restrictions}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>售后</dt>
+                  <dd>{plan.support}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>核实价</dt>
+                  <dd>
+                    {fee && fee.priceMinor !== null && checked
+                      ? `${formatPrice(fee.priceMinor, fee.currency)}（${shanghai(checked)} 北京时间核实，历史参考）`
+                      : '暂无可展示的核实价格'}
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>供货状态</dt>
+                  <dd>{status}</dd>
+                </>
+              </div>
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+    <div class="stellar-actions">
+      <ShopLink /><a href="/ai/tools/compare" class="stellar-button secondary">比较订阅条件</a>
+    </div>
+    {
+      landings.length ? (
+        <ul data-verified-landings class="stellar-list">
+          {landings.map(({ offer, plan }) => (
+            <li>
+              <a href={offer.purchaseUrl} rel="nofollow noopener noreferrer" data-astro-reload>
+                去 16688 核对该商品：{plan.tier} · {regionLabel[plan.region]} ·{' '}
+                {plan.eligibility.map((item) => eligibilityLabel[item]).join('、')}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="stellar-note">独立单品入口尚未开放。</p>
+      )
+    }
+    <p class="stellar-note">平台页面的最终价格与可购状态为准。</p>
+    <section class="stellar-section stellar-divider">
+      <h2>价格历史</h2>
+      {
+        rows.some((item) =>
+          item.offers.some(
+            (offer) => offer.reviewedAt && offer.feeBasis === 'total' && ['approved', 'expired'].includes(offer.state)
+          )
+        ) ? (
+          rows.flatMap(({ offers }) =>
+            offers
+              .filter(
+                (offer) =>
+                  offer.reviewedAt && offer.feeBasis === 'total' && ['approved', 'expired'].includes(offer.state)
+              )
+              .map((offer) => <History offer={offer} />)
+          )
+        ) : (
+          <p>暂无核实的可比样本。</p>
+        )
+      }
+    </section>
+    <section class="stellar-section stellar-divider">
+      <h2>常见问题</h2>
+      <details class="stellar-history">
+        <summary>指定地区意味着其他地区也能用吗？</summary><p>
+          不意味着。开通前请核对订阅提供方的支持地区及平台结算条件。
+        </p>
+      </details>
+      <details class="stellar-history">
+        <summary>哪里可以处理订单或售后？</summary><p>按 16688 商品页和订单页的售后渠道处理，本指南不收集订单信息。</p>
+      </details>
+      <p class="mt-4"><a href="/ai/guides">查看相关选购指南</a></p>
+    </section>
+  </section>
+</AiLayout>

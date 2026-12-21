@@ -1,0 +1,43 @@
+---
+import PageLayout from './PageLayout.astro';
+import type { MetaData } from '~/types';
+import '~/assets/styles/stellar.css';
+
+interface Props {
+  title: string;
+  description: string;
+  index?: boolean;
+  article?: boolean;
+}
+const { title, description, index = false, article = false } = Astro.props;
+const metadata: MetaData = {
+  title: `${title}｜星核AI小铺`,
+  description,
+  ignoreTitleTemplate: true,
+  robots: { index, follow: true },
+  openGraph: { siteName: '星核AI小铺', type: article ? 'article' : 'website' },
+};
+---
+
+<PageLayout metadata={metadata}>
+  <slot name="head" slot="head" />
+  <div class="stellar" data-stellar>
+    <div class="stellar-mast">
+      <div class="stellar-wrap stellar-mast-inner">
+        <a class="stellar-brand" href="/ai">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
+            <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor"></ellipse>
+            <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor"></path>
+          </svg>
+          星核AI小铺
+        </a>
+        <nav aria-label="星核 AI 频道" class="stellar-nav">
+          <a href="/ai/products">商品目录</a>
+          <a href="/ai/guides">选购指南</a>
+          <a href="/ai/tools/compare">订阅工具</a>
+        </nav>
+      </div>
+    </div>
+    <slot />
+  </div>
+</PageLayout>

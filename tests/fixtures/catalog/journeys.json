@@ -1,0 +1,132 @@
+{
+  "categories": [
+    {
+      "id": "fixture-ph",
+      "slug": "fixture-ph",
+      "label": "菲律宾测试分类",
+      "dimension": "region",
+      "value": "PH",
+      "sort": 1,
+      "enabled": true,
+      "description": "仅供隔离验收：核对菲律宾月订阅的续费条件。"
+    },
+    {
+      "id": "fixture-us",
+      "slug": "fixture-us",
+      "label": "空美国测试分类",
+      "dimension": "region",
+      "value": "US",
+      "sort": 2,
+      "enabled": true,
+      "description": "只有菲律宾方案，不能生成美国分类。"
+    }
+  ],
+  "products": [
+    {
+      "id": "fixture-plus",
+      "slug": "fixture-plus",
+      "provider": "测试样本",
+      "name": "测试样本 · 菲律宾 Plus",
+      "categoryIds": ["fixture-ph", "fixture-us"],
+      "summary": "隔离验收样本：价格不是报价，不可交易。",
+      "status": "reviewed",
+      "updatedAt": "2026-12-20T08:00:00Z"
+    },
+    {
+      "id": "fixture-renewal",
+      "slug": "fixture-renewal",
+      "provider": "测试样本",
+      "name": "测试样本 · 未到期续费",
+      "categoryIds": ["fixture-ph"],
+      "summary": "隔离验收样本：只用于测试续费资格与店铺回退。",
+      "status": "reviewed",
+      "updatedAt": "2026-12-20T08:00:00Z"
+    }
+  ],
+  "plans": [
+    {
+      "id": "fixture-new-plan",
+      "productId": "fixture-plus",
+      "tier": "Plus",
+      "region": "PH",
+      "termMonths": 1,
+      "eligibility": ["new"],
+      "delivery": "测试交付方式",
+      "restrictions": "仅限首次开通测试",
+      "support": "非真实售后"
+    },
+    {
+      "id": "fixture-active-plan",
+      "productId": "fixture-renewal",
+      "tier": "Plus",
+      "region": "PH",
+      "termMonths": 1,
+      "eligibility": ["active"],
+      "delivery": "测试交付方式",
+      "restrictions": "仅限未到期续费测试",
+      "support": "非真实售后"
+    }
+  ],
+  "sources": [
+    {
+      "id": "fixture-shop",
+      "kind": "16688",
+      "displayName": "隔离测试来源",
+      "sourceUrl": "https://www.16688.com.cn/shop/S777854",
+      "verifiedAt": "2026-12-20T08:00:00Z",
+      "saleApproved": true
+    }
+  ],
+  "offers": [
+    {
+      "id": "fixture-new",
+      "planId": "fixture-new-plan",
+      "sourceId": "fixture-shop",
+      "externalItemId": "G00000001",
+      "purchaseUrl": "https://www.16688.com.cn/goods/G00000001",
+      "priceMinor": 11024,
+      "currency": "CNY",
+      "feeBasis": "total",
+      "stock": "in_stock",
+      "observedAt": "2026-12-20T08:00:00Z",
+      "expiresAt": "2026-12-21T16:00:00Z",
+      "state": "approved",
+      "reviewedAt": "2026-12-20T08:00:00Z"
+    },
+    {
+      "id": "fixture-active",
+      "planId": "fixture-active-plan",
+      "sourceId": "fixture-shop",
+      "externalItemId": null,
+      "purchaseUrl": null,
+      "priceMinor": 11236,
+      "currency": "CNY",
+      "feeBasis": "total",
+      "stock": "in_stock",
+      "observedAt": "2026-12-20T08:00:00Z",
+      "expiresAt": "2026-12-21T16:00:00Z",
+      "state": "approved",
+      "reviewedAt": "2026-12-20T08:00:00Z"
+    }
+  ],
+  "observations": [
+    {
+      "offerId": "fixture-new",
+      "observationId": "earlier",
+      "observedAt": "2026-12-18T08:00:00Z",
+      "priceMinor": 11236,
+      "currency": "CNY",
+      "stock": "in_stock",
+      "evidenceRef": "fixture-evidence"
+    },
+    {
+      "offerId": "fixture-new",
+      "observationId": "latest",
+      "observedAt": "2026-12-20T08:00:00Z",
+      "priceMinor": 11024,
+      "currency": "CNY",
+      "stock": "in_stock",
+      "evidenceRef": "fixture-evidence"
+    }
+  ]
+}

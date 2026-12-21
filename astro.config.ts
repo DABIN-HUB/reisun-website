@@ -17,11 +17,16 @@ import astrowind from './vendor/integration';
 import searchIndexing from './vendor/integration/search-indexing';
 
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import { getBuildTime, readCatalog } from './src/utils/catalog/catalog';
+import { indexPlan } from './src/utils/catalog/index-plan';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const hasExternalScripts = false;
-const indexing = searchIndexing();
+const buildTime = getBuildTime();
+const catalog = readCatalog(buildTime, path.join(__dirname, 'src/data/catalog/catalog.json'));
+const aiIndex = indexPlan(catalog, buildTime, path.join(__dirname, 'src/data/catalog/guides'));
+const indexing = searchIndexing(aiIndex);
 const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroIntegration)[] = []) =>
   hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];
 
@@ -134,7 +139,17 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'stellar-build-clock',
+        resolveId: (id) => (id === 'virtual:stellar-build' ? '\0' + id : undefined),
+        load: (id) =>
+          id === '\0virtual:stellar-build'
+            ? `export const BUILD_AT = ${JSON.stringify(buildTime.toISOString())}; export const AI_INDEX_ROUTES = ${JSON.stringify(Object.keys(aiIndex))};`
+            : undefined,
+      },
+    ],
     resolve: {
       alias: {
         '~': path.resolve(__dirname, './src'),

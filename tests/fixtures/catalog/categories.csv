@@ -1,0 +1,2 @@
+id,slug,label,dimension,value,sort,enabled,description
+fixture-ph,fixture-ph,隔离地区,region,PH,1,true,"隔离样本, 不发布"

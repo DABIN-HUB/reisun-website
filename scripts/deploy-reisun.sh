@@ -79,6 +79,7 @@ main() {
         [[ $# -lt 2 ]] || target=(--release "$2")
         "${controller[@]}" rollback "${target[@]}" --url "$CHECK_URL" --host "$CHECK_HOST" --expected-current "$expected_current" --all-assets
     else
+        [[ "${EXPECTED_COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail '必须提供已批准的 EXPECTED_COMMIT（完整 SHA）'
         [[ "$(git symbolic-ref --quiet --short HEAD)" == "$BRANCH" ]] || fail '分支不符，禁止自动切换'
         [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail '已跟踪文件有未提交修改，禁止覆盖'
         wrapper_sha="$(sha256sum "$PROJECT_DIR/scripts/deploy-reisun.sh")"
@@ -90,6 +91,7 @@ main() {
         [[ "$before" == "$after" ]] || fail '构建前官网运行态发生变化，停止发布'
         "${DOCKER[@]}" buildx version >/dev/null || fail '需要Docker Buildx'
         commit="$(git rev-parse HEAD)"
+        [[ "$commit" == "$EXPECTED_COMMIT" ]] || fail '快进后的 SHA 与批准的 EXPECTED_COMMIT 不一致，未开始构建'
         release_id="$(date -u '+%Y%m%dT%H%M%SZ')-${commit:0:12}-$(python3 -c 'import uuid; print(uuid.uuid4().hex[:8])')"
         mkdir -p "$SITE_DIR/.staging" "$SITE_DIR/logs"
         archive="$SITE_DIR/.staging/$release_id.tar"

@@ -1,0 +1,35 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import { publicGuides } from '~/utils/catalog/guides';
+import { shanghai } from '~/utils/catalog/prices';
+const entries = await publicGuides();
+---
+
+<AiLayout
+  title="订阅选购指南"
+  description="了解菲律宾与美国地区、首次开通和续费、套餐选择、价差、到账及账号安全。"
+  index
+>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '选购指南' }]} />
+    <h1>订阅选购指南</h1>
+    <p class="stellar-lead">买前查地区和资格，买后查到账和售后。每篇都列出可核查来源与核对日期。</p>
+    <ul class="stellar-list">
+      {
+        entries.map(({ data }) => (
+          <li class="stellar-panel">
+            <>
+              <h2>
+                <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
+              </h2>
+              <p>{data.summary}</p>
+              <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
+            </>
+          </li>
+        ))
+      }
+    </ul>
+    {entries.length === 0 && <p class="stellar-empty">暂无已审核的指南。</p>}
+  </section>
+</AiLayout>

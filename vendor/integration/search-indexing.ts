@@ -24,7 +24,9 @@ function hasIndexableRobots(html: string): boolean {
   return explicitlyIndexable;
 }
 
-export default function searchIndexing() {
+export default function searchIndexing(aiPlan: Readonly<Record<string, string | null>> = {}) {
+  const aiRoutes = Object.keys(aiPlan);
+
   let config: AstroConfig | undefined;
   const acceptedPages = new Set<string>();
 
@@ -40,7 +42,8 @@ export default function searchIndexing() {
   function filterSitemap(page: string): boolean {
     if (!config?.site) return false;
     const url = canonicalUrl(page);
-    if (url.origin !== new URL(config.site).origin || !isPublicIndexingPath(url.pathname, config.base)) return false;
+    if (url.origin !== new URL(config.site).origin || !isPublicIndexingPath(url.pathname, config.base, aiRoutes))
+      return false;
 
     const base = config.base.replace(/\/+$/, '');
     const relative = decodeURIComponent(url.pathname.slice(base.length)).replace(/^\/+|\/+$/g, '');
@@ -53,14 +56,23 @@ export default function searchIndexing() {
       : 'index.html';
     const target = path.resolve(outputRoot, file);
     if (!target.startsWith(`${path.resolve(outputRoot)}${path.sep}`) || !fs.existsSync(target)) return false;
-    if (!hasIndexableRobots(fs.readFileSync(target, 'utf8'))) return false;
+    const html = fs.readFileSync(target, 'utf8');
+    if (!hasIndexableRobots(html)) return false;
+    if (relative === 'ai' || relative.startsWith('ai/')) {
+      const canonicals = (html.match(/<link\b[^>]*>/gi) ?? []).filter((tag) => attribute(tag, 'rel') === 'canonical');
+      if (canonicals.length !== 1 || attribute(canonicals[0], 'href') !== url.href)
+        throw new Error(`Invalid AI canonical: ${url.pathname}`);
+    }
 
     acceptedPages.add(url.href);
     return true;
   }
 
   function serializeSitemap<T extends { url: string }>(item: T): T {
-    return { ...item, url: canonicalUrl(item.url).href };
+    const url = canonicalUrl(item.url);
+    const base = config?.base.replace(/\/+$/, '') ?? '';
+    const lastmod = aiPlan[url.pathname.slice(base.length)];
+    return { ...item, url: url.href, ...(lastmod ? { lastmod } : {}) };
   }
 
   const integration: AstroIntegration = {
@@ -76,6 +88,30 @@ export default function searchIndexing() {
         if (!config?.site) throw new Error('Search indexing requires a configured site URL.');
         const sitemapIndex = new URL('sitemap-index.xml', dir);
         const hasIndexablePages = acceptedPages.size > 0;
+        const aiOutput = new URL('ai/', dir);
+        const builtAi = fs.existsSync(aiOutput)
+          ? fs.readdirSync(aiOutput, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.html'))
+          : [];
+        const actualAi = new Set<string>();
+        const base = config.base.replace(/\/+$/, '');
+        for (const file of builtAi) {
+          const rel = 'ai/' + file.replaceAll('\\', '/');
+          const route = '/' + rel.replace(/(?:\/|^)index\.html$/, '').replace(/\.html$/, '');
+          const tag = fs.readFileSync(new URL(rel, dir), 'utf8');
+          if (!hasIndexableRobots(tag)) continue;
+          const url = new URL(`${base}${route}`, config.site).href;
+          if (!acceptedPages.has(url)) throw new Error(`Unexpected or unlisted indexable AI page: ${route}`);
+          actualAi.add(route);
+        }
+        if (
+          hasIndexablePages &&
+          (actualAi.size !== aiRoutes.length || aiRoutes.some((route) => !actualAi.has(route)))
+        ) {
+          throw new Error('Published AI page set differs from the approved content plan.');
+        }
+        if (hasIndexablePages && aiRoutes.length) {
+          fs.writeFileSync(new URL('ai-index.json', dir), JSON.stringify(aiPlan) + '\n');
+        }
         if (hasIndexablePages && !fs.existsSync(sitemapIndex)) {
           throw new Error('Indexable HTML was generated, but sitemap-index.xml is missing.');
         }

@@ -1,0 +1,68 @@
+---
+import { planRows } from '~/utils/catalog/site';
+import { eligibilityLabel, formatPrice, regionLabel, shanghai } from '~/utils/catalog/prices';
+import type { Category, Product } from '~/utils/catalog/schema';
+import { matchesCategory } from '~/utils/catalog/views';
+interface Props {
+  products: Product[];
+  interactive?: boolean;
+  category?: Category;
+  recommendable?: boolean;
+}
+const { products, interactive = false, category, recommendable = false } = Astro.props;
+const items = products.flatMap((product) =>
+  planRows(product)
+    .filter((row) => !recommendable || (row.available && row.fee?.currency === 'CNY'))
+    .filter((row) => !category || (row.available && matchesCategory(row.plan, category)))
+    .map((row) => ({ ...row, product }))
+);
+items.sort(
+  (a, b) =>
+    Number(b.available) - Number(a.available) ||
+    a.product.name.localeCompare(b.product.name, 'zh-CN') ||
+    a.plan.id.localeCompare(b.plan.id)
+);
+---
+
+{
+  items.length ? (
+    <ul class="stellar-list" data-plan-results hidden={recommendable}>
+      {items.map(({ product, plan, stock, status, fee, checked }) => (
+        <li
+          class="stellar-panel"
+          data-plan={JSON.stringify({
+            region: plan.region,
+            tier: plan.tier,
+            eligibility: plan.eligibility,
+            stock,
+            price: fee?.currency === 'CNY' ? fee.priceMinor : null,
+          })}
+        >
+          <h3>
+            <a href={`/ai/products/${product.slug}`}>{product.name}</a>
+          </h3>
+          <p>
+            {regionLabel[plan.region]} · {plan.tier} · {plan.termMonths} 个月
+          </p>
+          <p>{plan.eligibility.map((value) => eligibilityLabel[value]).join('、')}</p>
+          <p>
+            <strong>{status}</strong>
+            {fee && fee.priceMinor !== null && checked
+              ? ` · ${shanghai(checked)}（北京时间）核实历史价 ${formatPrice(fee.priceMinor, fee.currency)}，以平台结算为准`
+              : ''}
+          </p>
+          <p>{plan.restrictions}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="stellar-empty">暂没有核验通过的商品。可以先阅读选购指南，或用成本工具估算预算。</p>
+  )
+}
+{
+  interactive && (
+    <p class="stellar-empty" data-no-results role="status" hidden>
+      没有符合全部条件的商品。仅续费商品不会推荐给首次开通用户，未核实价格不会进入预算筛选。
+    </p>
+  )
+}

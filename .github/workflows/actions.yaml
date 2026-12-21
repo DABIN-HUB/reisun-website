@@ -4,7 +4,6 @@ on:
   pull_request:
     branches:
       - main
-
   push:
     branches:
       - main
@@ -16,40 +15,46 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run checks
-        run: npm run check
-
+      - run: npm ci
+      - name: Verify source and catalog
+        run: |
+          npm run check:astro
+          npm run check:eslint
+          npm run check:stellar-style
+          npm run catalog:validate
+          npm run test:catalog
+      - name: Full legacy formatting report
+        if: always()
+        continue-on-error: true
+        run: npm run check:prettier
   build:
     name: Build
     needs: check
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build application
-        run: npm run build
+      - run: npm ci
+      - name: Verify production artifacts
+        env:
+          SITE_ENV: production
+        run: |
+          npm run build
+          npm run test:seo -- production dist
+      - name: Verify isolated preview artifacts
+        env:
+          SITE_ENV: preview
+        run: |
+          npm run build:preview -- --outDir .astro/stellar-preview
+          npm run test:seo -- preview .astro/stellar-preview

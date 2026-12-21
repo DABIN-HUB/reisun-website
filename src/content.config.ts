@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { guideSchema } from './utils/catalog/schema.ts';
 
 const metadataDefinition = () =>
   z
@@ -70,4 +71,8 @@ const postCollection = defineCollection({
 
 export const collections = {
   post: postCollection,
+  guides: defineCollection({
+    loader: glob({ pattern: '*.md', base: 'src/data/catalog/guides' }),
+    schema: guideSchema,
+  }),
 };

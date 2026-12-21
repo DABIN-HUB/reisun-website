@@ -1,0 +1,72 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import ToolNav from '~/components/reisun/ai/ToolNav.astro';
+---
+
+<AiLayout
+  title="订阅成本计算器"
+  description="按你核实的人民币含费月价和月数计算订阅成本。不保存输入，不代表当前报价。"
+  index
+>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
+    <p class="stellar-lead">输入你核对过的含费月价。按价格不变估算，不计汇率变化、后续调价或额外费用。</p>
+    <stellar-cost>
+      <form class="stellar-panel stellar-form" hidden novalidate>
+        <label>每月费用（元）<input name="price" type="text" inputmode="decimal" autocomplete="off" required /></label>
+        <label
+          >订阅月数<input name="months" type="number" min="1" max="60" step="1" autocomplete="off" required /></label
+        >
+        <button class="stellar-button" type="submit">计算总费用</button>
+        <output class="stellar-filter-status" aria-live="polite">计算结果会显示在这里。</output>
+      </form>
+    </stellar-cost>
+    <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="无脚本计算参考">
+      <table>
+        <caption>自行计算：总费用 = 月价 × 月数（恒价假设）</caption><thead
+          ><tr><th scope="col">周期</th><th scope="col">算法</th></tr></thead
+        ><tbody
+          ><tr><th scope="row">季度</th><td>月价 × 3</td></tr><tr><th scope="row">半年</th><td>月价 × 6</td></tr><tr
+            ><th scope="row">一年</th><td>月价 × 12</td></tr
+          ></tbody
+        >
+      </table>
+    </div><ToolNav />
+  </section>
+</AiLayout>
+<script>
+  import { estimateMinor, formatPrice } from '~/utils/catalog/prices';
+  class StellarCost extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      this.cleanup?.abort();
+      this.cleanup = new AbortController();
+      const form = this.querySelector('form');
+      const result = this.querySelector('output');
+      if (!form || !result) return;
+      form.addEventListener(
+        'submit',
+        (event) => {
+          event.preventDefault();
+          const data = new FormData(form);
+          const price = String(data.get('price') || '').trim();
+          const months = String(data.get('months') || '');
+          const [units, cents = ''] = price.split('.');
+          const minor = /^\d{1,7}(?:\.\d{1,2})?$/.test(price) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : 0;
+          const total = /^\d{1,2}$/.test(months) ? estimateMinor(minor, Number(months)) : null;
+          result.value =
+            total === null
+              ? '请输入正数月价（最多两位小数）和 1–60 的整数月数。'
+              : `估算总费用：${formatPrice(total, 'CNY')}（恒价假设）`;
+        },
+        { signal: this.cleanup.signal }
+      );
+      form.hidden = false;
+    }
+    disconnectedCallback() {
+      this.cleanup?.abort();
+    }
+  }
+  if (!customElements.get('stellar-cost')) customElements.define('stellar-cost', StellarCost);
+</script>

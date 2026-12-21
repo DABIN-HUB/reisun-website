@@ -1,0 +1,107 @@
+---
+import { tiers } from '~/utils/catalog/views';
+import { eligibilityLabel, regionLabel } from '~/utils/catalog/prices';
+---
+
+<form class="stellar-form stellar-panel" aria-label="筛选订阅商品" hidden>
+  <label
+    >地区<select name="region"
+      ><option value="">全部地区</option>{
+        Object.entries(regionLabel).map(([key, label]) => <option value={key}>{label}</option>)
+      }</select
+    ></label
+  >
+  <label
+    >套餐<select name="tier"><option value="">全部套餐</option>{tiers.map((tier) => <option>{tier}</option>)}</select
+    ></label
+  >
+  <label
+    >资格<select name="eligibility"
+      ><option value="">全部资格</option>{
+        Object.entries(eligibilityLabel).map(([key, label]) => <option value={key}>{label}</option>)
+      }</select
+    ></label
+  >
+  <label
+    >预算上限（元）<input name="budget" type="number" min="0.01" max="1000000" step="0.01" placeholder="不限" /></label
+  >
+  <label
+    >库存<select name="stock"
+      ><option value="">全部状态</option><option value="in_stock">核验时有货</option><option value="out">缺货</option
+      ><option value="unknown">待核实</option></select
+    ></label
+  >
+  <button class="stellar-button secondary" type="reset">重置</button>
+  <p data-filter-status role="status" class="stellar-filter-status"></p>
+</form>
+<noscript><p>当前浏览器禁用了脚本；下方仍可查看已核实条目和购买前须知。</p></noscript>
+<script>
+  class StellarFilters extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      this.cleanup?.abort();
+      const form = this.querySelector('form');
+      if (!form) return;
+      const controller = new AbortController();
+      this.cleanup = controller;
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-plan]')];
+      const results = this.querySelector<HTMLElement>('[data-plan-results]');
+      const empty = this.querySelector<HTMLElement>('[data-no-results]');
+      const status = this.querySelector<HTMLElement>('[data-filter-status]');
+      const selects = [...form.querySelectorAll('select')];
+      const params = new URLSearchParams(location.search);
+      for (const field of selects) {
+        const value = params.get(field.name);
+        if (value && [...field.options].some((option) => option.value === value)) field.value = value;
+      }
+      const update = () => {
+        const values = new FormData(form);
+        const qualification = values.get('eligibility');
+        const missingQualification =
+          this.hasAttribute('data-require-eligibility') && (!qualification || qualification === 'unknown');
+        const budget = String(values.get('budget') || '');
+        const minor = /^\d{1,7}(?:\.\d{1,2})?$/.test(budget) ? Math.round(Number(budget) * 100) : null;
+        const invalid = !form.checkValidity() || (budget && minor === null);
+        let count = 0;
+        for (const row of rows) {
+          const data = JSON.parse(row.dataset.plan || '{}');
+          const eligible =
+            !invalid &&
+            !missingQualification &&
+            (!values.get('region') || data.region === values.get('region')) &&
+            (!values.get('tier') || data.tier === values.get('tier')) &&
+            (!values.get('eligibility') || data.eligibility.includes(values.get('eligibility'))) &&
+            (!values.get('stock') || data.stock === values.get('stock')) &&
+            (minor === null || (data.price !== null && data.price <= minor));
+          row.hidden = !eligible;
+          if (eligible) count++;
+        }
+        if (empty) empty.hidden = !rows.length || count > 0 || !!invalid || missingQualification;
+        if (results) results.hidden = missingQualification;
+        if (status)
+          status.textContent = invalid
+            ? '请输入有效预算，最多两位小数。'
+            : missingQualification
+              ? '请明确开通或续费资格后再查看匹配结果。'
+              : `符合条件：${count} 项`;
+      };
+      form.addEventListener('input', update, { signal: controller.signal });
+      for (const field of selects) field.addEventListener('change', update, { signal: controller.signal });
+      form.addEventListener(
+        'submit',
+        (e) => {
+          e.preventDefault();
+          update();
+        },
+        { signal: controller.signal }
+      );
+      form.addEventListener('reset', () => queueMicrotask(update), { signal: controller.signal });
+      form.hidden = false;
+      update();
+    }
+    disconnectedCallback() {
+      this.cleanup?.abort();
+    }
+  }
+  if (!customElements.get('stellar-filters')) customElements.define('stellar-filters', StellarFilters);
+</script>

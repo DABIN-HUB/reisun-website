@@ -8,6 +8,7 @@ import { SITE, METADATA, I18N } from 'astrowind:config';
 import type { MetaData, MetaDataOpenGraph } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
 import { isProductionSearchBuild, isPublicIndexingPath } from '~/utils/indexing';
+import { AI_INDEX_ROUTES } from 'virtual:stellar-build';
 
 import { adaptOpenGraphImages } from '~/utils/images';
 
@@ -25,7 +26,7 @@ const {
   twitter = {},
 } = Astro.props;
 
-const publicSection = isPublicIndexingPath(Astro.url.pathname, SITE.base);
+const publicSection = isPublicIndexingPath(Astro.url.pathname, SITE.base, AI_INDEX_ROUTES);
 const productionIndexing = isProductionSearchBuild(import.meta.env.PROD, import.meta.env.MODE, {
   SITE_ENV: import.meta.env.SITE_ENV ?? process.env.SITE_ENV,
   CI: import.meta.env.CI ?? process.env.CI,

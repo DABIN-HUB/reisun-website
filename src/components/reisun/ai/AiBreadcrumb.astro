@@ -1,0 +1,9 @@
+---
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+interface Props {
+  items: { text: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<Breadcrumbs items={[{ text: 'AI 订阅指南', href: '/ai' }, ...items]} />

@@ -1,0 +1,103 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import ToolNav from '~/components/reisun/ai/ToolNav.astro';
+import { tiers } from '~/utils/catalog/views';
+import { planRows, products } from '~/utils/catalog/site';
+import { eligibilityLabel, regionLabel, formatPrice, shanghai } from '~/utils/catalog/prices';
+const rows = products.flatMap((product) => planRows(product).map((row) => ({ ...row, product })));
+---
+
+<AiLayout
+  title="订阅套餐比较"
+  description="将地区、资格、期限、交付及售后并排比较。只比较费用口径一致的订阅报价。"
+  index
+>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '套餐比较' }]} /><h1>订阅套餐比较</h1>
+    <p class="stellar-lead">把条件摆在一起。地区、资格或交付方式不同的报价，不直接排序。</p>
+    <div class="stellar-table-scroll stellar-panel" role="region" aria-label="套餐对比参考表" tabindex="0">
+      <table>
+        <caption>选购检查项，不代表本站在售或官方权益承诺。</caption><thead
+          ><tr><th scope="col">套餐</th><th scope="col">先核什么</th><th scope="col">再看什么</th></tr></thead
+        ><tbody>
+          {
+            tiers.map((tier, i) => (
+              <tr>
+                <>
+                  <th scope="row">{tier}</th>
+                  <td>
+                    {['地区和账号资格', '额度需求与开通条件', '更高档带来的实际差别', '重度使用是否需要更高额度'][i]}
+                  </td>
+                  <td>同币种含费价、交付、售后</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    {
+      rows.length > 0 ? (
+        <div class="stellar-table-scroll stellar-panel mt-6" role="region" aria-label="已审核项目" tabindex="0">
+          <table>
+            <>
+              <caption>报价仅作标注日期的历史参考。</caption>
+              <thead>
+                <tr>
+                  <th scope="col">比较项</th>
+                  {rows.map(({ product, plan }) => (
+                    <th scope="col">
+                      <a href={`/ai/products/${product.slug}`}>
+                        {product.name} · {plan.tier}
+                      </a>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            </>
+            <tbody>
+              <>
+                <tr>
+                  <th scope="row">地区／期限</th>
+                  {rows.map(({ plan }) => (
+                    <td>
+                      {regionLabel[plan.region]}／{plan.termMonths}月
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">资格</th>
+                  {rows.map(({ plan }) => (
+                    <td>{plan.eligibility.map((item) => eligibilityLabel[item]).join('、')}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">交付／售后</th>
+                  {rows.map(({ plan }) => (
+                    <td>
+                      {plan.delivery}／{plan.support}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">核实价</th>
+                  {rows.map(({ fee, checked }) => (
+                    <td>
+                      {fee && fee.priceMinor !== null && checked
+                        ? `${formatPrice(fee.priceMinor, fee.currency)} · ${shanghai(checked)} 北京时间`
+                        : '待核实'}
+                    </td>
+                  ))}
+                </tr>
+              </>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="stellar-empty">还没有可比较的已审核商品。上表可作为核价清单。</p>
+      )
+    }
+    <ToolNav />
+  </section>
+</AiLayout>

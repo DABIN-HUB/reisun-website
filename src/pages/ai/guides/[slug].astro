@@ -1,0 +1,69 @@
+---
+import { render } from 'astro:content';
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { publicGuides } from '~/utils/catalog/guides';
+import { products } from '~/utils/catalog/site';
+import { shanghai } from '~/utils/catalog/prices';
+
+export async function getStaticPaths() {
+  const entries = await publicGuides();
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const related = products.filter((product) => data.relatedProductIds.includes(product.id));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.summary,
+  datePublished: data.publishedAt,
+  dateModified: data.updatedAt,
+  mainEntityOfPage: `https://www.reisun.cn/ai/guides/${data.slug}`,
+  citation: data.sources.map((source) => source.url),
+};
+---
+
+<AiLayout title={data.title} description={data.summary} index article>
+  <StructuredData slot="head" schema={schema} />
+  <article class="stellar-wrap stellar-section stellar-article">
+    <AiBreadcrumb items={[{ text: '选购指南', href: '/ai/guides' }, { text: data.title }]} />
+    <h1>{data.title}</h1>
+    <p class="stellar-lead">{data.summary}</p>
+    <p><time datetime={data.updatedAt}>{shanghai(data.updatedAt)}</time>（北京时间更新）</p>
+    <div class="stellar-prose mt-8"><Content /></div>
+    <section class="stellar-panel mt-8" aria-label="来源和核对日期">
+      <h2>来源和核对日期</h2>
+      <ul>
+        {
+          data.sources.map((source) => (
+            <li>
+              <a href={source.url} rel="noopener noreferrer">
+                {source.title}
+              </a>{' '}
+              · <time datetime={source.checkedAt}>{shanghai(source.checkedAt)}</time>（北京时间）
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="stellar-section">
+      <h2>继续核对</h2>
+      {
+        related.length > 0 && (
+          <ul>
+            {related.map((product) => (
+              <li>
+                <a href={`/ai/products/${product.slug}`}>{product.name}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p><a href="/ai/products">查看订阅目录</a> · <a href="/ai/guides">查看其他指南</a></p>
+    </section>
+  </article>
+</AiLayout>

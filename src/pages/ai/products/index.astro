@@ -1,0 +1,32 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import PlanRows from '~/components/reisun/ai/PlanRows.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import Filters from '~/components/reisun/ai/Filters.astro';
+import { categories, products } from '~/utils/catalog/site';
+---
+
+<AiLayout title="订阅商品目录" description="按地区、套餐、开通或续费资格筛选，核对含费价格、有效期和售后条件。" index>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '商品目录' }]} />
+    <h1>订阅商品目录</h1>
+    <p class="stellar-lead">先确认地区和开通资格。未知或尚未审核的报价不作为可购价格。</p>
+    {
+      categories.length > 0 && (
+        <ul class="stellar-chips">
+          {categories.map((item) => (
+            <li>
+              <a href={`/ai/categories/${item.slug}`}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <stellar-filters>
+      <Filters />
+      <PlanRows products={products} interactive />
+    </stellar-filters>
+    <div class="stellar-actions"><a class="stellar-button" href="/ai/guides">读购买前须知</a><ShopLink /></div>
+  </section>
+</AiLayout>
