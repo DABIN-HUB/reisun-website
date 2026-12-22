@@ -423,7 +423,7 @@ def validate_rss(rss, pages, origin):
                 'invalid_rss', 'RSS permalink GUID must equal its staged canonical item link.')
 
 
-def artifact_metadata(root, files, origin):
+def artifact_metadata(root, files, origin, *, require_ai=False):
     require({'index.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap-index.xml'} <= files.keys(),
             'missing_artifact', 'Required homepage, 404, robots, RSS, or sitemap artifact is absent.')
     pages = {rel: html_metadata(read_bytes(root / rel), rel, origin, files)
@@ -433,6 +433,10 @@ def artifact_metadata(root, files, origin):
     indexable = sorted(page['canonical'] for page in pages.values() if page['indexable'])
     ai_pages = {page['path']: page for page in pages.values()
                 if page['path'] == '/ai' or page['path'].startswith('/ai/')}
+    if require_ai:
+        require({'/ai', '/ai/products'} <= ai_pages.keys(), 'missing_ai_pages',
+                'New releases require the AI storefront and product catalog HTML.')
+        require('ai-index.json' in files, 'missing_ai_plan', 'New releases require an explicit AI index plan.')
     ai_plan = {}
     if ai_pages or 'ai-index.json' in files:
         require('ai-index.json' in files, 'missing_ai_plan', 'AI HTML requires an explicit index plan.')
@@ -817,7 +821,7 @@ class Site:
         try:
             extract_archive(archive, workspace)
             files, directories, total = inventory(workspace)
-            metadata = artifact_metadata(workspace, files, self.origin)
+            metadata = artifact_metadata(workspace, files, self.origin, require_ai=True)
             manifest = {'schema_version': SCHEMA_VERSION, 'release': identifier, 'commit': commit,
                         'origin': self.origin,
                         'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z'),

@@ -63,7 +63,7 @@ main() {
     exec 9>"$LOCK_FILE"
     flock -n 9 || fail '已有部署正在进行'
     cd "$PROJECT_DIR"
-    local before after expected_current release_id archive build_log commit wrapper_sha
+    local before after expected_current release_id archive build_log commit remote_commit wrapper_sha
     local -a controller
     controller=(python3 "$PROJECT_DIR/scripts/static_release.py" --site-dir "$SITE_DIR" --origin "$CANONICAL_ORIGIN")
     expected_current="$(readlink "$SITE_DIR/current")"
@@ -83,15 +83,19 @@ main() {
         [[ "$(git symbolic-ref --quiet --short HEAD)" == "$BRANCH" ]] || fail '分支不符，禁止自动切换'
         [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail '已跟踪文件有未提交修改，禁止覆盖'
         wrapper_sha="$(sha256sum "$PROJECT_DIR/scripts/deploy-reisun.sh")"
-        log "[1/4] 拉取 origin/$BRANCH（仅快进）"
-        git pull --ff-only origin "$BRANCH"
+        log "[1/4] 核对 origin/$BRANCH 与批准提交（仅快进）"
+        git fetch --no-tags --no-recurse-submodules --refmap= origin "refs/heads/$BRANCH"
+        remote_commit="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+        [[ "$remote_commit" == "$EXPECTED_COMMIT" ]] || fail '远端分支与批准的 EXPECTED_COMMIT 不一致，未更新本地源码'
+        git merge-base --is-ancestor HEAD "$remote_commit" || fail '本地分支领先或分叉，禁止发布'
+        git merge --ff-only "$remote_commit"
         [[ "$wrapper_sha" == "$(sha256sum "$PROJECT_DIR/scripts/deploy-reisun.sh")" ]] || fail '发布脚本已更新，请重新执行同一命令加载新版'
         [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail '拉取后源码状态异常'
+        commit="$(git rev-parse --verify HEAD)"
+        [[ "$commit" == "$remote_commit" && "$commit" == "$EXPECTED_COMMIT" ]] || fail '本地、远端与批准版本不一致，未开始构建'
         after="$(runtime_state)" || fail '更新后运行态配置校验失败'
         [[ "$before" == "$after" ]] || fail '构建前官网运行态发生变化，停止发布'
         "${DOCKER[@]}" buildx version >/dev/null || fail '需要Docker Buildx'
-        commit="$(git rev-parse HEAD)"
-        [[ "$commit" == "$EXPECTED_COMMIT" ]] || fail '快进后的 SHA 与批准的 EXPECTED_COMMIT 不一致，未开始构建'
         release_id="$(date -u '+%Y%m%dT%H%M%SZ')-${commit:0:12}-$(python3 -c 'import uuid; print(uuid.uuid4().hex[:8])')"
         mkdir -p "$SITE_DIR/.staging" "$SITE_DIR/logs"
         archive="$SITE_DIR/.staging/$release_id.tar"

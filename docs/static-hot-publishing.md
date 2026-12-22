@@ -59,12 +59,14 @@ site/
 服务器入口保留：
 
 ```bash
-bash /data/reisun-website/deploy-reisun.sh
+EXPECTED_COMMIT='<已批准的完整提交 SHA>' bash /data/reisun-website/deploy-reisun.sh publish
 bash /data/reisun-website/deploy-reisun.sh status
 bash /data/reisun-website/deploy-reisun.sh rollback
 ```
 
-`publish`是默认动作。发布失败不得切走当前版本；切换后HTTP验证失败自动恢复旧current并核验恢复。运行镜像或Nginx配置变化不属于普通文章发布，工具应拒绝不匹配的运行态并要求单独维护。现有脚本锁继续防止并发部署，控制器另有目录锁与current比较交换。
+发布脚本在同一把部署锁内获取目标远端分支，仅当其提交与 `EXPECTED_COMMIT` 一致时才快进本地分支，构建前再次核对本地、远端与批准提交。本地领先或分叉时拒绝发布。如果快进更新了发布脚本，须重新运行同一命令加载新版。首次升级应先在部署锁下把生产 checkout 快进到经核对的批准提交，不能用不校验 SHA 的历史脚本直接发布。
+
+新制品必须包含 `/ai`、`/ai/products` 和 `ai-index.json`；历史制品仍可按原清单校验和回滚。发布失败不得切走当前版本；切换后 HTTP 验证失败自动恢复旧 `current` 并核验恢复。运行镜像或 Nginx 配置变化不属于静态热发布，运行态不匹配时拒绝切换。控制器另有目录锁与 `current` 比较交换。
 
 生产构建显式传入`SITE_ENV=production`；仍由现有HTML metadata决定公开范围和sitemap，不能为了热发布放开整站。RSS/robots/maps均随同一版本切换。新构建仅通过独立参数打破构建阶段缓存，以便同源码再发布仍产生真实新RSS时间；依赖阶段可缓存。
 
