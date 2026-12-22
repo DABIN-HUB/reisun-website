@@ -11,11 +11,11 @@ interface Props {
 }
 const { title, description, index = false, article = false } = Astro.props;
 const metadata: MetaData = {
-  title: `${title}｜星核AI小铺`,
+  title: `${title}｜星核AI商城`,
   description,
   ignoreTitleTemplate: true,
   robots: { index, follow: true },
-  openGraph: { siteName: '星核AI小铺', type: article ? 'article' : 'website' },
+  openGraph: { siteName: '星核AI商城', type: article ? 'article' : 'website' },
 };
 ---
 
@@ -29,12 +29,13 @@ const metadata: MetaData = {
             <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor"></ellipse>
             <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor"></path>
           </svg>
-          星核AI小铺
+          星核AI商城
         </a>
-        <nav aria-label="星核 AI 频道" class="stellar-nav">
-          <a href="/ai/products">商品目录</a>
-          <a href="/ai/guides">选购指南</a>
-          <a href="/ai/tools/compare">订阅工具</a>
+        <nav aria-label="星核AI商城" class="stellar-nav">
+          <a href="/ai">商城首页</a>
+          <a href="/ai/products">全部商品</a>
+          <a href="/ai/tools/compare">套餐对比</a>
+          <a href="/ai/guides">购买指南</a>
         </nav>
       </div>
     </div>

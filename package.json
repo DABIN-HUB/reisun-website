@@ -14,7 +14,6 @@
     "build:preview": "astro build --mode preview",
     "preview": "astro preview",
     "catalog:validate": "node scripts/catalog.ts validate",
-    "catalog:import": "node scripts/catalog.ts import",
     "test:catalog": "node --test tests/catalog.test.mjs",
     "test:seo": "python tests/seo.py",
     "check:stellar-style": "node scripts/check-stellar-style.mjs",

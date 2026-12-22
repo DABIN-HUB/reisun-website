@@ -2,6 +2,7 @@ export const SHOP_URL = 'https://www.16688.com.cn/shop/S777854';
 
 // Navigation only: this list does not verify prices, authorization, stock or fulfillment.
 const APPROVED_DETAILS: Readonly<Record<string, string>> = Object.freeze({
+  G18590483: 'https://www.16688.com.cn/goods/G18590483',
   G24685768: 'https://www.16688.com.cn/goods/G24685768',
   G78818337: 'https://www.16688.com.cn/goods/G78818337',
 });

@@ -1,0 +1,145 @@
+---
+import ShopCard from './ShopCard.astro';
+import ShopLink from './ShopLink.astro';
+import { calendarDay } from '~/utils/catalog/prices';
+import { shopSnapshot } from '~/utils/catalog/shop-snapshot';
+
+interface Props {
+  featured?: boolean;
+}
+const { featured = false } = Astro.props;
+const { categories, items, observedAt } = shopSnapshot;
+const displayed = items.slice(0, 4);
+const date = calendarDay(new Date(observedAt));
+---
+
+<div class="shop-catalog">
+  <p class="shop-caption">
+    {items.length} 款商品 · {categories.length} 个分类 · 核对日期：<time datetime={observedAt}>{date}</time>（北京时间）
+  </p>
+  <p class="shop-caption">以下为核对时的参考价格，并非实时报价。商品价格及库存以实际购买页面为准。</p>
+  {
+    featured ? (
+      <ul class="shop-grid" aria-label="首批商品">
+        {displayed.map((item) => (
+          <ShopCard item={item} showCategory />
+        ))}
+      </ul>
+    ) : (
+      <>
+        <nav id="shop-categories" aria-label="商品分类" class="shop-category-nav">
+          {categories.map((category) => (
+            <a href={`#shop-${category.id}`}>
+              {category.label} <span>{category.products.length}</span>
+            </a>
+          ))}
+        </nav>
+        {categories.map(({ id, label, products }) => (
+          <section class="shop-category" id={`shop-${id}`} aria-labelledby={`shop-label-${id}`} data-shop-category>
+            <div class="shop-category-heading">
+              <h2 id={`shop-label-${id}`}>{label}</h2>
+              <span>{products.length} 款</span>
+            </div>
+            <ul class="shop-grid">
+              {products.map((item) => (
+                <ShopCard item={{ ...item, categoryId: id, categoryLabel: label }} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </>
+    )
+  }
+  <p class="shop-caption">商品名称为来源页面的刊载名称，不代表本站确认官方授权或服务承诺。交易在外部页面完成。</p>
+  <div class="stellar-actions">
+    {
+      featured ? (
+        <a class="stellar-button secondary" href="/ai/products">
+          本站全部 {items.length} 款商品
+        </a>
+      ) : (
+        <a class="stellar-button secondary" href="#shop-categories">
+          返回分类
+        </a>
+      )
+    }
+    <ShopLink />
+  </div>
+</div>
+
+<style>
+  .shop-catalog {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .shop-caption {
+    color: var(--stellar-muted);
+    font-size: 0.92rem;
+  }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-block: 0.25rem 0.65rem;
+  }
+  .shop-category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-block: 0.45rem;
+    scroll-margin-top: 5.5rem;
+  }
+  .shop-category-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--stellar-rule);
+    background: white;
+    border-radius: 0.45rem;
+    color: var(--stellar-link);
+    font-size: 0.88rem;
+  }
+  .shop-category-nav a:hover {
+    text-decoration: underline;
+  }
+  .shop-category-nav span {
+    color: var(--stellar-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .shop-category {
+    scroll-margin-top: 5.5rem;
+    border-top: 1px solid var(--stellar-rule);
+    padding-top: 0.8rem;
+  }
+  .shop-category-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+  .shop-category-heading h2 {
+    font-size: clamp(1.07rem, 2.2vw, 1.45rem);
+  }
+  .shop-category-heading span {
+    font-size: 0.84rem;
+    color: var(--stellar-muted);
+  }
+  @media (min-width: 350px) {
+    .shop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 720px) {
+    .shop-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .shop-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

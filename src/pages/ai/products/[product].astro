@@ -105,7 +105,7 @@ const landings = rows.flatMap(({ plan, offers }) =>
           {landings.map(({ offer, plan }) => (
             <li>
               <a href={offer.purchaseUrl} rel="nofollow noopener noreferrer" data-astro-reload>
-                去 16688 核对该商品：{plan.tier} · {regionLabel[plan.region]} ·{' '}
+                去购买：{plan.tier} · {regionLabel[plan.region]} ·{' '}
                 {plan.eligibility.map((item) => eligibilityLabel[item]).join('、')}
               </a>
             </li>
@@ -115,7 +115,9 @@ const landings = rows.flatMap(({ plan, offers }) =>
         <p class="stellar-note">独立单品入口尚未开放。</p>
       )
     }
-    <p class="stellar-note">平台页面的最终价格与可购状态为准。</p>
+    <p class="stellar-note">
+      点击后将前往外部交易页面完成购买，实际价格及交易条款以结算页面为准。商品价格及库存以实际购买页面为准。
+    </p>
     <section class="stellar-section stellar-divider">
       <h2>价格历史</h2>
       {
@@ -145,7 +147,7 @@ const landings = rows.flatMap(({ plan, offers }) =>
         </p>
       </details>
       <details class="stellar-history">
-        <summary>哪里可以处理订单或售后？</summary><p>按 16688 商品页和订单页的售后渠道处理，本指南不收集订单信息。</p>
+        <summary>哪里可以处理订单或售后？</summary><p>请使用实际交易页面的订单与售后渠道。本站不收集订单信息。</p>
       </details>
       <p class="mt-4"><a href="/ai/guides">查看相关选购指南</a></p>
     </section>

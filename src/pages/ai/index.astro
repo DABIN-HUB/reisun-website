@@ -1,60 +1,27 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
-import Orbit from '~/components/reisun/ai/Orbit.astro';
-import ShopLink from '~/components/reisun/ai/ShopLink.astro';
-import { products, catalog } from '~/utils/catalog/site';
-import { shanghai } from '~/utils/catalog/prices';
-import { tiers } from '~/utils/catalog/views';
-const checked = catalog.offers
-  .filter((row) => row.reviewedAt)
-  .sort((a, b) => Date.parse(b.reviewedAt!) - Date.parse(a.reviewedAt!))[0]?.reviewedAt;
+
+import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
 ---
 
-<AiLayout title="AI订阅指南" description="按地区、套餐和开通资格了解 AI 订阅；查购买须知、续费限制、价格与售后。" index>
-  <div class="stellar-hero">
-    <section class="stellar-wrap stellar-hero-inner">
-      <div>
-        <h1>AI 订阅，先选对再买</h1>
-        <p class="stellar-lead">从地区、套餐和续费资格入手。先把费用、到账方式和售后问清楚，再去平台核价。</p>
-        <div class="stellar-actions">
-          <a class="stellar-button" href="/ai/products">查看商品目录</a><a
-            class="stellar-button secondary"
-            href="/ai/guides">读选购指南</a
-          >
-        </div>
-      </div>
-      <Orbit />
-    </section>
-  </div>
-  <section class="stellar-wrap stellar-section">
-    <h2>从你的订阅条件开始</h2>
-    <div class="stellar-duo">
-      <div class="stellar-panel">
-        <h3>按地区</h3><ul class="stellar-chips">
-          <li><a href="/ai/products?region=PH">菲律宾</a></li><li><a href="/ai/products?region=US">美国</a></li>
-        </ul>
-      </div>
-      <div class="stellar-panel">
-        <h3>按套餐</h3><ul class="stellar-chips">
-          {
-            tiers.map((tier) => (
-              <li>
-                <a href={`/ai/products?tier=${tier}`}>{tier}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+<AiLayout
+  title="AI会员充值与订阅商城"
+  description="选购 AI 会员充值与订阅，查看商品与价格；比较套餐、开通资格和续费条件。"
+  index
+>
+  <section class="stellar-wrap stellar-store-intro">
+    <h1>AI会员充值与订阅商城</h1>
+    <p class="stellar-lead">比较 AI 会员套餐、地区与续费条件，再选择适合自己的订阅。</p>
+    <div class="stellar-actions">
+      <a class="stellar-button" href="#shop-products">立即选购</a>
+      <a class="stellar-button secondary" href="/ai/tools/compare">套餐对比</a>
     </div>
-    <p class="stellar-note">
-      {
-        checked
-          ? `最近报价核对：${shanghai(checked)}（北京时间）。平台结算为准。`
-          : '报价核对：暂未发布核验通过的价格或库存。'
-      }
-      {products.length === 0 && '这里不展示示例商品。'}
-    </p>
   </section>
+  <section class="stellar-wrap stellar-store-intro stellar-divider" id="shop-products" aria-labelledby="shop-title">
+    <h2 id="shop-title">商品与价格</h2>
+    <ShopCatalog featured />
+  </section>
+
   <section class="stellar-wrap stellar-section stellar-divider">
     <h2>先核条件，再看价格</h2>
     <div class="stellar-steps">
@@ -72,9 +39,16 @@ const checked = catalog.offers
   <section class="stellar-wrap stellar-section stellar-divider">
     <h2>指南与交易是分开的</h2>
     <p class="stellar-lead">
-      这里是小斌opc
-      网站内的星核AI订阅指南。16688「星核AI小铺」承载店铺、交易与订单查询；本网站不接收账号凭据、支付资料或订单信息，也不是订阅服务提供方的官方网站。
+      星核AI提供订阅选购参考，不是订阅服务提供方的官方网站。交易、订单和售后由外部渠道处理，本站不接收账号凭据、支付资料或订单信息。
     </p>
-    <ShopLink />
   </section>
 </AiLayout>
+
+<style>
+  .stellar-store-intro {
+    padding-block: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .stellar-store-intro h1 {
+    font-size: clamp(1.8rem, 4.2vw, 3.25rem);
+  }
+</style>
