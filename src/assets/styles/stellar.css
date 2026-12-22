@@ -1,5 +1,6 @@
 /* Channel-only identifiers and tokens. Do not alter the legacy site's theme. */
-.stellar {
+.stellar,
+.stellar-mast {
   --stellar-night: #101b3d;
   --stellar-mint: #76e7cd;
   --stellar-paper: #f4f6fc;
@@ -44,6 +45,9 @@
 }
 .stellar-mast :focus-visible {
   outline-color: var(--stellar-mint);
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 3px;
 }
 .stellar-section {
   padding-block: clamp(2rem, 5vw, 4rem);

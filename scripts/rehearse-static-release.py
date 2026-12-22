@@ -8,6 +8,7 @@ import http.server
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -110,13 +111,14 @@ def run(args):
             call('stage', '--archive', negative_tar, '--release', 'wrong-canonical', '--commit', args.candidate_sha, reject='invalid_canonical')
             map_key = 'sitemap-0.xml'
             sitemap = (args.candidate / map_key).read_bytes()
-            ai_url = b'<url><loc>https://www.reisun.cn/ai</loc></url>'
-            assert ai_url in sitemap
+            ai_url = re.search(rb'<url><loc>https://www\.reisun\.cn/ai</loc>(?:<lastmod>[^<]+</lastmod>)?</url>', sitemap).group()
             package(args.candidate, negative_tar, override={map_key: sitemap.replace(ai_url, b'', 1)})
             call('stage', '--archive', negative_tar, '--release', 'missing-index-entry', '--commit', args.candidate_sha, reject='sitemap_mismatch')
             unknown_url = b'<url><loc>https://www.reisun.cn/ai/not-indexable</loc></url>'
             package(args.candidate, negative_tar, override={map_key: sitemap.replace(ai_url, ai_url + unknown_url, 1)})
             call('stage', '--archive', negative_tar, '--release', 'extra-index-entry', '--commit', args.candidate_sha, reject='sitemap_mismatch')
+            package(args.candidate, negative_tar, override={ai_key: b'<script>0</script>'})
+            call('stage', '--archive', negative_tar, '--release', 'invalid-ai-page', '--commit', args.candidate_sha, reject='invalid_canonical')
             lock = site / '.publish.lock'
             with lock.open('rb') as held:
                 fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -124,14 +126,22 @@ def run(args):
             call('stage', '--archive', new_tar, '--release', 'candidate', '--commit', args.candidate_sha)
             manifest = site / 'manifests/candidate.json'
             before = manifest.read_bytes()
+            mode = manifest.stat().st_mode & 0o777
+
+            def replace_fixture_manifest(content):
+                temporary_manifest = manifest.with_suffix('.json.fixture')
+                temporary_manifest.write_bytes(content)
+                temporary_manifest.chmod(mode)
+                temporary_manifest.replace(manifest)
+
             changed = json.loads(before)
             changed['files']['index.html']['sha256'] = '0' * 64
-            manifest.write_bytes(json.dumps(changed).encode())
+            replace_fixture_manifest(json.dumps(changed).encode())
             try:
                 call('activate', '--release', 'candidate', '--expected-current', 'releases/old', *http, reject='manifest_mismatch')
                 assert os.readlink(site / 'current') == 'releases/old'
             finally:
-                manifest.write_bytes(before)
+                replace_fixture_manifest(before)
             call('activate', '--release', 'candidate', '--expected-current', 'releases/old', *http)
             with urlopen(url + '/ai', timeout=3) as response:
                 assert response.status == 200
@@ -141,12 +151,15 @@ def run(args):
                     with urlopen(url + '/' + key, timeout=4) as response:
                         assert hashlib.sha256(response.read()).hexdigest() == record['sha256']
             call('rollback', '--release', 'old', '--expected-current', 'releases/candidate', *http)
-            try:
-                urlopen(url + '/ai', timeout=3)
-            except HTTPError as error:
-                assert error.code == 404
+            if ai_key in old_assets:
+                with urlopen(url + '/ai', timeout=3) as response:
+                    assert hashlib.sha256(response.read()).hexdigest() == old_assets[ai_key]['sha256']
             else:
-                raise AssertionError('old version unexpectedly contains /ai')
+                try:
+                    with urlopen(url + '/ai', timeout=3):
+                        raise AssertionError('old version unexpectedly contains /ai')
+                except HTTPError as error:
+                    assert error.code == 404
             restored = call('verify', '--release', 'old', *http)
             assert restored['http_checked'] == old['http_checked']
             call('activate', '--release', 'candidate', '--expected-current', 'releases/old', *http)

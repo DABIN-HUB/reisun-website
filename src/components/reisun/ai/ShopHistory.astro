@@ -1,0 +1,56 @@
+---
+import { BUILD_AT } from 'virtual:stellar-build';
+import { shopHistory } from '~/utils/catalog/shop-history';
+import { priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
+import { shanghai } from '~/utils/catalog/prices';
+const { item } = Astro.props as { item: PublicShopItem };
+const { all, latest, min, max, recent7, recent30 } = shopHistory(item, new Date(BUILD_AT));
+const bounds =
+  recent30.length > 1
+    ? [Math.min(...recent30.map((x) => x.priceMinor)), Math.max(...recent30.map((x) => x.priceMinor))]
+    : null;
+const start = recent30[0] ? Date.parse(recent30[0].observedAt) : 0;
+const span = recent30.at(-1) ? Date.parse(recent30.at(-1)!.observedAt) - start : 0;
+const points =
+  bounds && span
+    ? recent30
+        .map((x) => {
+          const px = 12 + ((Date.parse(x.observedAt) - start) / span) * 216;
+          const py = bounds[1] === bounds[0] ? 50 : 88 - ((x.priceMinor - bounds[0]) / (bounds[1] - bounds[0])) * 76;
+          return `${px},${py}`;
+        })
+        .join(' ')
+    : '';
+---
+
+{
+  latest && min !== null && max !== null && (
+    <details class="stellar-history">
+      <summary>
+        {item.displayName} · {priceText(latest.priceMinor)} · {all.length} 笔观测
+      </summary>
+      <p>
+        历史参考最低 {priceText(min)}，最高 {priceText(max)}；近 7 日 {recent7.length} 笔，近 30 日 {recent30.length}{' '}
+        笔。按北京自然日统计，不等于当前结算价格。
+      </p>
+      {points && (
+        <svg
+          viewBox="0 0 240 100"
+          width="240"
+          role="img"
+          aria-label="近 30 日历史参考价，按观测时间绘制；数值见下方记录"
+        >
+          <polyline points={points} fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      )}
+      <ul>
+        {all.map((record) => (
+          <li>
+            <time datetime={record.observedAt}>{shanghai(record.observedAt)}</time> · {priceText(record.priceMinor)}
+          </li>
+        ))}
+      </ul>
+      {all.length === 1 && <p>仅一笔核对结果，没有变化趋势。</p>}
+    </details>
+  )
+}

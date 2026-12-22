@@ -19,13 +19,17 @@ import searchIndexing from './vendor/integration/search-indexing';
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 import { getBuildTime, readCatalog } from './src/utils/catalog/catalog';
 import { indexPlan } from './src/utils/catalog/index-plan';
+import { landingIndexEntries } from './src/utils/catalog/shop-landings';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const hasExternalScripts = false;
 const buildTime = getBuildTime();
 const catalog = readCatalog(buildTime, path.join(__dirname, 'src/data/catalog/catalog.json'));
-const aiIndex = indexPlan(catalog, buildTime, path.join(__dirname, 'src/data/catalog/guides'));
+const aiIndex = {
+  ...indexPlan(catalog, buildTime, path.join(__dirname, 'src/data/catalog/guides')),
+  ...Object.fromEntries(landingIndexEntries(buildTime)),
+};
 const indexing = searchIndexing(aiIndex);
 const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroIntegration)[] = []) =>
   hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];

@@ -423,11 +423,25 @@ def validate_rss(rss, pages, origin):
                 'invalid_rss', 'RSS permalink GUID must equal its staged canonical item link.')
 
 
+def is_provider_verification_html(rel, data):
+    if len(data) > 4096:
+        return False
+    content = data.removeprefix(b'\xef\xbb\xbf').strip(b' \r\n\t')
+    if re.fullmatch(r'google[A-Za-z0-9]{8,128}\.html', rel):
+        return content == b'google-site-verification: ' + rel.encode('ascii')
+    baidu = re.fullmatch(r'baidu_verify_([A-Za-z0-9_-]{1,128})\.html', rel)
+    return bool(baidu and (content == baidu.group(1).encode('ascii') or re.fullmatch(rb'[A-Fa-f0-9]{32}', content)))
+
+
 def artifact_metadata(root, files, origin, *, require_ai=False):
     require({'index.html', '404.html', 'robots.txt', 'rss.xml', 'sitemap-index.xml'} <= files.keys(),
             'missing_artifact', 'Required homepage, 404, robots, RSS, or sitemap artifact is absent.')
-    pages = {rel: html_metadata(read_bytes(root / rel), rel, origin, files)
-             for rel in files if rel.lower().endswith('.html')}
+    pages = {}
+    for rel in files:
+        if rel.lower().endswith('.html'):
+            data = read_bytes(root / rel)
+            if not is_provider_verification_html(rel, data):
+                pages[rel] = html_metadata(data, rel, origin, files)
     routes = [page['path'] for page in pages.values()]
     require(len(routes) == len(set(routes)), 'duplicate_route', 'HTML files have conflicting routes.')
     indexable = sorted(page['canonical'] for page in pages.values() if page['indexable'])

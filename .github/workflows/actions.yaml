@@ -31,6 +31,8 @@ jobs:
           npm run check:stellar-style
           npm run catalog:validate
           npm run test:catalog
+          node --test tests/shop-v12.test.mjs tests/search-operations.test.mjs
+          python -m unittest discover -s tests -p test_seo_access_log.py
       - name: Full legacy formatting report
         if: always()
         continue-on-error: true

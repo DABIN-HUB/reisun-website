@@ -1,0 +1,72 @@
+---
+import ShopPurchase from './ShopPurchase.astro';
+import { observedAt, observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
+interface Props {
+  items: readonly PublicShopItem[];
+  caption: string;
+  landing?: boolean;
+  estimates?: boolean;
+  assistant?: boolean;
+}
+const { items, caption, landing = false, estimates = false, assistant = false } = Astro.props;
+---
+
+<div class="stellar-table-scroll stellar-panel" role="region" tabindex="0" aria-label={caption}>
+  <table>
+    <caption>{caption}，核对日期 <time datetime={observedAt}>{observedDay}</time>（北京时间）</caption>
+    <thead
+      ><tr
+        ><th scope="col">套餐与地区</th><th scope="col">期限与条件</th><th scope="col">交付方式</th><th scope="col"
+          >参考价格</th
+        >{
+          estimates && (
+            <>
+              <>
+                <th scope="col">月度费用</th>
+                <th scope="col">恒价年估算</th>
+              </>
+            </>
+          )
+        }<th scope="col">{assistant ? '条件判断' : '选购'}</th></tr
+      ></thead
+    >
+    <tbody>
+      {
+        items.map((item) => (
+          <tr
+            id={landing ? `item-${item.id}` : undefined}
+            data-shop-option
+            data-tier={item.tier}
+            data-region={item.region ?? ''}
+            data-item-id={item.id}
+            data-eligibility={item.eligibility}
+            data-price={item.priceMinor}
+            data-stock={item.availability}
+            data-month={item.monthly ? '1' : '0'}
+          >
+            <th scope="row">{landing ? item.displayName : <a href={item.detailHref}>{item.displayName}</a>}</th>
+            <td>
+              {item.duration ?? (item.credits ? '非月卡' : '期限待核实')}；{item.condition}
+              {item.note && <p>{item.note}</p>}
+            </td>
+            <td>{item.delivery ?? '待核实'}</td>
+            <td>{priceText(item.priceMinor)}</td>
+            {estimates && (
+              <>
+                <td>{item.monthly && !item.soldOut ? priceText(item.priceMinor) : '不估算'}</td>
+                <td>{item.monthly && !item.soldOut ? priceText(item.priceMinor * 12) : '不估算'}</td>
+              </>
+            )}
+            <td>
+              {assistant ? (
+                <span data-fit>{item.soldOut ? '不符合：核对时缺货' : '参考：库存需核实'}</span>
+              ) : (
+                <ShopPurchase item={item} />
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

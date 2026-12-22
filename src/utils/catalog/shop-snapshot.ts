@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import data from '../../data/catalog/shop-snapshot.json';
+import data from '../../data/catalog/shop-snapshot.json' with { type: 'json' };
 import { SHOP_URL, checkDetailLink } from './links.ts';
 import { timestamp } from './schema.ts';
 

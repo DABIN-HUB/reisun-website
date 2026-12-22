@@ -1,0 +1,31 @@
+---
+import ShopPriceTable from './ShopPriceTable.astro';
+import { shopItems, rangeText, referenceRange, priceText } from '~/utils/catalog/shop-view';
+const all = shopItems.filter((item) => item.tier === 'plus');
+const ph = referenceRange(all.filter((item) => item.region === '菲律宾'));
+const us = referenceRange(all.filter((item) => item.region === '美国'));
+const min = ph && us ? us.min - ph.max : null;
+const max = ph && us ? us.max - ph.min : null;
+const diff = (a: number, b: number) => (a === b ? priceText(a) : `${priceText(a)}–${priceText(b)}`);
+---
+
+<section class="stellar-section" aria-label="地区参考价格对比">
+  <h2>菲律宾区和美国区的月卡标价对比</h2>
+  {
+    ph && us && min !== null && max !== null && (
+      <p>
+        菲律宾区 {rangeText(ph)}，美国区 {rangeText(us)}。按当前已知月卡标价，美国区减菲律宾区的差额为每月{' '}
+        {diff(min, max)}；固定标价乘以 12，年差额估算为 {diff(min * 12, max * 12)}
+        。这不是含税结算价、同渠道报价或年卡价格。
+      </p>
+    )
+  }
+  <p class="my-4">除半价资格外，快照未核实首购和续费的兼容性；交付与售后不同，不能只按差价决定。</p>
+  <ShopPriceTable
+    items={all.filter((x) => x.eligibility !== 'discount')}
+    caption="未列明半价限制的条目（含已标缺货记录）"
+    estimates
+  />
+  <h3 class="mt-6">半价资格单列</h3>
+  <ShopPriceTable items={all.filter((x) => x.eligibility === 'discount')} caption="仅限半价优惠账号，不纳入地区差价" />
+</section>

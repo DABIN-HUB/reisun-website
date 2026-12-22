@@ -2,28 +2,47 @@
 import AiLayout from '~/layouts/AiLayout.astro';
 
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
+import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { brand } from '~/data/brand';
+
+const operator = brand.confirmed.legalName ? brand.legalName : null;
+const website = new URL('/', Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: '星核AI商城',
+  url: new URL('/ai', Astro.site).href,
+  isPartOf: { '@type': 'WebSite', name: brand.name, url: website },
+  ...(operator && { publisher: { '@type': 'Organization', name: operator, url: website } }),
+};
 ---
 
 <AiLayout
-  title="AI会员充值与订阅商城"
-  description="选购 AI 会员充值与订阅，查看商品与价格；比较套餐、开通资格和续费条件。"
+  title="ChatGPT Plus、Pro 会员充值与价格查询"
+  description="查看 ChatGPT Plus、Pro100、Pro200、Pro500、Go 的参考价格，比较菲律宾区与美国区月卡，并查询 Codex 点数和 Gemini 会员。"
   index
 >
+  <StructuredData slot="head" schema={schema} />
   <section class="stellar-wrap stellar-store-intro">
-    <h1>AI会员充值与订阅商城</h1>
-    <p class="stellar-lead">比较 AI 会员套餐、地区与续费条件，再选择适合自己的订阅。</p>
+    <h1>ChatGPT 会员充值与 AI 订阅商城</h1>
+    <p class="stellar-lead">查看 ChatGPT Plus、Pro、Go 和其他 AI 会员的参考价，按地区、期限和续费条件选购。</p>
     <div class="stellar-actions">
       <a class="stellar-button" href="#shop-products">立即选购</a>
       <a class="stellar-button secondary" href="/ai/tools/compare">套餐对比</a>
     </div>
   </section>
   <section class="stellar-wrap stellar-store-intro stellar-divider" id="shop-products" aria-labelledby="shop-title">
-    <h2 id="shop-title">商品与价格</h2>
+    <h2 id="shop-title">热门 ChatGPT 充值套餐与 AI 会员</h2>
     <ShopCatalog featured />
+  </section>
+  <section class="stellar-wrap stellar-section stellar-divider">
+    <h2>ChatGPT Plus、Pro、Go 与其他 AI 会员价格</h2>
+    <ShopTopicLinks />
   </section>
 
   <section class="stellar-wrap stellar-section stellar-divider">
-    <h2>先核条件，再看价格</h2>
+    <h2>AI 订阅价格对比：先核条件，再看价格</h2>
     <div class="stellar-steps">
       <div><b>01</b><h3>辨别开通资格</h3><p>首次开通、到期后续费、未到期续费和优惠资格不能互换。</p></div>
       <div><b>02</b><h3>对齐比较口径</h3><p>同地区、同期限、同交付方式再比较。费用不明时不要只看标价。</p></div>
@@ -37,7 +56,13 @@ import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
     </nav>
   </section>
   <section class="stellar-wrap stellar-section stellar-divider">
-    <h2>指南与交易是分开的</h2>
+    <h2>ChatGPT 购买与续费指南</h2>
+    <ul class="stellar-chips" aria-label="购买与续费问题">
+      <li><a href="/ai/guides/philippines-vs-us">Plus 菲律宾区与美国区有何区别？</a></li>
+      <li><a href="/ai/guides/first-purchase-renewal">首购和续费需要哪些条件？</a></li>
+      <li><a href="/ai/guides/arrival-support">付款后未到账怎么办？</a></li>
+    </ul>
+    <h3 class="mt-6">常见问题：在哪里完成购买？</h3>
     <p class="stellar-lead">
       星核AI提供订阅选购参考，不是订阅服务提供方的官方网站。交易、订单和售后由外部渠道处理，本站不接收账号凭据、支付资料或订单信息。
     </p>

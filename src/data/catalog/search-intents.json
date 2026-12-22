@@ -1,0 +1,121 @@
+[
+  {
+    "intent": "Plus 购买价格",
+    "path": "/ai/chatgpt-plus",
+    "keywords": [
+      "ChatGPT Plus充值",
+      "ChatGPT Plus购买",
+      "ChatGPT Plus价格",
+      "ChatGPT Plus多少钱一个月",
+      "ChatGPT Plus会员",
+      "ChatGPT Plus月卡"
+    ]
+  },
+  {
+    "intent": "菲律宾区",
+    "path": "/ai/chatgpt-plus-ph",
+    "keywords": ["ChatGPT Plus菲律宾", "ChatGPT Plus菲律宾充值"]
+  },
+  {
+    "intent": "美国区",
+    "path": "/ai/chatgpt-plus-us",
+    "keywords": ["ChatGPT Plus美国充值", "ChatGPT Plus美区"]
+  },
+  {
+    "intent": "续费",
+    "path": "/ai/chatgpt-plus-renew",
+    "keywords": ["ChatGPT Plus续费", "ChatGPT Plus未到期可以续费吗"]
+  },
+  {
+    "intent": "价格差异",
+    "path": "/ai/guides/price-differences",
+    "keywords": ["ChatGPT Plus充值价格对比", "ChatGPT Plus 110元", "ChatGPT Plus为什么价格不同"]
+  },
+  {
+    "intent": "购买条件",
+    "path": "/ai/guides/first-purchase-renewal",
+    "keywords": ["ChatGPT Plus购买指南", "ChatGPT充值需要注意什么"]
+  },
+  {
+    "intent": "选 Pro",
+    "path": "/ai/guides/compare-pro-tiers",
+    "keywords": [
+      "ChatGPT Pro充值",
+      "ChatGPT Pro100和Pro200区别",
+      "ChatGPT Plus升级Pro",
+      "ChatGPT Pro会员购买",
+      "ChatGPT Pro哪个套餐划算",
+      "ChatGPT Plus和Pro怎么选择"
+    ]
+  },
+  {
+    "intent": "Pro100",
+    "path": "/ai/chatgpt-pro-100",
+    "keywords": ["ChatGPT Pro100充值", "ChatGPT Pro100价格"]
+  },
+  {
+    "intent": "Pro200",
+    "path": "/ai/chatgpt-pro-200",
+    "keywords": ["ChatGPT Pro200充值", "ChatGPT Pro200价格", "ChatGPT Pro续费"]
+  },
+  {
+    "intent": "Pro500",
+    "path": "/ai/chatgpt-pro-500",
+    "keywords": ["ChatGPT Pro500充值", "ChatGPT Pro500价格"]
+  },
+  {
+    "intent": "Go",
+    "path": "/ai/chatgpt-go",
+    "keywords": ["ChatGPT Go充值"]
+  },
+  {
+    "intent": "Codex",
+    "path": "/ai/codex-credits",
+    "keywords": ["Codex点数购买", "Codex额度充值", "Codex使用成本", "Codex额度不够怎么办"]
+  },
+  {
+    "intent": "Gemini Pro",
+    "path": "/ai/gemini-pro",
+    "keywords": ["Gemini Pro充值"]
+  },
+  {
+    "intent": "Gemini Ultra",
+    "path": "/ai/gemini-ultra",
+    "keywords": ["Gemini Ultra充值"]
+  },
+  {
+    "intent": "商城",
+    "path": "/ai",
+    "keywords": ["AI会员充值"]
+  },
+  {
+    "intent": "目录",
+    "path": "/ai/products",
+    "keywords": ["AI订阅价格"]
+  },
+  {
+    "intent": "比较",
+    "path": "/ai/tools/compare",
+    "keywords": ["AI会员价格对比"]
+  },
+  {
+    "intent": "到账",
+    "path": "/ai/guides/arrival-support",
+    "keywords": ["ChatGPT Plus充值失败怎么办"]
+  },
+  {
+    "intent": "地区区别",
+    "path": "/ai/guides/philippines-vs-us",
+    "keywords": ["ChatGPT Plus菲律宾和美国有什么区别"]
+  },
+  {
+    "intent": "历史",
+    "path": "/ai/chatgpt-price",
+    "keywords": ["ChatGPT会员价格历史"]
+  },
+  {
+    "intent": "计算",
+    "path": "/ai/tools/cost",
+    "keywords": ["ChatGPT订阅费用计算"]
+  }
+]

@@ -1,0 +1,17 @@
+---
+import { landings } from '~/utils/catalog/shop-landings';
+const { slugs } = Astro.props as { slugs?: readonly string[] };
+const topics = slugs ? landings.filter(({ slug }) => slugs.includes(slug)) : landings;
+---
+
+<nav aria-label="套餐与价格专题">
+  <ul class="stellar-chips">
+    {
+      topics.map(({ slug, nav }) => (
+        <li>
+          <a href={`/ai/${slug}`}>{nav}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

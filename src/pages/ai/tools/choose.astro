@@ -5,15 +5,34 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
 import Filters from '~/components/reisun/ai/Filters.astro';
 import PlanRows from '~/components/reisun/ai/PlanRows.astro';
 import { products } from '~/utils/catalog/site';
+import ShopControls from '~/components/reisun/ai/ShopControls.astro';
+import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
+import { shopItems } from '~/utils/catalog/shop-view';
 ---
 
-<AiLayout title="订阅选购助手" description="根据预算、适用地区和首次开通或续费资格查找匹配套餐。无匹配时不强推。" index>
+<AiLayout
+  title="ChatGPT 与 AI 订阅选购助手"
+  description="按预算、ChatGPT 套餐、地区、首次开通或续费条件核对订阅候选，不把未知库存当作有货。"
+  index
+>
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '选购助手' }]} /><h1>订阅选购助手</h1>
     <p class="stellar-lead">先排除不符合地区和资格的商品，再考虑预算。未知价格不会被当作零，且不会默认推荐最高档。</p>
-    <stellar-filters data-require-eligibility
-      ><Filters /><PlanRows products={products} interactive recommendable /></stellar-filters
-    >
+    <stellar-shop-browser>
+      <ShopControls assistant />
+      <p class="my-4">当前快照未能确认实时库存，没有标记为“已确认可买”的商品。可参考下表的已知条件。</p>
+      <ShopPriceTable items={shopItems} caption="订阅选购参考与已知不符合条件的条目" assistant />
+    </stellar-shop-browser>
+    {
+      products.length > 0 && (
+        <stellar-filters data-require-eligibility>
+          <>
+            <Filters />
+            <PlanRows products={products} interactive recommendable />
+          </>
+        </stellar-filters>
+      )
+    }
     <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="选购判断参考">
       <table>
         <caption>无脚本也可按下列条件判断</caption><thead

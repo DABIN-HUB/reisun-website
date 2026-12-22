@@ -1,0 +1,257 @@
+import { observedAt, shopItems, type PublicShopItem, type Tier } from './shop-view.ts';
+
+export const providerSources = {
+  chatgpt: { label: 'ChatGPT 套餐与定价', url: 'https://chatgpt.com/pricing/' },
+  pro: {
+    label: 'OpenAI 帮助中心：ChatGPT Pro 各档',
+    url: 'https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers',
+  },
+  codex: { label: 'ChatGPT 文档：额度与费用', url: 'https://learn.chatgpt.com/docs/pricing' },
+  google: { label: 'Google One：Google AI 各档方案', url: 'https://one.google.com/about/google-ai-plans/' },
+} as const;
+const updatedAt = '2026-12-22T02:55:00.000Z';
+interface Landing {
+  slug: string;
+  title: string;
+  nav: string;
+  description: string;
+  answer: string;
+  notes: string[];
+  question: string;
+  response: string;
+  guide: string;
+  related: string[];
+  source: keyof typeof providerSources;
+  tiers: Tier[];
+  region?: string;
+  renewalOnly?: boolean;
+}
+export const landings: Landing[] = [
+  {
+    slug: 'chatgpt-plus',
+    nav: 'ChatGPT Plus',
+    title: 'ChatGPT Plus 充值多少钱一个月？',
+    description: '查看 ChatGPT Plus 月卡参考价、菲区与美区的区别，以及半价资格须知。',
+    answer: '比较 Plus 先对齐会员期限、地区和资格；特定优惠必须单列，不能拿来当普通月卡最低价。',
+    notes: [
+      '按短期使用预算选 1 个月，先确定账号及原订阅渠道。',
+      'ChatGPT 官方结算和外部充值标价是两套价格口径，不应简单按汇率等同。',
+    ],
+    question: '应该直接选最低价吗？',
+    response: '先筛除地区或资格不合的卡；支付前核对最终金额及交付方式。',
+    guide: 'price-differences',
+    related: ['chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-plus-renew'],
+    source: 'chatgpt',
+    tiers: ['plus'],
+  },
+  {
+    slug: 'chatgpt-plus-ph',
+    nav: 'ChatGPT Plus 菲律宾区',
+    title: 'ChatGPT Plus 菲律宾区充值价格与购买条件',
+    description: '查看菲律宾区 ChatGPT Plus 月卡、个人账号充值、卡密及半价资格限制。',
+    answer: '菲区月卡有个人账号充值与卡密等不同选项。仅限半价优惠账号的商品不适用所有用户，参考区间不计这类商品。',
+    notes: [
+      '确认账号地区与目前的付款渠道，不要仅凭账号语言判断。',
+      '卡密充值与直接充值是不同交付方式，需核对兑换步骤和失败时的售后规则。',
+    ],
+    question: '菲区半价报价是普遍价格吗？',
+    response: '不是；只面向已具备该优惠资格的账号。资格不明时不要按这个价格预算。',
+    guide: 'philippines-vs-us',
+    related: ['chatgpt-plus-us', 'chatgpt-plus', 'chatgpt-plus-renew'],
+    source: 'chatgpt',
+    tiers: ['plus'],
+    region: '菲律宾',
+  },
+  {
+    slug: 'chatgpt-plus-us',
+    nav: 'ChatGPT Plus 美国区',
+    title: 'ChatGPT Plus 美国区充值价格与会员选购指南',
+    description: '查看美国区 ChatGPT Plus 月卡参考报价、已知 iOS 渠道及购买前的账期检查。',
+    answer:
+      '当前快照记录了美国区 iOS 渠道月卡。它只能代表已观察商品，不能代表美国区所有充值渠道或 OpenAI 官方结算价格。',
+    notes: [
+      '先确认苹果账户地区、已有订阅归属和续费条件。',
+      '与菲律宾区比价时，分别列出 iOS 和卡充渠道；不能只凭价差认定商品可互换。',
+    ],
+    question: '可以延续另一渠道的订阅吗？',
+    response: '快照未核实兼容性。先检查原付款渠道和下一账单日期，再确认目标渠道能否衔接。',
+    guide: 'philippines-vs-us',
+    related: ['chatgpt-plus-ph', 'chatgpt-plus-renew'],
+    source: 'chatgpt',
+    tiers: ['plus'],
+    region: '美国',
+  },
+  {
+    slug: 'chatgpt-pro-100',
+    nav: 'ChatGPT Pro 100',
+    title: 'ChatGPT Pro100 充值价格与适用人群',
+    description: '查看 ChatGPT Pro100 不同地区的人民币参考报价，比较月卡、卡密和 Pro200。',
+    answer:
+      'Pro 100 适合已经感到 Plus 额度受限、想先控制预算的人。优先比较自己的使用记录，而不是按上游标题中的旧倍数选档。',
+    notes: [
+      'OpenAI 将 Pro 100 列为三个 Pro 档中周用量最低的一档。',
+      '优先核验适用地区及卡密交付；交易方描述的额外条款不是 OpenAI 权益保证。',
+    ],
+    question: '仅偶尔遇到额度不足，需要升档吗？',
+    response: '先查看设置中的用量和重置时间；若只是偶发高峰，不应单凭商品名称升级。',
+    guide: 'compare-pro-tiers',
+    related: ['chatgpt-plus', 'chatgpt-pro-200', 'codex-credits'],
+    source: 'pro',
+    tiers: ['pro100'],
+  },
+  {
+    slug: 'chatgpt-pro-200',
+    nav: 'ChatGPT Pro 200',
+    title: 'ChatGPT Pro200 充值价格与订阅条件',
+    description: '比较 ChatGPT Pro200 菲区参考价、直充和卡密，注意仅限未到期续费条目。',
+    answer: 'Pro 200 的周用量高于 Pro 100；目录中另有一条仅限未到期续费的报价，和一般刊载报价分别阅读。',
+    notes: [
+      'OpenAI 文档列出此档在特定模型上的 Ultrafast 支持，以当前官方说明为准。',
+      '未到期续费要求已有符合条件的订阅，不应当作首购路径。',
+    ],
+    question: '同价条目可以互换吗？',
+    response: '不能仅按价格判断；先比较资格、交付方式和适用账号。',
+    guide: 'compare-pro-tiers',
+    related: ['chatgpt-pro-100', 'chatgpt-pro-500', 'codex-credits'],
+    source: 'pro',
+    tiers: ['pro200'],
+  },
+  {
+    slug: 'chatgpt-pro-500',
+    nav: 'ChatGPT Pro 500',
+    title: 'ChatGPT Pro500 充值价格与重度使用指南',
+    description: '核对 ChatGPT Pro500 商品的参考费用、已知期限及适合高负载使用时的选购条件。',
+    answer: 'Pro 500 是当前三个 Pro 档中周用量最高的一档；是否值得选择，取决于持续的额度瓶颈及你实际使用的模型。',
+    notes: [
+      '核对 Ultrafast 支持的模型，而不是沿用卖家标题中的倍数宣传。',
+      '快照有条目同时写了地区和地区不限，不据此确认任一账号均可购买。',
+    ],
+    question: '可以只按商家旧倍数购买吗？',
+    response: '不建议。请以 OpenAI 当前权益说明和账号内用量为准，并确认交付及费用。',
+    guide: 'compare-pro-tiers',
+    related: ['chatgpt-pro-200', 'chatgpt-pro-100'],
+    source: 'pro',
+    tiers: ['pro500'],
+  },
+  {
+    slug: 'chatgpt-go',
+    nav: 'ChatGPT Go',
+    title: 'ChatGPT Go 会员充值价格与 Plus 区别',
+    description: '查看 ChatGPT Go 菲区及埃及条目，比较 Go 和 Plus 的适用需求。',
+    answer: 'Go 适合日常问答、上传和轻量编码；需要 Codex Cloud 时，再比较符合资格的 Plus 账号。',
+    notes: [
+      'OpenAI 将 Codex Cloud 与一般 Codex 使用区分开：Go 不含 Codex Cloud；符合资格的 Plus 账号仍受开放进度及设置影响。',
+      '对订阅期限或地区未明确的商品，先向交易方核对书面条件。',
+    ],
+    question: 'Go 和 Plus 是同一个会员吗？',
+    response: '不是。预算与可用功能都应独立比较。',
+    guide: 'compare-pro-tiers',
+    related: ['chatgpt-plus', 'chatgpt-price', 'codex-credits'],
+    source: 'codex',
+    tiers: ['go'],
+  },
+  {
+    slug: 'codex-credits',
+    nav: 'Codex 点数',
+    title: 'Codex 点数购买、额度价格与使用成本',
+    description: '按真实来源的 Codex 点数数量对照价格，区分 ChatGPT 内含额度、额外点数和 API。',
+    answer:
+      'Codex 商品按点数核对，不是会员月卡。比较前先确认点数适用账号、数量、有效期，以及当前订阅是否已经包含用量。',
+    notes: [
+      '官方文档区分套餐内使用额度、额外点数或按量付费，以及 API 独立计费。',
+      '不能把 250 点和 500 点报价当成同规格的最低价；下表逐条保留数量。',
+    ],
+    question: '点数能直接当成 API 余额吗？',
+    response: '不能。具体用途和账号限制请分别核对，快照不承诺兑换和到账。',
+    guide: 'compare-pro-tiers',
+    related: ['chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-plus'],
+    source: 'codex',
+    tiers: ['codex'],
+  },
+  {
+    slug: 'gemini-pro',
+    nav: 'Gemini Pro',
+    title: 'Gemini Pro 会员充值价格与订阅指南',
+    description: '查看 Gemini Pro 参考报价，区分 iOS 和非 iOS 渠道并核对 Google AI Pro 权益。',
+    answer: 'Gemini Pro 目录有 iOS 和非 iOS 渠道。不同地区及渠道显示的期限和存储权益需用账号实际结算页面确认。',
+    notes: [
+      'Google One 官方页面列出 Google AI Pro 与 Ultra。不能把商家名称里的权益视为本站兑现承诺。',
+      '如果主要使用 Google 系应用，先比较集成场景，再与 ChatGPT Plus 的工具需求比较。',
+    ],
+    question: '两条价格是同一种交付吗？',
+    response: '不是同一渠道，比较前先对齐账号地区、会员期限和售后主体。',
+    guide: 'account-safety',
+    related: ['gemini-ultra', 'chatgpt-plus'],
+    source: 'google',
+    tiers: ['gemini-pro'],
+  },
+  {
+    slug: 'gemini-ultra',
+    nav: 'Gemini Ultra',
+    title: 'Gemini Ultra 参考价格、缺货与套餐区别',
+    description: '查看 Gemini Ultra 已观察到的参考价、缺货记录与 Google AI Pro 的选购区别。',
+    answer:
+      '当前快照的 Gemini Ultra 条目核对时缺货。下表仅保留标价供查询，不把缺货记录当成可购买报价，也不显示单品购买按钮。',
+    notes: [
+      'Google One 官方列表把 Ultra 与 Pro 分列。不同地区实际权益和可订购条件由账号页面确定。',
+      '不要为缺货商品支付占位款；如果只需要较低档能力，可以查看 Pro 条目。',
+    ],
+    question: '为什么没有 Ultra 购买按钮？',
+    response: '该条目当时有明确的缺货标记。实际状态以外部交易页面为准。',
+    guide: 'account-safety',
+    related: ['gemini-pro'],
+    source: 'google',
+    tiers: ['gemini-ultra'],
+  },
+  {
+    slug: 'chatgpt-plus-renew',
+    nav: 'ChatGPT Plus 续费',
+    title: 'ChatGPT Plus 怎么续费？到期与未到期条件',
+    description: '先确认现有 ChatGPT Plus 原渠道、到期日和优惠资格；暂无可确认的 Plus 专用续费报价。',
+    answer:
+      '先看原付款渠道和下一账期。已过期与未过期不是同一资格；本批没有明确标为 Plus 专用续费的货源，不拿普通月卡作替代。',
+    notes: [
+      '未到期：核对现有下一扣款和剩余时间，确认新购买是否延长或会同时扣费。',
+      '已到期：确认账户中的订阅已结束，再核对新渠道能否对同一账号生效。',
+    ],
+    question: '半价资格能保留到下一期吗？',
+    response: '快照不能证实。以当前账户和交易页面明确列出的优惠条件为准。',
+    guide: 'first-purchase-renewal',
+    related: ['chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us'],
+    source: 'chatgpt',
+    tiers: ['plus'],
+    renewalOnly: true,
+  },
+  {
+    slug: 'chatgpt-price',
+    nav: 'ChatGPT 会员价格表',
+    title: 'ChatGPT 会员价格表与历史报价查询',
+    description: '按档位查看 ChatGPT Plus、Go、Pro 参考价格及单商品历史记录，不混算资格与地区。',
+    answer:
+      '下表提供当前快照的人民币参考价格。历史只按同一商品、地区、期限及购买条件查看；只有一笔观测就不绘制变化趋势。',
+    notes: [
+      '历史标价不能当作今天的结算金额，也不能用一个地区的参考价推断另一个地区。',
+      '计算年费时，仅把明确的一月套餐按恒价估算，不把一次性点数或期限不明的套餐乘以 12。',
+    ],
+    question: '最低参考价是否代表仍可购买？',
+    response: '不是。核对时未标缺货仍不代表当前库存得到确认。',
+    guide: 'price-differences',
+    related: ['chatgpt-plus', 'chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500'],
+    source: 'chatgpt',
+    tiers: ['go', 'plus', 'pro100', 'pro200', 'pro500'],
+  },
+];
+export function landingItems(page: Landing, items: readonly PublicShopItem[] = shopItems) {
+  return items.filter(
+    (item) =>
+      page.tiers.includes(item.tier) &&
+      (!page.region || item.region === page.region) &&
+      (!page.renewalOnly || item.eligibility === 'active' || item.eligibility === 'expired')
+  );
+}
+export const landingIndexEntries = (now: Date) =>
+  landings.flatMap((page) =>
+    landingItems(page).length && Date.parse(observedAt) <= +now && Date.parse(updatedAt) <= +now
+      ? [[`/ai/${page.slug}`, new Date(Math.max(Date.parse(observedAt), Date.parse(updatedAt))).toISOString()] as const]
+      : []
+  );

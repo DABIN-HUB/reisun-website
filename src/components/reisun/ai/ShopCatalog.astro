@@ -1,40 +1,52 @@
 ---
 import ShopCard from './ShopCard.astro';
 import ShopLink from './ShopLink.astro';
-import { calendarDay } from '~/utils/catalog/prices';
-import { shopSnapshot } from '~/utils/catalog/shop-snapshot';
+import ShopControls from './ShopControls.astro';
+import {
+  featuredItems,
+  observedAt,
+  observedDay,
+  referenceRange,
+  rangeText,
+  shopCategories as categories,
+  shopItems as items,
+  tierLabels,
+} from '~/utils/catalog/shop-view';
 
 interface Props {
   featured?: boolean;
 }
 const { featured = false } = Astro.props;
-const { categories, items, observedAt } = shopSnapshot;
-const displayed = items.slice(0, 4);
-const date = calendarDay(new Date(observedAt));
+const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
+  const range = referenceRange(items.filter((item) => item.tier === tier));
+  return range ? [{ label, range }] : [];
+});
 ---
 
-<div class="shop-catalog">
+<stellar-shop-browser class="shop-catalog">
   <p class="shop-caption">
-    {items.length} 款商品 · {categories.length} 个分类 · 核对日期：<time datetime={observedAt}>{date}</time>（北京时间）
+    {items.length} 款商品 · {categories.length} 个分类 · 核对日期：<time datetime={observedAt}>{observedDay}</time
+    >（北京时间）
   </p>
   <p class="shop-caption">以下为核对时的参考价格，并非实时报价。商品价格及库存以实际购买页面为准。</p>
   {
     featured ? (
       <ul class="shop-grid" aria-label="首批商品">
-        {displayed.map((item) => (
+        {featuredItems.map((item) => (
           <ShopCard item={item} showCategory />
         ))}
       </ul>
     ) : (
       <>
+        <ShopControls />
         <nav id="shop-categories" aria-label="商品分类" class="shop-category-nav">
           {categories.map((category) => (
             <a href={`#shop-${category.id}`}>
-              {category.label} <span>{category.products.length}</span>
+              {category.label} <span>{category.items.length}</span>
             </a>
           ))}
         </nav>
-        {categories.map(({ id, label, products }) => (
+        {categories.map(({ id, label, items: products }) => (
           <section class="shop-category" id={`shop-${id}`} aria-labelledby={`shop-label-${id}`} data-shop-category>
             <div class="shop-category-heading">
               <h2 id={`shop-label-${id}`}>{label}</h2>
@@ -42,15 +54,26 @@ const date = calendarDay(new Date(observedAt));
             </div>
             <ul class="shop-grid">
               {products.map((item) => (
-                <ShopCard item={{ ...item, categoryId: id, categoryLabel: label }} />
+                <ShopCard item={item} />
               ))}
             </ul>
           </section>
         ))}
+        <details class="stellar-panel mt-4">
+          <summary>按套餐查看月卡参考价区间</summary>
+          <p>仅统计期限明确且核对时未标缺货的月卡；优惠和限定续费另列，未知资格不能视为通用。</p>
+          <ul>
+            {summaries.map(({ label, range }) => (
+              <li>
+                {label}：{rangeText(range)}
+              </li>
+            ))}
+          </ul>
+        </details>
       </>
     )
   }
-  <p class="shop-caption">商品名称为来源页面的刊载名称，不代表本站确认官方授权或服务承诺。交易在外部页面完成。</p>
+  <p class="shop-caption">商品名称据快照整理；未标缺货不代表有货。交易在外部完成，以结算页为准。</p>
   <div class="stellar-actions">
     {
       featured ? (
@@ -65,7 +88,7 @@ const date = calendarDay(new Date(observedAt));
     }
     <ShopLink />
   </div>
-</div>
+</stellar-shop-browser>
 
 <style>
   .shop-catalog {
@@ -103,6 +126,9 @@ const date = calendarDay(new Date(observedAt));
   }
   .shop-category-nav a:hover {
     text-decoration: underline;
+  }
+  .shop-category-nav a[hidden] {
+    display: none;
   }
   .shop-category-nav span {
     color: var(--stellar-muted);

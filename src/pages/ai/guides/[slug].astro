@@ -6,6 +6,10 @@ import StructuredData from '~/components/common/StructuredData.astro';
 import { publicGuides } from '~/utils/catalog/guides';
 import { products } from '~/utils/catalog/site';
 import { shanghai } from '~/utils/catalog/prices';
+import RegionComparison from '~/components/reisun/ai/RegionComparison.astro';
+import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
+import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+import { shopItems } from '~/utils/catalog/shop-view';
 
 export async function getStaticPaths() {
   const entries = await publicGuides();
@@ -15,6 +19,14 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 const related = products.filter((product) => data.relatedProductIds.includes(product.id));
+const comparison =
+  data.slug === 'compare-pro-tiers'
+    ? shopItems.filter(
+        (item) =>
+          ['plus', 'pro100', 'pro200', 'pro500'].includes(item.tier) &&
+          !['discount', 'active'].includes(item.eligibility)
+      )
+    : [];
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -34,6 +46,12 @@ const schema = {
     <h1>{data.title}</h1>
     <p class="stellar-lead">{data.summary}</p>
     <p><time datetime={data.updatedAt}>{shanghai(data.updatedAt)}</time>（北京时间更新）</p>
+    {['philippines-vs-us', 'price-differences'].includes(data.slug) && <RegionComparison />}
+    {
+      comparison.length > 0 && (
+        <ShopPriceTable items={comparison} caption="ChatGPT Plus 与 Pro 原始参考价；资格限定条目不参与" estimates />
+      )
+    }
     <div class="stellar-prose mt-8"><Content /></div>
     <section class="stellar-panel mt-8" aria-label="来源和核对日期">
       <h2>来源和核对日期</h2>
@@ -52,6 +70,11 @@ const schema = {
     </section>
     <section class="stellar-section">
       <h2>继续核对</h2>
+      <ShopTopicLinks
+        slugs={data.slug === 'compare-pro-tiers'
+          ? ['chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500']
+          : ['chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-plus-renew']}
+      />
       {
         related.length > 0 && (
           <ul>

@@ -1,0 +1,198 @@
+---
+import { shopItems, tierLabels, eligibilityLabels } from '~/utils/catalog/shop-view';
+const { assistant = false } = Astro.props as { assistant?: boolean };
+const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region] : [])))];
+---
+
+<form class="stellar-form stellar-panel" hidden data-shop-controls data-assistant={assistant ? 'yes' : 'no'}>
+  {
+    !assistant && (
+      <label>
+        搜索商品
+        <input name="q" type="search" placeholder="ChatGPT、Plus、菲区、Codex" />
+      </label>
+    )
+  }
+  <label
+    >地区<select name="region"
+      ><option value="">不限</option>{regions.map((region) => <option>{region}</option>)}</select
+    ></label
+  >
+  <label
+    >套餐<select name="tier"
+      ><option value="">不限</option>{
+        Object.entries(tierLabels).map(([tier, label]) => <option value={tier}>{label}</option>)
+      }</select
+    ></label
+  >
+  {
+    assistant ? (
+      <>
+        <label>
+          每月预算（元）
+          <input name="budget" type="text" inputmode="decimal" placeholder="不限" />
+        </label>
+        <label>
+          开通或续费
+          <select name="eligibility">
+            <option value="">不限</option>
+            {(['new', 'expired', 'active', 'discount'] as const).map((code) => (
+              <option value={code}>{eligibilityLabels[code]}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          使用需求
+          <select name="use">
+            <>
+              <option value="">不限</option>
+              <option value="daily">日常问答与文档</option>
+              <option value="code">需要 Codex</option>
+              <option value="heavy">高频且已遇到额度瓶颈</option>
+            </>
+          </select>
+        </label>
+      </>
+    ) : (
+      <label>
+        分类内排序
+        <select name="sort">
+          <>
+            <option value="default">默认</option>
+            <option value="asc">价格从低到高</option>
+            <option value="desc">价格从高到低</option>
+          </>
+        </select>
+      </label>
+    )
+  }
+  <output aria-live="polite"></output>
+</form>
+<script>
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  class StellarShopBrowser extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const form = this.querySelector<HTMLFormElement>('[data-shop-controls]');
+      if (!form) return;
+      const groups = [...this.querySelectorAll<HTMLElement>('[data-shop-category]')].map((group) => ({
+        group,
+        cards: [...group.querySelectorAll<HTMLElement>('[data-shop-card]')],
+      }));
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-shop-option]')];
+      const output = form.querySelector('output');
+      const render = () => {
+        const data = new FormData(form);
+        const option = (key: string) => String(data.get(key) ?? '');
+        const region = option('region');
+        const tier = option('tier');
+        if (form.dataset.assistant === 'yes') {
+          let reference = 0;
+          let unavailable = 0;
+          const input = option('budget').trim();
+          const parts = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(input);
+          const budget = parts ? Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0')) : undefined;
+          const eligibility = option('eligibility');
+          const use = option('use');
+          for (const row of rows) {
+            const d = row.dataset;
+            const mismatch =
+              d.stock === 'sold_out'
+                ? '核对时缺货'
+                : tier && tier !== d.tier
+                  ? '套餐不同'
+                  : region && d.region && d.region !== '多地区' && region !== d.region
+                    ? '已知地区不同'
+                    : budget !== undefined && d.month === '1' && Number(d.price) > budget
+                      ? '月价超预算'
+                      : eligibility &&
+                          d.eligibility &&
+                          ['new', 'expired', 'active', 'discount'].includes(d.eligibility) &&
+                          eligibility !== d.eligibility
+                        ? '限定资格不符'
+                        : use === 'daily' && ['codex', 'pro200', 'pro500'].includes(d.tier ?? '')
+                          ? '不属于日常问答初选范围'
+                          : use === 'heavy' && !d.tier?.startsWith('pro')
+                            ? '不属于 Pro 高用量比较范围'
+                            : use === 'code' &&
+                                !['go', 'plus', 'pro100', 'pro200', 'pro500', 'codex'].includes(d.tier ?? '')
+                              ? '不属于 Codex 比较范围'
+                              : '';
+            const why = [
+              region && (!d.region || d.region === '多地区') ? '地区待确认' : '',
+              budget !== undefined && d.month !== '1' ? '非明确月卡，不核定月费' : '',
+              eligibility && d.eligibility !== eligibility ? '购买资格待确认' : '',
+              !eligibility && ['discount', 'active', 'new', 'expired'].includes(d.eligibility ?? '')
+                ? '指定资格需自查'
+                : '',
+              use === 'code' && d.tier === 'go' ? 'Codex 桌面端使用范围待核对' : '',
+            ].filter(Boolean);
+            const result = row.querySelector('[data-fit]');
+            if (result)
+              result.textContent = mismatch ? `不符合：${mismatch}` : `参考：${[...why, '库存需核实'].join('；')}`;
+            if (mismatch) unavailable++;
+            else reference++;
+          }
+          if (output)
+            output.value =
+              input && !parts
+                ? '预算格式无效；未按预算排除。'
+                : `已确认可买 0 款；参考 ${reference} 款；不符合 ${unavailable} 款。`;
+          return;
+        }
+        const q = normalize(option('q'));
+        const sort = option('sort');
+        let visible = 0;
+        for (const { group, cards } of groups) {
+          const ordered =
+            sort === 'default'
+              ? cards
+              : [...cards].sort(
+                  (a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * (sort === 'asc' ? 1 : -1)
+                );
+          let count = 0;
+          for (const card of ordered) {
+            card.hidden = Boolean(
+              (q && !normalize(card.dataset.query ?? '').includes(q)) ||
+              (tier && tier !== card.dataset.tier) ||
+              (region && region !== card.dataset.region)
+            );
+            if (!card.hidden) count++;
+            card.parentElement?.append(card);
+          }
+          group.hidden = !count;
+          const anchor = this.querySelector<HTMLAnchorElement>(`a[href="#${group.id}"]`);
+          if (anchor) anchor.hidden = !count;
+          visible += count;
+        }
+        if (output) output.value = visible ? `${visible} 款符合筛选` : '没有匹配商品；请尝试清除筛选。';
+      };
+      const { signal } = this.controller;
+      form.addEventListener('input', render, { signal });
+      form.addEventListener(
+        'submit',
+        (event) => {
+          event.preventDefault();
+          render();
+        },
+        { signal }
+      );
+      form.hidden = false;
+      render();
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('stellar-shop-browser')) customElements.define('stellar-shop-browser', StellarShopBrowser);
+</script>
+<style>
+  form[hidden] {
+    display: none;
+  }
+  form {
+    margin-block: 0.85rem;
+  }
+</style>

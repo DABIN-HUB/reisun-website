@@ -3,14 +3,36 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import PlanRows from '~/components/reisun/ai/PlanRows.astro';
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { shopCategories } from '~/utils/catalog/shop-view';
 import Filters from '~/components/reisun/ai/Filters.astro';
 import { categories, products } from '~/utils/catalog/site';
+
+const current = new URL('/ai/products', Astro.site).href;
+const items = shopCategories.flatMap((category) => category.items);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'ChatGPT 与 AI 会员充值价格表',
+  numberOfItems: items.length,
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.displayName,
+    url: `${current}#item-${item.id}`,
+  })),
+};
 ---
 
-<AiLayout title="订阅商品目录" description="按分类浏览 AI 订阅商品、核对日期、参考价格和外部选购入口。" index>
+<AiLayout
+  title="ChatGPT 充值价格表：Plus、Pro100、Pro200、Pro500 与 AI 会员"
+  description="浏览星核AI商城的 ChatGPT 与其他 AI 订阅参考价格，按地区或套餐筛选，单独核对优惠资格和外部交易条件。"
+  index
+>
+  <StructuredData slot="head" schema={schema} />
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '商品目录' }]} />
-    <h1>订阅商品目录</h1>
+    <h1>ChatGPT 与 AI 会员充值价格表</h1>
     <ShopCatalog />
     {
       categories.length > 0 && (

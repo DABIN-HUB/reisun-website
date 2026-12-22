@@ -1,0 +1,339 @@
+[
+  {
+    "id": "sc-01",
+    "originalName": "💥【官网直充】GT-P Plus 1个月会员充自己号（1号1卡1付）同步官方售后 24小时全自动充值",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "个人账号充值"
+  },
+  {
+    "id": "sc-02",
+    "originalName": "GP Plus 【正价代充】🔥24小时自助充值🔥【质保订阅30天带账单】",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "delivery": "自助代充",
+    "eligibility": "standard"
+  },
+  {
+    "id": "sc-03",
+    "originalName": "【IOS美区】G Plus 官充 月卡【质保订阅30天】",
+    "categoryId": "us-plus",
+    "tier": "plus",
+    "region": "美国",
+    "duration": "月卡",
+    "delivery": "iOS 渠道"
+  },
+  {
+    "id": "sc-04",
+    "originalName": "GP【保证金两万有保障】OpenAI Pro100 5x 🇸🇪瑞典正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
+    "categoryId": "pro100",
+    "tier": "pro100",
+    "region": "瑞典",
+    "delivery": "自助充值卡密",
+    "eligibility": "standard"
+  },
+  {
+    "id": "sc-05",
+    "originalName": "GP,T Codex Pro100菲区充值卡密",
+    "categoryId": "ph-pro100",
+    "tier": "pro100",
+    "region": "菲律宾",
+    "delivery": "充值卡密"
+  },
+  {
+    "id": "sc-06",
+    "originalName": "GP【保证金两万有保障】OpenAI Pro100 5x 🇨🇱智利正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
+    "categoryId": "pro100",
+    "tier": "pro100",
+    "region": "智利",
+    "delivery": "自助充值卡密",
+    "eligibility": "standard"
+  },
+  {
+    "id": "sc-07",
+    "originalName": "Pro 200 稳定正规渠道直充2（质保订阅30天，封号不质保，可开票。能拍就是有货，不用问有没有货）",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "delivery": "直充"
+  },
+  {
+    "id": "sc-08",
+    "originalName": "GP【保证金两万有保障】 OpenAI Pro200 20x 菲区正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "delivery": "自助充值卡密",
+    "eligibility": "standard"
+  },
+  {
+    "id": "sc-09",
+    "originalName": "【官方直充 】 智利区G|PT pro500（原pro 25x） 月卡|直冲|质保订阅一个月| 无地区限制 一卡一付 极速秒到",
+    "categoryId": "pro500",
+    "tier": "pro500",
+    "duration": "月卡",
+    "delivery": "直充",
+    "note": "来源同时提到智利区和无地区限制，适用范围需核实。"
+  },
+  {
+    "id": "sc-10",
+    "originalName": "【官方充值】Codex 250额度 充个人账号 非Api 支持多地区",
+    "categoryId": "codex",
+    "tier": "codex",
+    "region": "多地区",
+    "delivery": "个人账号点数充值",
+    "credits": 250
+  },
+  {
+    "id": "sc-11",
+    "originalName": "【菲区卡充】G Plus 20刀 官充 月卡 【质保订阅30天】",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "月卡",
+    "delivery": "卡充"
+  },
+  {
+    "id": "sc-12",
+    "originalName": "plus官方充值月卡（质保30天）-直冲个人账号--自动发货-(24h全自动充值)-开票联系客服-可自助升级pro",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "月卡",
+    "delivery": "个人账号充值"
+  },
+  {
+    "id": "sc-13",
+    "originalName": "Pro200刀 官方充值月卡(质保一个月) 24小时全自动正规卡充值 直冲个人账号 -全自动发货-可开票-可自助升级高等级套餐",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "duration": "月卡",
+    "delivery": "个人账号充值"
+  },
+  {
+    "id": "sc-14",
+    "originalName": "【IOS渠道】Gemini Google AI Pro 20刀 月卡【质保订阅30天】",
+    "categoryId": "gemini",
+    "tier": "gemini-pro",
+    "duration": "月卡",
+    "delivery": "iOS 渠道"
+  },
+  {
+    "id": "sc-15",
+    "originalName": "Pro100 5X 100$ 官方充值月卡(质保一个月) -正规卡冲非ios-充值个人账号-(24小时全自动充值)-可开票 -可自助升级高等级套餐",
+    "categoryId": "pro100",
+    "tier": "pro100",
+    "duration": "月卡",
+    "delivery": "非 iOS 卡充"
+  },
+  {
+    "id": "sc-16",
+    "originalName": "Pro500 MAX 25X=50X 500$ 官方充值一个月(质保一个月) 24小时全自动充值 冲个人账号 自动发货 可开票",
+    "categoryId": "pro500",
+    "tier": "pro500",
+    "duration": "1个月",
+    "delivery": "个人账号充值"
+  },
+  {
+    "id": "sc-17",
+    "originalName": "Gemini Pro 5TB 官方充值--正规卡充非IOS---全自动充值【质保一个月订阅】",
+    "categoryId": "gemini",
+    "tier": "gemini-pro",
+    "delivery": "非 iOS 卡充"
+  },
+  {
+    "id": "sc-18",
+    "originalName": "【Go会员官方直冲】（质保一个月订阅）带官方发票账单 充值个人账号---24小时全自动充值",
+    "categoryId": "go",
+    "tier": "go",
+    "delivery": "个人账号充值"
+  },
+  {
+    "id": "sc-19",
+    "originalName": "【官方充值】Codex 500额度 充个人账号 非Api 支持多地区",
+    "categoryId": "codex",
+    "tier": "codex",
+    "region": "多地区",
+    "delivery": "个人账号点数充值",
+    "credits": 500
+  },
+  {
+    "id": "sc-20",
+    "originalName": "【官方充值】Codex 1000额度 充个人账号 非Api 支持多地区",
+    "categoryId": "codex",
+    "tier": "codex",
+    "region": "多地区",
+    "delivery": "个人账号点数充值",
+    "credits": 1000
+  },
+  {
+    "id": "sc-21",
+    "originalName": "【官方直冲】Codex 额度 2500点数 自助充值卡密",
+    "categoryId": "codex",
+    "tier": "codex",
+    "delivery": "自助充值卡密",
+    "credits": 2500
+  },
+  {
+    "id": "sc-22",
+    "originalName": "Gemini Ultra 20x 30TB 官方充值--正规卡充非IOS---全自动充值【质保一个月订阅】",
+    "categoryId": "gemini",
+    "tier": "gemini-ultra",
+    "delivery": "非 iOS 卡充"
+  },
+  {
+    "id": "sc-23",
+    "originalName": "【官充】Gro Premium 4x 30刀 月卡 【质保订阅30天】",
+    "categoryId": "gro",
+    "tier": "gro-premium",
+    "duration": "月卡"
+  },
+  {
+    "id": "sc-24",
+    "originalName": "【菲区卡充】G GO 官充 月卡【质保订阅30天】",
+    "categoryId": "go",
+    "tier": "go",
+    "region": "菲律宾",
+    "duration": "月卡",
+    "delivery": "卡充"
+  },
+  {
+    "id": "sc-25",
+    "originalName": "【官充】Gro Plus 8刀 月卡 【质保订阅30天】",
+    "categoryId": "gro",
+    "tier": "gro-plus",
+    "duration": "月卡"
+  },
+  {
+    "id": "sc-26",
+    "originalName": "【埃及卡充】G GO 官充 月卡【质保订阅30天】",
+    "categoryId": "go",
+    "tier": "go",
+    "region": "埃及",
+    "duration": "月卡",
+    "delivery": "卡充"
+  },
+  {
+    "id": "sc-27",
+    "originalName": "【仅未过期续费的菲区卡充】G Pro 200刀会员 官充 续费【质保订阅30天】",
+    "categoryId": "ph-pro200-renewal",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "delivery": "卡充",
+    "eligibility": "active"
+  },
+  {
+    "id": "sc-28",
+    "originalName": "【IOS美】G Pro 5x 100刀会员 官充 月卡【质保订阅30天】",
+    "categoryId": "us-pro100",
+    "tier": "pro100",
+    "region": "美国",
+    "duration": "月卡",
+    "delivery": "iOS 渠道"
+  },
+  {
+    "id": "sc-29",
+    "originalName": "GP,T Codex 500点额度",
+    "categoryId": "codex",
+    "tier": "codex",
+    "credits": 500
+  },
+  {
+    "id": "sc-30",
+    "originalName": "【官方直充】Codex 额度 500点数 自助充值卡密",
+    "categoryId": "codex",
+    "tier": "codex",
+    "delivery": "自助充值卡密",
+    "credits": 500
+  },
+  {
+    "id": "sc-31",
+    "originalName": "GP【保证金两万有保障】OpenAI Pro100 5x 🇵🇭菲律宾正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
+    "categoryId": "ph-pro100",
+    "tier": "pro100",
+    "region": "菲律宾",
+    "delivery": "自助充值卡密",
+    "eligibility": "standard"
+  },
+  {
+    "id": "sc-32",
+    "originalName": "【官方直充】G_PT Plus 月卡|菲区正规|卡付自助充值卡密 一个月（质保订阅）",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "自助充值卡密"
+  },
+  {
+    "id": "sc-33",
+    "originalName": "【官方充值】GP。T Plus 菲区 卡充CDK 一个月（质保订阅）",
+    "categoryId": "ph-plus",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "充值卡密"
+  },
+  {
+    "id": "sc-34",
+    "originalName": "【官方充值】GP。T Pro 200 菲区 卡充CDK 一个月（质保订阅）",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "充值卡密"
+  },
+  {
+    "id": "sc-35",
+    "originalName": "【官方直充】G_PT/Codex Pro 20X 200刀 菲区卡付自助充值卡密 一个月（质保订阅）",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "自助充值卡密"
+  },
+  {
+    "id": "sc-36",
+    "originalName": "GP OpenAI Pro500 【质保订阅30天带账单可开票】",
+    "categoryId": "pro500",
+    "tier": "pro500"
+  },
+  {
+    "id": "sc-37",
+    "originalName": "GP,T Codex Pro200菲区充值卡密",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "delivery": "充值卡密"
+  },
+  {
+    "id": "sc-38",
+    "originalName": "G_PT Plus 月卡｜ 菲区官方半价Plus 卡付自助充值卡密 一个月（仅限半价优惠账号）",
+    "categoryId": "ph-plus-eligible",
+    "tier": "plus",
+    "region": "菲律宾",
+    "duration": "1个月",
+    "delivery": "自助充值卡密",
+    "eligibility": "discount"
+  },
+  {
+    "id": "sc-39",
+    "originalName": "【菲区卡充】G 5x 100刀 官充 月卡【质保订阅30天】",
+    "categoryId": "ph-pro100",
+    "tier": "pro100",
+    "region": "菲律宾",
+    "duration": "月卡",
+    "delivery": "卡充"
+  },
+  {
+    "id": "sc-40",
+    "originalName": "【菲区卡充】G Pro 200刀会员 官充 【质保订阅30天】",
+    "categoryId": "ph-pro200",
+    "tier": "pro200",
+    "region": "菲律宾",
+    "delivery": "卡充"
+  }
+]

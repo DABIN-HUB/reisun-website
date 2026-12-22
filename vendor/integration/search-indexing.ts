@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { AstroConfig, AstroIntegration } from 'astro';
 
 import { isPublicIndexingPath } from '../../src/utils/indexing';
+import { writeVerificationFiles } from '../../src/utils/search-verification';
 
 const attribute = (tag: string, name: string): string | undefined =>
   tag
@@ -115,6 +116,7 @@ export default function searchIndexing(aiPlan: Readonly<Record<string, string | 
         if (hasIndexablePages && !fs.existsSync(sitemapIndex)) {
           throw new Error('Indexable HTML was generated, but sitemap-index.xml is missing.');
         }
+        writeVerificationFiles(dir, process.env, hasIndexablePages);
 
         // A preview build must not retain a sitemap copied from a previous/public build.
         if (!hasIndexablePages) {

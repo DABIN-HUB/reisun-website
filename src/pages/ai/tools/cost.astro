@@ -2,11 +2,14 @@
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
+import { shopItems, priceText, unrestrictedMonth } from '~/utils/catalog/shop-view';
+import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+const monthly = shopItems.filter(unrestrictedMonth);
 ---
 
 <AiLayout
-  title="订阅成本计算器"
-  description="按你核实的人民币含费月价和月数计算订阅成本。不保存输入，不代表当前报价。"
+  title="ChatGPT 订阅成本计算器：月费与年费"
+  description="选择 ChatGPT 与 AI 月卡参考价或输入人民币价格，计算月度、季度、半年、年度成本及两档差价。"
   index
 >
   <section class="stellar-wrap stellar-section">
@@ -14,9 +17,30 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
     <p class="stellar-lead">输入你核对过的含费月价。按价格不变估算，不计汇率变化、后续调价或额外费用。</p>
     <stellar-cost>
       <form class="stellar-panel stellar-form" hidden novalidate>
-        <label>每月费用（元）<input name="price" type="text" inputmode="decimal" autocomplete="off" required /></label>
         <label
-          >订阅月数<input name="months" type="number" min="1" max="60" step="1" autocomplete="off" required /></label
+          >套餐 A 参考价<select name="preset"
+            ><option value="">手动输入</option>{
+              monthly.map((item) => (
+                <option value={item.priceMinor}>
+                  {item.displayName}（{priceText(item.priceMinor)}）
+                </option>
+              ))
+            }</select
+          ></label
+        >
+        <label>每月费用（元）<input name="price" type="text" inputmode="decimal" autocomplete="off" required /></label>
+        <label>套餐 B 月价（可空）<input name="second" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label
+          >自定订阅月数<input
+            name="months"
+            type="number"
+            value="12"
+            min="1"
+            max="60"
+            step="1"
+            autocomplete="off"
+            required
+          /></label
         >
         <button class="stellar-button" type="submit">计算总费用</button>
         <output class="stellar-filter-status" aria-live="polite">计算结果会显示在这里。</output>
@@ -32,7 +56,7 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
           ></tbody
         >
       </table>
-    </div><ToolNav />
+    </div><ShopTopicLinks /><ToolNav />
   </section>
 </AiLayout>
 <script>
@@ -45,6 +69,23 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
       const form = this.querySelector('form');
       const result = this.querySelector('output');
       if (!form || !result) return;
+      const { signal } = this.cleanup;
+      const preset = form.querySelector<HTMLSelectElement>('[name="preset"]');
+      const priceField = form.querySelector<HTMLInputElement>('[name="price"]');
+      preset?.addEventListener(
+        'change',
+        () => {
+          if (priceField && preset.value) {
+            const value = Number(preset.value);
+            priceField.value = `${Math.floor(value / 100)}.${String(value % 100).padStart(2, '0')}`;
+          }
+        },
+        { signal }
+      );
+      const minorUnits = (value: string) => {
+        const [units, cents = ''] = value.split('.');
+        return /^\d{1,7}(?:\.\d{1,2})?$/.test(value) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : 0;
+      };
       form.addEventListener(
         'submit',
         (event) => {
@@ -52,13 +93,15 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
           const data = new FormData(form);
           const price = String(data.get('price') || '').trim();
           const months = String(data.get('months') || '');
-          const [units, cents = ''] = price.split('.');
-          const minor = /^\d{1,7}(?:\.\d{1,2})?$/.test(price) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : 0;
+          const minor = minorUnits(price);
           const total = /^\d{1,2}$/.test(months) ? estimateMinor(minor, Number(months)) : null;
+          const second = String(data.get('second') ?? '').trim();
+          const other = second ? estimateMinor(minorUnits(second), Number(months)) : null;
+          const costs = [1, 3, 6, 12].map((n) => `${n}月 ${formatPrice(minor * n, 'CNY')}`).join(' · ');
           result.value =
-            total === null
-              ? '请输入正数月价（最多两位小数）和 1–60 的整数月数。'
-              : `估算总费用：${formatPrice(total, 'CNY')}（恒价假设）`;
+            total === null || (second && other === null)
+              ? '请输入有效的人民币月价（最多两位小数）和 1–60 的整数月数。'
+              : `${costs}。自定周期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期费用 ${formatPrice(other, 'CNY')}，差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}。`;
         },
         { signal: this.cleanup.signal }
       );

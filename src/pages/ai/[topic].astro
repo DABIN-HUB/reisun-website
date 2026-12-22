@@ -1,0 +1,127 @@
+---
+import { AI_INDEX_ROUTES } from 'virtual:stellar-build';
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
+import ShopHistory from '~/components/reisun/ai/ShopHistory.astro';
+import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import { landingItems, landings, providerSources } from '~/utils/catalog/shop-landings';
+import { observedAt, observedDay, referenceRange, rangeText } from '~/utils/catalog/shop-view';
+import { SHOP_URL } from '~/utils/catalog/links';
+
+export function getStaticPaths() {
+  return landings.map((page) => ({ params: { topic: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+const items = landingItems(page);
+const featured = items.filter(({ eligibility }) => ['standard', 'unknown'].includes(eligibility));
+const restricted = items.filter(({ eligibility }) => !['standard', 'unknown'].includes(eligibility));
+const showRange = page.tiers.length === 1 && page.slug !== 'codex-credits';
+const range = showRange ? referenceRange(featured) : null;
+const url = new URL(Astro.url.pathname, Astro.site);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  url: url.href,
+  name: page.title,
+  description: page.description,
+  ...(items.length && {
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [...featured, ...restricted].map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.displayName,
+        url: `${url.href}#item-${item.id}`,
+      })),
+    },
+  }),
+};
+const source = providerSources[page.source];
+---
+
+<AiLayout title={page.title} description={page.description} index={AI_INDEX_ROUTES.includes(`/ai/${page.slug}`)}>
+  <StructuredData slot="head" schema={schema} />
+  <article class="stellar-wrap stellar-section stellar-article">
+    <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
+    <h1>{page.title}</h1>
+    <p class="stellar-lead">{page.answer}</p>
+    <p>
+      核对日期：<time datetime={observedAt}>{observedDay}</time>（北京时间）。{
+        range && (
+          <strong>
+            已知月卡且未标缺货的参考标价为 {rangeText(range)}（排除已知资格限定；资格不明不等于不限资格）。
+          </strong>
+        )
+      }
+    </p>
+    <div class="stellar-actions">
+      <a href="#topic-prices" class="stellar-button secondary">查看核对记录</a><ShopLink />
+    </div>
+    <section class="stellar-section" id="topic-prices">
+      <h2>{page.nav} 参考价格及购买条件</h2>
+      {
+        featured.length > 0 && (
+          <ShopPriceTable items={featured} caption="来源商品参考标价（资格未知不作保证）" landing />
+        )
+      }
+      {
+        restricted.length > 0 && (
+          <div>
+            <h3 class="mt-8">资格限定：单独列出，不计入普通参考区间</h3>
+            <ShopPriceTable items={restricted} caption="资格限定条目" landing />
+          </div>
+        )
+      }
+      {!items.length && <p>待完善：没有核实的对应报价。可先查看下方购买条件，以及现有订阅的原渠道。</p>}
+      <p class="mt-4">点击购买按钮后前往外部交易页面；实际价格及交易条款以结算页为准。未标缺货不代表确认有货。</p>
+    </section>
+    <section class="stellar-prose">
+      <h2>开通、续费与费用说明</h2>
+      <ul>{page.notes.map((note) => <li>{note}</li>)}</ul>
+      <p>
+        首次开通与续费须分别核对；交易前确认是否含费、预计交付及售后主体。星核AI提供参考，不收款、不接收登录凭据或订单资料。
+      </p>
+      <h2>常见问题</h2><h3>{page.question}</h3><p>{page.response}</p>
+      <h2>价格历史与来源</h2>
+      {
+        items.length ? (
+          <details>
+            <summary>按商品查看最近报价、区间和历史观测</summary>
+            {items.map((item) => (
+              <ShopHistory item={item} />
+            ))}
+          </details>
+        ) : (
+          <p>此专题暂无对应商品历史记录。</p>
+        )
+      }
+      <p>
+        <a href={SHOP_URL} rel="nofollow noreferrer">外部公开商品来源</a> · <a
+          href={source.url}
+          rel="noopener noreferrer">{source.label}</a
+        >（权益资料核对：2026-12-22）
+      </p>
+      <h2>相关套餐与购买指南</h2>
+      <ShopTopicLinks slugs={page.related} />
+      <p>
+        <a href={`/ai/guides/${page.guide}`}>查看对应购买指南</a> · <a href="/ai/tools/compare">对比 AI 订阅套餐</a> · <a
+          href="/ai/tools/cost">计算月费与年费</a
+        >
+      </p>
+    </section>
+  </article>
+</AiLayout>
+<style>
+  .stellar-section[id] {
+    scroll-margin-top: 5rem;
+  }
+  :global([id^='item-sc-']) {
+    scroll-margin-top: 5rem;
+  }
+  .stellar-actions {
+    margin-top: 1rem;
+  }
+</style>

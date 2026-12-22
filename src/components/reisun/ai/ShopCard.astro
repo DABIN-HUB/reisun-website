@@ -1,38 +1,53 @@
 ---
-import { SHOP_URL } from '~/utils/catalog/links';
-import { formatPrice } from '~/utils/catalog/prices';
-import type { ShopItem } from '~/utils/catalog/shop-snapshot';
+import ShopPurchase from './ShopPurchase.astro';
+import { observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
-  item: ShopItem;
+  item: PublicShopItem;
   showCategory?: boolean;
 }
 const { item, showCategory = false } = Astro.props;
 ---
 
-<li class="shop-card" data-shop-card>
-  {showCategory && <p class="shop-card-category">{item.categoryLabel}</p>}
-  <p class="shop-card-name">{item.name}</p>
+<li
+  class="shop-card"
+  id={`item-${item.id}`}
+  data-shop-card
+  data-region={item.region ?? ''}
+  data-tier={item.tier}
+  data-price={item.priceMinor}
+  data-query={`${item.displayName} ${item.categoryLabel} ${item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : ''}`}
+>
+  <p class="shop-card-category">
+    <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true" fill="none">
+      <ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-35 14 14)" stroke="currentColor"></ellipse>
+      <path d="M14 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor"></path>
+    </svg>
+    {showCategory ? item.categoryLabel : item.tierName}
+  </p>
+  <p class="shop-card-name">{item.displayName}</p>
+  <p class="shop-card-meta">
+    {item.region ?? '地区待核实'} · {item.duration ?? (item.credits ? '非月卡' : '期限待核实')}<br />{item.condition}{
+      item.note && (
+        <>
+          <br />
+          {item.note}
+        </>
+      )
+    }
+  </p>
   <div class="shop-card-price">
     <span>参考价格</span>
-    <strong>{formatPrice(item.priceMinor, 'CNY')}</strong>
+    <strong>{priceText(item.priceMinor)}</strong><time datetime={item.observedAt}>{observedDay}</time>
   </div>
   {
-    item.soldOut ? (
-      <p class="shop-card-unavailable" data-shop-soldout>
-        缺货（核对时）
-      </p>
-    ) : (
-      <a
-        class:list={['stellar-button', !item.purchaseUrl && 'secondary']}
-        href={item.purchaseUrl ?? SHOP_URL}
-        rel="nofollow noreferrer"
-        data-astro-reload
-      >
-        {item.purchaseUrl ? '去购买' : '前往商城选购'}
+    (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
+      <a href={item.detailHref} class="shop-card-details">
+        查看详情<span class="sr-only">：{item.displayName}</span>
       </a>
     )
   }
+  <ShopPurchase item={item} />
 </li>
 
 <style>
@@ -50,9 +65,19 @@ const { item, showCategory = false } = Astro.props;
     box-shadow: 0 2px 5px #101b3d0a;
   }
   .shop-card-category {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--stellar-link);
     font-size: 0.82rem;
     font-weight: 700;
+  }
+  .shop-card-category svg {
+    flex: none;
+    padding: 2px;
+    color: #5143a8;
+    background: #f0edff;
+    border-radius: 5px;
   }
   .shop-card-name {
     font-size: 0.96rem;
@@ -73,13 +98,25 @@ const { item, showCategory = false } = Astro.props;
     font-size: clamp(1.13rem, 2vw, 1.5rem);
     line-height: 1.25;
   }
-  .shop-card .stellar-button,
-  .shop-card-unavailable {
+  .shop-card[hidden] {
+    display: none;
+  }
+  .shop-card-meta {
+    color: var(--stellar-muted);
+    font-size: 0.8rem;
+  }
+  .shop-card-details {
+    color: var(--stellar-link);
+    text-decoration: underline;
+    font-size: 0.86rem;
+  }
+  .shop-card :global(.stellar-button),
+  .shop-card :global([data-shop-soldout]) {
     width: 100%;
     text-align: center;
     font-size: 0.88rem;
   }
-  .shop-card-unavailable {
+  .shop-card :global([data-shop-soldout]) {
     color: var(--stellar-muted);
     background: var(--stellar-paper);
     border: 1px solid var(--stellar-rule);

@@ -1,5 +1,12 @@
 ---
 import { SITE } from 'astrowind:config';
+import { verificationMeta } from '~/utils/search-verification';
+import { isProductionSearchBuild } from '~/utils/indexing';
+const publicBuild = isProductionSearchBuild(import.meta.env.PROD, import.meta.env.MODE, process.env);
+const tags = verificationMeta(process.env, publicBuild);
+const legacy =
+  publicBuild && SITE.googleSiteVerificationId && !tags.some(({ name }) => name === 'google-site-verification');
 ---
 
-{SITE.googleSiteVerificationId && <meta name="google-site-verification" content={SITE.googleSiteVerificationId} />}
+{legacy && <meta name="google-site-verification" content={SITE.googleSiteVerificationId} />}
+{tags.map(({ name, content }) => <meta name={name} content={content} />)}
