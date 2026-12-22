@@ -1,6 +1,6 @@
 # 星核AI商城 V1.2 · 任务状态
 
-基线：已发布提交 `4ff9e7c0b36e9064fa353fa26b0738e5592bf14e`。开发：`feature/reisun-ai-v1.2`；不合并 main，不覆盖生产。
+开发基线：`4ff9e7c0b36e9064fa353fa26b0738e5592bf14e`。回滚演练的 V1.1 构件及旧控制器来自 `e7b183c768c6052317aa8798854c2571b8eabd94`。开发：`feature/reisun-ai-v1.2`；不合并 main，不覆盖生产。
 
 状态：`NOT_STARTED` 未开始；`IN_PROGRESS` 实现中；`VERIFY` 已部分或全部实现但验收未闭环；`DONE` 在记录范围内验收；`BLOCKED` 缺少外部条件。验收不等于上线或收录。
 
@@ -37,4 +37,4 @@
 | T29  | 自动化与兼容             | VERIFY | 21+3 自动化，双构建、SEO、npm ci；全仓格式未过，保留旧问题。                   |
 | T30  | 浏览器及截图             | DONE   | 44 组合、12 张首屏、禁脚本与外链点击；已完成技术检查。                         |
 | T31  | 验收报告                 | DONE   | SEO-AUDIT / GEO-AUDIT / ACCEPTANCE-REPORT，实测和待验证分列。                  |
-| T32  | ARM64 发布准备及分支推送 | VERIFY | 部署方案、静态往返演练；需核对 ARM64 正式制品并推送确切 SHA。                  |
+| T32  | ARM64 发布准备及分支推送 | DONE   | ARM64 静态构件经发布门禁和往返回滚演练；普通推送并读回开发分支。               |

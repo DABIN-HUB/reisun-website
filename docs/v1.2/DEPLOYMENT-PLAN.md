@@ -22,3 +22,7 @@ bash ./deploy-reisun.sh status
 ```
 
 候选构建可用 `git archive --format=tar <SHA> | docker buildx build --platform linux/arm64 --target static-artifact --output type=tar,dest=<本地候选制品> -`。不在本轮启动生产切换或提交搜索通知。
+
+## 隔离演练证据
+
+在本地用 Buildx 的 `linux/arm64` 构建导出静态产物；用 WSL 的临时站点、回环 HTTP 服务和实际控制器完成 V1.1 → 候选 → V1.1 → 候选。校验旧版首页和共享资源的内容哈希，并验证错误 canonical、缺失或多余地图条目、缺失资产、发布锁、清单不符均阻挡发布。此演练不验证甲骨文在线容器身份、边缘 TLS 或生产变更。

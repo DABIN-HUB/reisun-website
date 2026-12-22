@@ -7,6 +7,10 @@ export const providerSources = {
     url: 'https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers',
   },
   codex: { label: 'ChatGPT 文档：额度与费用', url: 'https://learn.chatgpt.com/docs/pricing' },
+  codexAccess: {
+    label: 'OpenAI 帮助中心：各套餐的 Codex 使用资格',
+    url: 'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan',
+  },
   google: { label: 'Google One：Google AI 各档方案', url: 'https://one.google.com/about/google-ai-plans/' },
 } as const;
 const updatedAt = '2026-12-22T02:55:00.000Z';
@@ -147,7 +151,7 @@ export const landings: Landing[] = [
     response: '不是。预算与可用功能都应独立比较。',
     guide: 'compare-pro-tiers',
     related: ['chatgpt-plus', 'chatgpt-price', 'codex-credits'],
-    source: 'codex',
+    source: 'codexAccess',
     tiers: ['go'],
   },
   {

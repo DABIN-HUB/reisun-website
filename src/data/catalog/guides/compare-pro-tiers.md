@@ -4,7 +4,7 @@ title: 'ChatGPT Plus、Pro100、Pro200、Pro500 怎么选？'
 summary: 'Plus 能完成日常任务就先不升档。经常因额度中断工作，可先评估 Pro100；需要更多周用量或特定模型的 Ultrafast，再比较 Pro200 和 Pro500。'
 relatedProductIds: []
 publishedAt: '2026-12-21T12:18:00Z'
-updatedAt: '2026-12-22T03:39:03Z'
+updatedAt: '2026-12-22T04:37:56Z'
 draft: false
 reviewed: true
 sources:
@@ -20,6 +20,9 @@ sources:
   - title: ChatGPT Learn：Codex 用量、点数与 API 计费
     url: https://learn.chatgpt.com/docs/pricing
     checkedAt: '2026-12-22T03:44:18Z'
+  - title: OpenAI 帮助中心：各套餐的 Codex 使用资格
+    url: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+    checkedAt: '2026-12-22T04:37:56Z'
   - title: Google One：Google AI 方案及权益
     url: https://one.google.com/about/google-ai-plans/
     checkedAt: '2026-12-22T03:44:18Z'
