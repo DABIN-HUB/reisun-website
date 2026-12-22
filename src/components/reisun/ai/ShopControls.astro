@@ -100,7 +100,7 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
             const d = row.dataset;
             const mismatch =
               d.stock === 'sold_out'
-                ? '核对时缺货'
+                ? '上次查询时缺货'
                 : tier && tier !== d.tier
                   ? '套餐不同'
                   : region && d.region && d.region !== '多地区' && region !== d.region

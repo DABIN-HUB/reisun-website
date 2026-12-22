@@ -1,5 +1,8 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
+import ShopTierMark from './ShopTierMark.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { priceFreshness } from '~/utils/catalog/shop-freshness';
 import { observedAt, observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
 interface Props {
   items: readonly PublicShopItem[];
@@ -9,31 +12,47 @@ interface Props {
   assistant?: boolean;
 }
 const { items, caption, landing = false, estimates = false, assistant = false } = Astro.props;
+const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
 ---
 
-<div class="stellar-table-scroll stellar-panel" role="region" tabindex="0" aria-label={caption}>
-  <table>
-    <caption>{caption}，核对日期 <time datetime={observedAt}>{observedDay}</time>（北京时间）</caption>
-    <thead
-      ><tr
-        ><th scope="col">套餐与地区</th><th scope="col">期限与条件</th><th scope="col">交付方式</th><th scope="col"
-          >参考价格</th
-        >{
+<div
+  class="stellar-table-scroll stellar-price-table stellar-panel"
+  role="region"
+  tabindex="0"
+  aria-label={caption}
+  data-price-age={status}
+>
+  <table role="table">
+    <caption
+      >{caption} · {label} · 核对日期 <time datetime={observedAt}>{observedDay}</time
+      >（北京时间）。不是实时报价，价格和库存以购买页为准。</caption
+    >
+    <thead role="rowgroup"
+      ><tr role="row"
+        ><th role="columnheader" scope="col">套餐与地区</th><th role="columnheader" scope="col">期限与条件</th><th
+          role="columnheader"
+          scope="col">交付方式</th
+        ><th role="columnheader" scope="col">参考价格</th>{
           estimates && (
             <>
               <>
-                <th scope="col">月度费用</th>
-                <th scope="col">恒价年估算</th>
+                <th role="columnheader" scope="col">
+                  月度费用
+                </th>
+                <th role="columnheader" scope="col">
+                  恒价年估算
+                </th>
               </>
             </>
           )
-        }<th scope="col">{assistant ? '条件判断' : '选购'}</th></tr
+        }<th role="columnheader" scope="col">{assistant ? '条件判断' : '选购'}</th></tr
       ></thead
     >
-    <tbody>
+    <tbody role="rowgroup">
       {
         items.map((item) => (
           <tr
+            role="row"
             id={landing ? `item-${item.id}` : undefined}
             data-shop-option
             data-tier={item.tier}
@@ -44,22 +63,59 @@ const { items, caption, landing = false, estimates = false, assistant = false } 
             data-stock={item.availability}
             data-month={item.monthly ? '1' : '0'}
           >
-            <th scope="row">{landing ? item.displayName : <a href={item.detailHref}>{item.displayName}</a>}</th>
-            <td>
-              {item.duration ?? (item.credits ? '非月卡' : '期限待核实')}；{item.condition}
+            <th role="rowheader" scope="row">
+              <span class="stellar-item-title">
+                <>
+                  <ShopTierMark tier={item.tier} />
+                  <span>{landing ? item.displayName : <a href={item.detailHref}>{item.displayName}</a>}</span>
+                </>
+              </span>
+            </th>
+            <td role="cell">
+              <span class="stellar-cell-label" aria-hidden="true">
+                期限与条件
+              </span>
+              {item.duration ?? (item.credits ? '非月卡' : '订阅期限请在购买页确认')}；{item.condition}
+              {!item.region && <p>适用地区请在购买页确认。</p>}
               {item.note && <p>{item.note}</p>}
             </td>
-            <td>{item.delivery ?? '待核实'}</td>
-            <td>{priceText(item.priceMinor)}</td>
+            <td role="cell">
+              <span class="stellar-cell-label" aria-hidden="true">
+                交付方式
+              </span>
+              {item.delivery ?? '请在购买页确认'}
+            </td>
+            <td role="cell">
+              <>
+                <span class="stellar-cell-label" aria-hidden="true">
+                  参考价格
+                </span>
+                <strong class="stellar-price-number">{priceText(item.priceMinor)}</strong>
+              </>
+            </td>
             {estimates && (
               <>
-                <td>{item.monthly && !item.soldOut ? priceText(item.priceMinor) : '不估算'}</td>
-                <td>{item.monthly && !item.soldOut ? priceText(item.priceMinor * 12) : '不估算'}</td>
+                <td role="cell">
+                  <span class="stellar-cell-label" aria-hidden="true">
+                    月度费用
+                  </span>
+                  <span class="stellar-price-number">
+                    {item.monthly && !item.soldOut ? priceText(item.priceMinor) : '不估算'}
+                  </span>
+                </td>
+                <td role="cell">
+                  <span class="stellar-cell-label" aria-hidden="true">
+                    恒价年估算
+                  </span>
+                  <span class="stellar-price-number">
+                    {item.monthly && !item.soldOut ? priceText(item.priceMinor * 12) : '不估算'}
+                  </span>
+                </td>
               </>
             )}
-            <td>
+            <td role="cell">
               {assistant ? (
-                <span data-fit>{item.soldOut ? '不符合：核对时缺货' : '参考：库存需核实'}</span>
+                <span data-fit>{item.soldOut ? '不符合：上次查询时缺货' : '参考：库存以购买页为准'}</span>
               ) : (
                 <ShopPurchase item={item} />
               )}

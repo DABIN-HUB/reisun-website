@@ -20,7 +20,7 @@ import { shopItems } from '~/utils/catalog/shop-view';
     <p class="stellar-lead">先排除不符合地区和资格的商品，再考虑预算。未知价格不会被当作零，且不会默认推荐最高档。</p>
     <stellar-shop-browser>
       <ShopControls assistant />
-      <p class="my-4">当前快照未能确认实时库存，没有标记为“已确认可买”的商品。可参考下表的已知条件。</p>
+      <p class="my-4">库存以购买页为准。最近一次价格记录可用于按条件筛选，不代表商品当前可买。</p>
       <ShopPriceTable items={shopItems} caption="订阅选购参考与已知不符合条件的条目" assistant />
     </stellar-shop-browser>
     {

@@ -2,10 +2,12 @@
 import ShopCard from './ShopCard.astro';
 import ShopLink from './ShopLink.astro';
 import ShopControls from './ShopControls.astro';
+import ShopPriceNotice from './ShopPriceNotice.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { priceFreshness } from '~/utils/catalog/shop-freshness';
 import {
   featuredItems,
   observedAt,
-  observedDay,
   referenceRange,
   rangeText,
   shopCategories as categories,
@@ -17,6 +19,7 @@ interface Props {
   featured?: boolean;
 }
 const { featured = false } = Astro.props;
+const age = priceFreshness(observedAt, new Date(BUILD_AT));
 const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
   const range = referenceRange(items.filter((item) => item.tier === tier));
   return range ? [{ label, range }] : [];
@@ -25,12 +28,15 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
 
 <stellar-shop-browser class="shop-catalog">
   <p class="shop-caption">
-    {items.length} 款商品 · {categories.length} 个分类 · 核对日期：<time datetime={observedAt}>{observedDay}</time
-    >（北京时间）
+    {items.length} 款商品 · {categories.length} 个分类
   </p>
-  <p class="shop-caption">以下为核对时的参考价格，并非实时报价。商品价格及库存以实际购买页面为准。</p>
+  <ShopPriceNotice conditions />
   {
-    featured ? (
+    featured && !age.recommend ? (
+      <p class="stellar-panel">
+        这批报价距核对日已有 {age.days} 天，暂不作为首页推荐。你仍可在目录查看全部记录，或到购买页确认最新价格。
+      </p>
+    ) : featured ? (
       <ul class="shop-grid" aria-label="首批商品">
         {featuredItems.map((item) => (
           <ShopCard item={item} showCategory />
@@ -61,7 +67,7 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
         ))}
         <details class="stellar-panel mt-4">
           <summary>按套餐查看月卡参考价区间</summary>
-          <p>仅统计期限明确且核对时未标缺货的月卡；优惠和限定续费另列，未知资格不能视为通用。</p>
+          <p>按期限明确、上次查询未记录缺货的月卡计算；优惠和限定续费另列。库存和购买资格以购买页为准。</p>
           <ul>
             {summaries.map(({ label, range }) => (
               <li>
@@ -73,12 +79,12 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
       </>
     )
   }
-  <p class="shop-caption">商品名称据快照整理；未标缺货不代表有货。交易在外部完成，以结算页为准。</p>
+
   <div class="stellar-actions">
     {
       featured ? (
         <a class="stellar-button secondary" href="/ai/products">
-          本站全部 {items.length} 款商品
+          查看本站全部 {items.length} 款商品
         </a>
       ) : (
         <a class="stellar-button secondary" href="#shop-categories">

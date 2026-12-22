@@ -57,6 +57,10 @@ export const adaptOpenGraphImages = async (
   const adaptedImages = await Promise.all(
     openGraph.images.map(async (image) => {
       if (!image?.url) return { url: '' };
+      // Pre-rendered public share cards declare their actual dimensions.
+      if (image.url.startsWith('/images/stellar-og/')) {
+        return { ...image, url: new URL(image.url, astroSite).href };
+      }
 
       const resolved = await findImage(image.url);
       if (!resolved) return { url: '' };
@@ -73,6 +77,7 @@ export const adaptOpenGraphImages = async (
         url: String(new URL(optimized.src, astroSite)),
         width: Number(optimized.attributes.width) || OG_WIDTH,
         height: Number(optimized.attributes.height) || OG_HEIGHT,
+        alt: image.alt,
       };
     })
   );

@@ -7,6 +7,7 @@ import { catalog, buildTime } from '~/utils/catalog/site';
 import { checkDetailLink } from '~/utils/catalog/links';
 import { eligibleOffer } from '~/utils/catalog/prices';
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
 import { planRows, products } from '~/utils/catalog/site';
 import { formatPrice, eligibilityLabel, regionLabel, shanghai } from '~/utils/catalog/prices';
 import type { Product } from '~/utils/catalog/schema';
@@ -151,5 +152,6 @@ const landings = rows.flatMap(({ plan, offers }) =>
       </details>
       <p class="mt-4"><a href="/ai/guides">查看相关选购指南</a></p>
     </section>
+    <aside class="stellar-panel" aria-label="购买咨询和商品纠错"><ShopSupport compact /></aside>
   </section>
 </AiLayout>

@@ -6,7 +6,7 @@ const { item } = Astro.props as { item: PublicShopItem };
 
 {
   item.soldOut ? (
-    <span data-shop-soldout>核对时缺货</span>
+    <span data-shop-soldout>上次查询时缺货</span>
   ) : (
     <a
       class:list={['stellar-button', !item.purchaseUrl && 'secondary']}

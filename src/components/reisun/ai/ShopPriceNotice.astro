@@ -1,0 +1,18 @@
+---
+import { BUILD_AT } from 'virtual:stellar-build';
+import { observedAt, observedDay } from '~/utils/catalog/shop-view';
+import { priceFreshness } from '~/utils/catalog/shop-freshness';
+
+interface Props {
+  conditions?: boolean;
+}
+const { conditions = false } = Astro.props;
+const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
+---
+
+<p class="stellar-note shop-price-notice" data-price-age={status}>
+  <strong>{label}</strong>：<time datetime={observedAt}>{observedDay}</time
+  >（北京时间核对）。这是带日期的价格记录，不是实时报价；价格与库存以购买页为准。{
+    conditions && ' 未列出的订阅期限、适用地区及账号开通条件，请在购买前确认。'
+  }
+</p>

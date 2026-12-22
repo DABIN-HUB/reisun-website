@@ -7,8 +7,10 @@ import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
 import ShopHistory from '~/components/reisun/ai/ShopHistory.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
+import ShopPriceNotice from '~/components/reisun/ai/ShopPriceNotice.astro';
 import { landingItems, landings, providerSources } from '~/utils/catalog/shop-landings';
-import { observedAt, observedDay, referenceRange, rangeText } from '~/utils/catalog/shop-view';
+import { referenceRange, rangeText } from '~/utils/catalog/shop-view';
 import { SHOP_URL } from '~/utils/catalog/links';
 
 export function getStaticPaths() {
@@ -48,25 +50,20 @@ const source = providerSources[page.source];
     <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
     <h1>{page.title}</h1>
     <p class="stellar-lead">{page.answer}</p>
-    <p>
-      核对日期：<time datetime={observedAt}>{observedDay}</time>（北京时间）。{
-        range && (
-          <strong>
-            已知月卡且未标缺货的参考标价为 {rangeText(range)}（排除已知资格限定；资格不明不等于不限资格）。
-          </strong>
-        )
-      }
-    </p>
+    <ShopPriceNotice conditions />
+    {
+      range && (
+        <p>
+          <strong>期限明确的月卡标价记录：{rangeText(range)}</strong>（不含缺货记录或已知资格限定）。
+        </p>
+      )
+    }
     <div class="stellar-actions">
       <a href="#topic-prices" class="stellar-button secondary">查看核对记录</a><ShopLink />
     </div>
     <section class="stellar-section" id="topic-prices">
       <h2>{page.nav} 参考价格及购买条件</h2>
-      {
-        featured.length > 0 && (
-          <ShopPriceTable items={featured} caption="来源商品参考标价（资格未知不作保证）" landing />
-        )
-      }
+      {featured.length > 0 && <ShopPriceTable items={featured} caption="订阅条目与购买条件" landing />}
       {
         restricted.length > 0 && (
           <div>
@@ -76,7 +73,7 @@ const source = providerSources[page.source];
         )
       }
       {!items.length && <p>待完善：没有核实的对应报价。可先查看下方购买条件，以及现有订阅的原渠道。</p>}
-      <p class="mt-4">点击购买按钮后前往外部交易页面；实际价格及交易条款以结算页为准。未标缺货不代表确认有货。</p>
+      <p class="mt-4">点击购买按钮后前往外部交易页面；库存以购买页为准，交易条款以结算页为准。</p>
     </section>
     <section class="stellar-prose">
       <h2>开通、续费与费用说明</h2>
@@ -112,6 +109,7 @@ const source = providerSources[page.source];
         >
       </p>
     </section>
+    <aside class="stellar-panel mt-8" aria-label="购买咨询和商品纠错"><ShopSupport compact /></aside>
   </article>
 </AiLayout>
 <style>

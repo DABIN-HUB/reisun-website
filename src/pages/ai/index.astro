@@ -3,6 +3,8 @@ import AiLayout from '~/layouts/AiLayout.astro';
 
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import { stellarBrand } from '~/data/stellar-brand';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { brand } from '~/data/brand';
 
@@ -11,9 +13,9 @@ const website = new URL('/', Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: '星核AI商城',
+  name: stellarBrand.shopName,
   url: new URL('/ai', Astro.site).href,
-  isPartOf: { '@type': 'WebSite', name: brand.name, url: website },
+  isPartOf: { '@type': 'WebSite', name: stellarBrand.shopName, url: new URL('/ai', Astro.site).href },
   ...(operator && { publisher: { '@type': 'Organization', name: operator, url: website } }),
 };
 ---
@@ -28,8 +30,8 @@ const schema = {
     <h1>ChatGPT 会员充值与 AI 订阅商城</h1>
     <p class="stellar-lead">查看 ChatGPT Plus、Pro、Go 和其他 AI 会员的参考价，按地区、期限和续费条件选购。</p>
     <div class="stellar-actions">
-      <a class="stellar-button" href="#shop-products">立即选购</a>
-      <a class="stellar-button secondary" href="/ai/tools/compare">套餐对比</a>
+      <ShopLink />
+      <a class="stellar-button secondary" href="#shop-products">看热门套餐</a>
     </div>
   </section>
   <section class="stellar-wrap stellar-store-intro stellar-divider" id="shop-products" aria-labelledby="shop-title">

@@ -1,6 +1,9 @@
 ---
 import PageLayout from './PageLayout.astro';
 import type { MetaData } from '~/types';
+import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
+import { stellarBrand } from '~/data/stellar-brand';
+import { shopOpenGraph } from '~/utils/catalog/shop-social';
 import '~/assets/styles/stellar.css';
 
 interface Props {
@@ -8,14 +11,25 @@ interface Props {
   description: string;
   index?: boolean;
   article?: boolean;
+  exactTitle?: boolean;
 }
-const { title, description, index = false, article = false } = Astro.props;
+const { title, description, index = false, article = false, exactTitle = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/+$/, '');
+const links = [
+  { href: '/ai', label: '商城首页' },
+  { href: '/ai/products', label: '全部商品' },
+  { href: '/ai/tools/compare', label: '套餐对比' },
+  { href: '/ai/guides', label: '购买指南' },
+  { href: '/ai/about', label: '关于商城' },
+  { href: '/', label: '软件开发主站' },
+];
 const metadata: MetaData = {
-  title: `${title}｜星核AI商城`,
+  title: exactTitle ? title : `${title}｜${stellarBrand.shopName}`,
   description,
   ignoreTitleTemplate: true,
   robots: { index, follow: true },
-  openGraph: { siteName: '星核AI商城', type: article ? 'article' : 'website' },
+  openGraph: { siteName: stellarBrand.shopName, type: article ? 'article' : 'website', images: [shopOpenGraph(path)] },
+  twitter: { cardType: 'summary_large_image', useOpenGraphImage: true },
 };
 ---
 
@@ -29,19 +43,56 @@ const metadata: MetaData = {
             <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor"></ellipse>
             <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor"></path>
           </svg>
-          星核AI商城
+          {stellarBrand.shopName}
         </a>
-        <nav aria-label="星核AI商城" class="stellar-nav">
-          <a href="/ai">商城首页</a>
-          <a href="/ai/products">全部商品</a>
-          <a href="/ai/tools/compare">套餐对比</a>
-          <a href="/ai/guides">购买指南</a>
-          <a href="/">软件开发主站</a>
+        <nav aria-label={stellarBrand.shopName} class="stellar-nav stellar-desktop-nav">
+          {
+            links.map(({ href, label }) => (
+              <a href={href} aria-current={path === href ? 'page' : undefined}>
+                {label}
+              </a>
+            ))
+          }
         </nav>
+        <details class="stellar-mobile-nav">
+          <summary
+            ><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"
+              ><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              ></path></svg
+            >菜单</summary
+          >
+          <div class="stellar-mobile-panel">
+            <nav aria-label={stellarBrand.shopName} class="stellar-nav">
+              {
+                links.map(({ href, label }) => (
+                  <a href={href} aria-current={path === href ? 'page' : undefined}>
+                    {label}
+                  </a>
+                ))
+              }
+            </nav>
+            <ShopSupport compact />
+          </div>
+        </details>
       </div>
     </div>
   </Fragment>
   <div class="stellar" data-stellar>
     <slot />
   </div>
+  <footer slot="footer" class="stellar stellar-footer">
+    <div class="stellar-wrap stellar-footer-inner">
+      <div>
+        <strong>{stellarBrand.shopName}</strong>
+        <p>AI 会员订阅与价格查询。已付款、退款和交易纠纷请优先联系原购买渠道。</p>
+        <nav aria-label="商城页脚" class="stellar-footer-links">
+          <a href="/ai/about">关于商城</a>
+          <a href="/ai/products">全部商品</a>
+          <a href="/ai/guides/account-safety">账号安全</a>
+          <a href="/">软件开发主站</a>
+        </nav>
+      </div>
+      <ShopSupport compact />
+    </div>
+  </footer>
 </PageLayout>

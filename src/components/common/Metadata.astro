@@ -45,14 +45,15 @@ const mergedOg: MetaDataOpenGraph = merge(
   {
     url: canonical,
     siteName: SITE?.name,
-    images: [],
+
     locale: I18N?.language || 'en',
     type: 'website',
   },
   METADATA?.openGraph,
   { url: canonical, ...openGraph }
 );
-
+// A deep merge of arrays can retain legacy images when the page supplies a shorter list.
+mergedOg.images = openGraph.images ?? METADATA?.openGraph?.images ?? [];
 const adaptedOg = await adaptOpenGraphImages(mergedOg, Astro.site);
 
 const firstImage = adaptedOg?.images?.[0];
@@ -79,7 +80,7 @@ function buildOpenGraph(og: MetaDataOpenGraph): SEOProps['openGraph'] | undefine
       url: imageUrl,
       width: firstImage?.width,
       height: firstImage?.height,
-      alt: title || METADATA?.title?.default || '',
+      alt: firstImage?.alt || title || METADATA?.title?.default || '',
     },
     ...(og.type === 'article' && og.article ? { article: og.article } : {}),
   };
@@ -101,6 +102,7 @@ const mergedTwitter = merge(
         card: twitter.cardType as 'summary_large_image' | 'summary' | undefined,
         site: twitter.site,
         creator: twitter.handle,
+        ...(twitter.useOpenGraphImage && firstImage && { image: firstImage.url, imageAlt: firstImage.alt }),
       }
     : {}
 );

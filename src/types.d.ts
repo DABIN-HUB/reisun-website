@@ -63,6 +63,7 @@ export interface MetaDataImage {
   url: string;
   width?: number;
   height?: number;
+  alt?: string;
 }
 
 export interface MetaDataOpenGraph {
@@ -86,6 +87,7 @@ export interface MetaDataTwitter {
   handle?: string;
   site?: string;
   cardType?: string;
+  useOpenGraphImage?: boolean;
 }
 
 export interface Image {

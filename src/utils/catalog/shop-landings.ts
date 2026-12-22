@@ -71,8 +71,7 @@ export const landings: Landing[] = [
     nav: 'ChatGPT Plus 美国区',
     title: 'ChatGPT Plus 美国区充值价格与会员选购指南',
     description: '查看美国区 ChatGPT Plus 月卡参考报价、已知 iOS 渠道及购买前的账期检查。',
-    answer:
-      '当前快照记录了美国区 iOS 渠道月卡。它只能代表已观察商品，不能代表美国区所有充值渠道或 OpenAI 官方结算价格。',
+    answer: '最近一次价格记录列有美国区 iOS 渠道月卡，不能代表美国区所有充值渠道或 OpenAI 官方结算价格。',
     notes: [
       '先确认苹果账户地区、已有订阅归属和续费条件。',
       '与菲律宾区比价时，分别列出 iOS 和卡充渠道；不能只凭价差认定商品可互换。',
@@ -194,8 +193,7 @@ export const landings: Landing[] = [
     nav: 'Gemini Ultra',
     title: 'Gemini Ultra 参考价格、缺货与套餐区别',
     description: '查看 Gemini Ultra 已观察到的参考价、缺货记录与 Google AI Pro 的选购区别。',
-    answer:
-      '当前快照的 Gemini Ultra 条目核对时缺货。下表仅保留标价供查询，不把缺货记录当成可购买报价，也不显示单品购买按钮。',
+    answer: 'Gemini Ultra 上次查询时缺货。下表保留当时的标价供查询，不提供单品购买按钮。',
     notes: [
       'Google One 官方列表把 Ultra 与 Pro 分列。不同地区实际权益和可订购条件由账号页面确定。',
       '不要为缺货商品支付占位款；如果只需要较低档能力，可以查看 Pro 条目。',
@@ -232,13 +230,13 @@ export const landings: Landing[] = [
     title: 'ChatGPT 会员价格表与历史报价查询',
     description: '按档位查看 ChatGPT Plus、Go、Pro 参考价格及单商品历史记录，不混算资格与地区。',
     answer:
-      '下表提供当前快照的人民币参考价格。历史只按同一商品、地区、期限及购买条件查看；只有一笔观测就不绘制变化趋势。',
+      '下表提供最近一次记录的人民币参考价格。历史仅比较同一商品、地区、期限及购买条件；只有一笔记录时不绘制趋势。',
     notes: [
       '历史标价不能当作今天的结算金额，也不能用一个地区的参考价推断另一个地区。',
       '计算年费时，仅把明确的一月套餐按恒价估算，不把一次性点数或期限不明的套餐乘以 12。',
     ],
     question: '最低参考价是否代表仍可购买？',
-    response: '不是。核对时未标缺货仍不代表当前库存得到确认。',
+    response: '不是。价格是带日期的记录，库存以购买页为准。',
     guide: 'price-differences',
     related: ['chatgpt-plus', 'chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500'],
     source: 'chatgpt',

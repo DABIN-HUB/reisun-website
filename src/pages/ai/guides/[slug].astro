@@ -9,6 +9,7 @@ import { shanghai } from '~/utils/catalog/prices';
 import RegionComparison from '~/components/reisun/ai/RegionComparison.astro';
 import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
+import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
 import { shopItems } from '~/utils/catalog/shop-view';
 
 export async function getStaticPaths() {
@@ -88,5 +89,6 @@ const schema = {
       }
       <p><a href="/ai/products">查看订阅目录</a> · <a href="/ai/guides">查看其他指南</a></p>
     </section>
+    <aside class="stellar-panel" aria-label="选购咨询和反馈"><ShopSupport compact /></aside>
   </article>
 </AiLayout>

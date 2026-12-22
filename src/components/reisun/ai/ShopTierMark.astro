@@ -1,0 +1,37 @@
+---
+import type { Tier } from '~/utils/catalog/shop-view';
+interface Props {
+  tier: Tier;
+}
+const { tier } = Astro.props;
+const glyphs: Record<Tier, string> = {
+  plus: 'M12 5v14m-7-7h14',
+  pro100: 'M6 16l6-8 6 8m-9-2h6',
+  pro200: 'm4 10 8-5 8 5-8 5zm0 5 8 5 8-5',
+  pro500: 'm4 7 4 4 4-6 4 6 4-4-2 11H6z',
+  go: 'M5 12h13m-6-6 6 6-6 6',
+  codex: 'm9 7-5 5 5 5m6-10 5 5-5 5m-2-13-2 16',
+  'gemini-pro': 'm12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z',
+  'gemini-ultra': 'm11 3 2.1 6L19 11l-5.9 2.1L11 19l-2.1-5.9L3 11l5.9-2zM19 16v5m-2.5-2.5h5',
+  'gro-plus': 'M5 16c3-9 8-9 14-9-2 8-6 10-14 9zm1 4 10-10',
+  'gro-premium': 'M5 12l7-8 7 8-7 8zm0 0h14',
+};
+---
+
+<svg
+  class="stellar-tier-mark"
+  data-mark-tier={tier}
+  viewBox="0 0 24 24"
+  width="30"
+  height="30"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d={glyphs[tier]}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.65"
+    stroke-linejoin="round"
+    stroke-linecap="round"></path>
+</svg>

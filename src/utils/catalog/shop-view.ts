@@ -40,12 +40,12 @@ if (
   throw new Error('Invalid storefront display mapping cardinality');
 
 export const eligibilityLabels = {
-  standard: '来源标为正价；首购／续费条件待核实',
+  standard: '正价；买前请确认首购或续费条件',
   discount: '仅限半价优惠资格账号',
   new: '仅限首次开通',
   expired: '仅限到期续费',
   active: '仅限未到期续费',
-  unknown: '资格待核实',
+  unknown: '购买前请确认账号开通条件',
 } as const;
 const detailSlugs: Partial<Record<Tier, string>> = {
   plus: 'chatgpt-plus',

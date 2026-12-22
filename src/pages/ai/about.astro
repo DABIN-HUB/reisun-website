@@ -1,0 +1,70 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
+import ShopPriceNotice from '~/components/reisun/ai/ShopPriceNotice.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { stellarBrand } from '~/data/stellar-brand';
+const title = '关于星核AI商城｜AI会员订阅与价格查询服务';
+const description = '了解星核AI商城的 AI 会员套餐查询、参考价格来源、核对时间、选购步骤、外部交易售后与客服反馈渠道。';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: title,
+  description,
+  url: new URL('/ai/about', Astro.site).href,
+  isPartOf: { '@type': 'WebSite', name: stellarBrand.shopName, url: new URL('/ai', Astro.site).href },
+};
+---
+
+<AiLayout title={title} description={description} exactTitle index>
+  <StructuredData slot="head" schema={schema} />
+  <article class="stellar-wrap stellar-section stellar-article">
+    <AiBreadcrumb items={[{ text: '关于商城' }]} />
+    <h1>关于星核AI商城</h1>
+    <p class="stellar-lead">
+      {stellarBrand.shopName}是{stellarBrand.name}的 AI
+      会员订阅与价格查询服务，帮助你比较套餐、适用地区、账号开通条件及续费方式。
+    </p>
+    <section class="stellar-prose">
+      <h2>我们提供什么</h2>
+      <p>
+        本站提供商品目录、价格记录、套餐对比、订阅成本估算和选购指南。我们不是产品厂商的官方网站，不在本站收款或处理订单。
+      </p>
+      <h2>商品和价格从哪里来</h2>
+      <p>
+        商品、地区及人民币参考价来自外部购买页的公开信息记录；官方订阅权益另按对应服务提供方的公开资料说明，两者不混为一谈。
+      </p>
+      <ShopPriceNotice conditions />
+      <h2>怎么选购</h2>
+      <ol>
+        <li>打开<a href="/ai/products">全部商品</a>，按套餐、地区和预算缩小范围。</li>
+        <li>使用<a href="/ai/tools/compare">套餐对比</a>，核对期限、开通资格、首购或续费及交付方式。</li>
+        <li>前往外部购买页确认实付金额、库存、售后条件，再决定是否下单。</li>
+      </ol>
+      <div class="stellar-actions">
+        <ShopLink /><a class="stellar-button secondary" href="/ai/guides">查看购买指南</a>
+      </div>
+      <h2>订单与售后</h2>
+      <p>
+        已付款订单、退款和交易纠纷，请优先通过原购买渠道申请售后，留存订单与沟通凭证。不要把支付信息或登录凭据发送给本站客服。
+      </p>
+    </section>
+    <section id="support" class="stellar-panel mt-8" aria-labelledby="stellar-about-support">
+      <h2 id="stellar-about-support">客服与信息反馈</h2>
+      <p>
+        欢迎询问商品购买、套餐选择、订阅续费和网站使用问题，也可反馈商品信息或价格错误。纠错时请提供本站页面链接和需更正的内容，不必提供账号或付款信息。
+      </p>
+      <ShopSupport />
+    </section>
+    <section class="stellar-prose mt-8">
+      <h2>保护你的账号</h2>
+      <p>
+        不要共享密码、验证码、Cookie、Session 或其他登录凭据。如有人要求共享完整登录信息或远程控制，请停止交易。详见<a
+          href="/ai/guides/account-safety">账号安全指南</a
+        >。
+      </p>
+    </section>
+  </article>
+</AiLayout>

@@ -1,5 +1,8 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
+import ShopTierMark from './ShopTierMark.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { priceFreshness } from '~/utils/catalog/shop-freshness';
 import { observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
@@ -7,6 +10,11 @@ interface Props {
   showCategory?: boolean;
 }
 const { item, showCategory = false } = Astro.props;
+const { status, label } = priceFreshness(item.observedAt, new Date(BUILD_AT));
+const limited = ['discount', 'new', 'expired', 'active'].includes(item.eligibility);
+const identity = [item.region, item.credits ? `${item.credits} 点` : item.duration, item.delivery]
+  .filter(Boolean)
+  .join(' · ');
 ---
 
 <li
@@ -19,25 +27,14 @@ const { item, showCategory = false } = Astro.props;
   data-query={`${item.displayName} ${item.categoryLabel} ${item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : ''}`}
 >
   <p class="shop-card-category">
-    <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true" fill="none">
-      <ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-35 14 14)" stroke="currentColor"></ellipse>
-      <path d="M14 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor"></path>
-    </svg>
-    {showCategory ? item.categoryLabel : item.tierName}
+    <ShopTierMark tier={item.tier} />{item.tierName}
   </p>
-  <p class="shop-card-name">{item.displayName}</p>
-  <p class="shop-card-meta">
-    {item.region ?? '地区待核实'} · {item.duration ?? (item.credits ? '非月卡' : '期限待核实')}<br />{item.condition}{
-      item.note && (
-        <>
-          <br />
-          {item.note}
-        </>
-      )
-    }
-  </p>
-  <div class="shop-card-price">
-    <span>参考价格</span>
+  {identity && <p class="shop-card-name">{identity}</p>}
+  {showCategory && !identity && <p class="shop-card-meta">{item.categoryLabel}</p>}
+  {limited && <p class="shop-card-limit">{item.condition}</p>}
+  {item.note && <p class="shop-card-meta">{item.note}</p>}
+  <div class="shop-card-price" data-price-age={status}>
+    <span>{label}</span>
     <strong>{priceText(item.priceMinor)}</strong><time datetime={item.observedAt}>{observedDay}</time>
   </div>
   {
@@ -59,7 +56,7 @@ const { item, showCategory = false } = Astro.props;
     gap: 0.65rem;
     padding: clamp(0.7rem, 1.6vw, 1.15rem);
     border: 1px solid var(--stellar-rule);
-    border-top: 3px solid #315ca4;
+    border-top: 3px solid var(--tier-rule);
     border-radius: 0.7rem;
     background: white;
     box-shadow: 0 2px 5px #101b3d0a;
@@ -68,16 +65,9 @@ const { item, showCategory = false } = Astro.props;
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--stellar-link);
-    font-size: 0.82rem;
-    font-weight: 700;
-  }
-  .shop-card-category svg {
-    flex: none;
-    padding: 2px;
-    color: #5143a8;
-    background: #f0edff;
-    border-radius: 5px;
+    color: var(--stellar-ink);
+    font-size: 1rem;
+    font-weight: 800;
   }
   .shop-card-name {
     font-size: 0.96rem;
@@ -94,9 +84,10 @@ const { item, showCategory = false } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
   .shop-card-price strong {
-    color: #b03325;
-    font-size: clamp(1.13rem, 2vw, 1.5rem);
+    color: #992f1f;
+    font-size: clamp(1.36rem, 2.3vw, 1.7rem);
     line-height: 1.25;
+    white-space: nowrap;
   }
   .shop-card[hidden] {
     display: none;
@@ -105,7 +96,18 @@ const { item, showCategory = false } = Astro.props;
     color: var(--stellar-muted);
     font-size: 0.8rem;
   }
+  .shop-card-limit {
+    color: #76341d;
+    background: #fbefe8;
+    border-radius: 0.35rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 750;
+  }
   .shop-card-details {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--stellar-link);
     text-decoration: underline;
     font-size: 0.86rem;
@@ -123,5 +125,10 @@ const { item, showCategory = false } = Astro.props;
     border-radius: 0.5rem;
     padding: 0.55rem 0.25rem;
     min-height: 44px;
+  }
+  .shop-card :global([data-purchase='store']) {
+    background: #eef3fe;
+    color: #224478;
+    border-color: #a9badc;
   }
 </style>
