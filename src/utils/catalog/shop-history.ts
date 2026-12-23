@@ -3,10 +3,11 @@ import archive from '../../data/catalog/shop-price-history.json' with { type: 'j
 import { calendarDay } from './prices.ts';
 import { type PublicShopItem } from './shop-view.ts';
 import { timestamp } from './schema.ts';
+import { shopItemId } from './shop-snapshot.ts';
 
 const archiveSchema = z.array(
   z.strictObject({
-    itemId: z.string().regex(/^sc-[0-9]{2,}$/),
+    itemId: shopItemId,
     terms: z.string().min(1).max(800),
     observedAt: timestamp,
     priceMinor: z.number().int().positive().max(100_000_000),

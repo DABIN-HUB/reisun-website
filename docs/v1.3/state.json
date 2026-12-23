@@ -2,7 +2,7 @@
   "version": "1.3",
   "schemaVersion": 1,
   "date": "2026-12-23",
-  "currentTask": "T04",
+  "currentTask": "T05",
   "repositories": [
     {
       "name": "reisun-website",
@@ -32,9 +32,9 @@
       "description": "四仓远端、本地环境和技术基线",
       "dependsOn": [],
       "acceptance": "核对精确默认分支与 SHA、仓库说明、工作树和工具链",
-      "status": "VERIFY",
+      "status": "DONE",
       "testResults": ["四仓 ls-remote 成功；新仓仅 README；Windows Node v26.12.1 执行 npm ci 成功"],
-      "commitSha": null,
+      "commitSha": "0a5c4264a0450632b11475a10dd735ee245b6b2d",
       "openIssues": []
     },
     {
@@ -43,9 +43,9 @@
       "description": "实际商品及数据源审计",
       "dependsOn": ["T01"],
       "acceptance": "核对商品分类、价格范围、库存、直达和回退计数；分离旧目录和实际视图",
-      "status": "VERIFY",
+      "status": "DONE",
       "testResults": ["静态视图实查 40 款、13 分类、5 条缺货记录、2 个直达配置；catalog:validate 与目录测试通过"],
-      "commitSha": null,
+      "commitSha": "0a5c4264a0450632b11475a10dd735ee245b6b2d",
       "openIssues": ["直达的实时购买条件及其余商品直链尚未复核，见 T06"]
     },
     {
@@ -54,9 +54,9 @@
       "description": "现有 SEO/GEO 审计",
       "dependsOn": ["T01"],
       "acceptance": "保存本地构件基线、元数据、链接及现网可复核范围",
-      "status": "VERIFY",
+      "status": "DONE",
       "testResults": ["生产和预览 build/test:seo 均通过；生产 38 条索引；预览 0 条"],
-      "commitSha": null,
+      "commitSha": "0a5c4264a0450632b11475a10dd735ee245b6b2d",
       "openIssues": ["现网首页可读；本机通道 robots/sitemap HTTP 403，未判定源站规则；无收录证明"]
     },
     {
@@ -65,9 +65,9 @@
       "description": "建立 V1.3 统一台账",
       "dependsOn": ["T01", "T02", "T03"],
       "acceptance": "六份指定文档齐全；52 个 ID 唯一；依赖可解析且可恢复",
-      "status": "VERIFY",
-      "testResults": ["待用 Git 远端回执收口"],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["52 个唯一任务 ID；依赖图无环；远端完整 SHA 一致"],
+      "commitSha": "0a5c4264a0450632b11475a10dd735ee245b6b2d",
       "openIssues": []
     },
     {
@@ -76,7 +76,7 @@
       "description": "商品稳定标识",
       "dependsOn": ["T02", "T04"],
       "acceptance": "既有身份和锚点不变；不按价格或名称识别同一商品；重复 ID 拒绝",
-      "status": "TODO",
+      "status": "VERIFY",
       "testResults": [],
       "commitSha": null,
       "openIssues": []

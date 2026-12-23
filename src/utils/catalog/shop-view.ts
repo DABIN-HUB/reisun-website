@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import mapping from '../../data/catalog/shop-presentation.json' with { type: 'json' };
-import { shopSnapshot } from './shop-snapshot.ts';
+import { shopItemId, shopSnapshot } from './shop-snapshot.ts';
 import { calendarDay, formatPrice } from './prices.ts';
 
 export const tierLabels = {
@@ -18,7 +18,7 @@ export const tierLabels = {
 export type Tier = keyof typeof tierLabels;
 const label = z.string().min(1).max(150);
 const rowSchema = z.strictObject({
-  id: z.string().regex(/^sc-[0-9]{2,}$/),
+  id: shopItemId,
   originalName: z.string(),
   categoryId: z.string(),
   tier: z.enum(Object.keys(tierLabels) as [Tier, ...Tier[]]),
@@ -30,13 +30,8 @@ const rowSchema = z.strictObject({
   note: label.optional(),
 });
 const rows = z.array(rowSchema).parse(mapping);
-const identity = (category: string, name: string) => JSON.stringify([category, name]);
-const byIdentity = new Map(rows.map((row) => [identity(row.categoryId, row.originalName), row]));
-if (
-  byIdentity.size !== rows.length ||
-  new Set(rows.map((row) => row.id)).size !== rows.length ||
-  rows.length !== shopSnapshot.items.length
-)
+const byId = new Map(rows.map((row) => [row.id, row]));
+if (byId.size !== rows.length || rows.length !== shopSnapshot.items.length)
   throw new Error('Invalid storefront display mapping cardinality');
 
 export const eligibilityLabels = {
@@ -61,8 +56,10 @@ export const observedAt = shopSnapshot.observedAt;
 export const observedDay = calendarDay(new Date(observedAt));
 export const priceText = (minor: number) => formatPrice(minor, 'CNY');
 export const shopItems = shopSnapshot.items.map((item) => {
-  const entry = byIdentity.get(identity(item.categoryId, item.name));
-  if (!entry) throw new Error(`Snapshot card needs identity review in ${item.categoryId}`);
+  const entry = byId.get(item.id);
+  // Labels are a review guard, not an identity key.
+  if (!entry || entry.categoryId !== item.categoryId || entry.originalName !== item.name)
+    throw new Error(`Snapshot card needs presentation review: ${item.id}`);
   const tierName = tierLabels[entry.tier];
   const eligibility = entry.eligibility ?? 'unknown';
   if (

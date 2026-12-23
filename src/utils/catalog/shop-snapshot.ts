@@ -3,6 +3,7 @@ import data from '../../data/catalog/shop-snapshot.json' with { type: 'json' };
 import { SHOP_URL, checkDetailLink } from './links.ts';
 import { timestamp } from './schema.ts';
 
+export const shopItemId = z.string().regex(/^sc-[0-9]{2,}$/);
 const publicLabel = z
   .string()
   .trim()
@@ -10,6 +11,7 @@ const publicLabel = z
   .max(400)
   .refine((s) => !/16688|S777854|星核AI小铺/i.test(s));
 const product = z.strictObject({
+  id: shopItemId,
   name: publicLabel,
   priceMinor: z.number().int().positive().max(100_000_000),
   soldOut: z.boolean(),
@@ -44,6 +46,7 @@ export function parseShopSnapshot(input: unknown) {
   if (
     new Set(snapshot.categories.map(({ id }) => id)).size !== snapshot.categories.length ||
     new Set(items.map(({ position }) => position)).size !== items.length ||
+    new Set(items.map(({ id }) => id)).size !== items.length ||
     new Set(ids).size !== ids.length ||
     items.some(
       ({ purchaseUrl, externalId }) =>

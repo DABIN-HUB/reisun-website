@@ -7,6 +7,7 @@
       "label": "菲律宾 Plus（菲区）",
       "products": [
         {
+          "id": "sc-01",
           "name": "💥【官网直充】GT-P Plus 1个月会员充自己号（1号1卡1付）同步官方售后 24小时全自动充值",
           "priceMinor": 11024,
           "soldOut": false,
@@ -15,30 +16,35 @@
           "purchaseUrl": "https://www.16688.com.cn/goods/G18590483"
         },
         {
+          "id": "sc-02",
           "name": "GP Plus 【正价代充】🔥24小时自助充值🔥【质保订阅30天带账单】",
           "priceMinor": 11236,
           "soldOut": true,
           "position": 1
         },
         {
+          "id": "sc-11",
           "name": "【菲区卡充】G Plus 20刀 官充 月卡 【质保订阅30天】",
           "priceMinor": 12084,
           "soldOut": false,
           "position": 10
         },
         {
+          "id": "sc-12",
           "name": "plus官方充值月卡（质保30天）-直冲个人账号--自动发货-(24h全自动充值)-开票联系客服-可自助升级pro",
           "priceMinor": 11900,
           "soldOut": false,
           "position": 11
         },
         {
+          "id": "sc-32",
           "name": "【官方直充】G_PT Plus 月卡|菲区正规|卡付自助充值卡密 一个月（质保订阅）",
           "priceMinor": 11329,
           "soldOut": false,
           "position": 31
         },
         {
+          "id": "sc-33",
           "name": "【官方充值】GP。T Plus 菲区 卡充CDK 一个月（质保订阅）",
           "priceMinor": 11236,
           "soldOut": false,
@@ -53,6 +59,7 @@
       "label": "美国 Plus（美区）",
       "products": [
         {
+          "id": "sc-03",
           "name": "【IOS美区】G Plus 官充 月卡【质保订阅30天】",
           "priceMinor": 13780,
           "soldOut": false,
@@ -65,6 +72,7 @@
       "label": "菲律宾 Plus（仅限半价资格）",
       "products": [
         {
+          "id": "sc-38",
           "name": "G_PT Plus 月卡｜ 菲区官方半价Plus 卡付自助充值卡密 一个月（仅限半价优惠账号）",
           "priceMinor": 6148,
           "soldOut": false,
@@ -77,18 +85,21 @@
       "label": "菲律宾 Pro100（菲区）",
       "products": [
         {
+          "id": "sc-05",
           "name": "GP,T Codex Pro100菲区充值卡密",
           "priceMinor": 65720,
           "soldOut": false,
           "position": 4
         },
         {
+          "id": "sc-31",
           "name": "GP【保证金两万有保障】OpenAI Pro100 5x 🇵🇭菲律宾正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
           "priceMinor": 67840,
           "soldOut": false,
           "position": 30
         },
         {
+          "id": "sc-39",
           "name": "【菲区卡充】G 5x 100刀 官充 月卡【质保订阅30天】",
           "priceMinor": 72080,
           "soldOut": false,
@@ -101,6 +112,7 @@
       "label": "美国 Pro100（美区）",
       "products": [
         {
+          "id": "sc-28",
           "name": "【IOS美】G Pro 5x 100刀会员 官充 月卡【质保订阅30天】",
           "priceMinor": 66780,
           "soldOut": false,
@@ -113,18 +125,21 @@
       "label": "Pro100 月卡（地区见详情）",
       "products": [
         {
+          "id": "sc-04",
           "name": "GP【保证金两万有保障】OpenAI Pro100 5x 🇸🇪瑞典正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
           "priceMinor": 62222,
           "soldOut": false,
           "position": 3
         },
         {
+          "id": "sc-06",
           "name": "GP【保证金两万有保障】OpenAI Pro100 5x 🇨🇱智利正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
           "priceMinor": 62519,
           "soldOut": false,
           "position": 5
         },
         {
+          "id": "sc-15",
           "name": "Pro100 5X 100$ 官方充值月卡(质保一个月) -正规卡冲非ios-充值个人账号-(24小时全自动充值)-可开票 -可自助升级高等级套餐",
           "priceMinor": 62540,
           "soldOut": true,
@@ -137,42 +152,49 @@
       "label": "菲律宾 Pro200（菲区）",
       "products": [
         {
+          "id": "sc-07",
           "name": "Pro 200 稳定正规渠道直充2（质保订阅30天，封号不质保，可开票。能拍就是有货，不用问有没有货）",
           "priceMinor": 100360,
           "soldOut": false,
           "position": 6
         },
         {
+          "id": "sc-08",
           "name": "GP【保证金两万有保障】 OpenAI Pro200 20x 菲区正价CDK秒冲🔥24小时自助充值🔥【质保订阅30天带账单】",
           "priceMinor": 102820,
           "soldOut": false,
           "position": 7
         },
         {
+          "id": "sc-13",
           "name": "Pro200刀 官方充值月卡(质保一个月) 24小时全自动正规卡充值 直冲个人账号 -全自动发货-可开票-可自助升级高等级套餐",
           "priceMinor": 103880,
           "soldOut": true,
           "position": 12
         },
         {
+          "id": "sc-34",
           "name": "【官方充值】GP。T Pro 200 菲区 卡充CDK 一个月（质保订阅）",
           "priceMinor": 103880,
           "soldOut": false,
           "position": 33
         },
         {
+          "id": "sc-35",
           "name": "【官方直充】G_PT/Codex Pro 20X 200刀 菲区卡付自助充值卡密 一个月（质保订阅）",
           "priceMinor": 105025,
           "soldOut": false,
           "position": 34
         },
         {
+          "id": "sc-37",
           "name": "GP,T Codex Pro200菲区充值卡密",
           "priceMinor": 103880,
           "soldOut": false,
           "position": 36
         },
         {
+          "id": "sc-40",
           "name": "【菲区卡充】G Pro 200刀会员 官充 【质保订阅30天】",
           "priceMinor": 112360,
           "soldOut": false,
@@ -185,6 +207,7 @@
       "label": "菲律宾 Pro200（仅未过期续费）",
       "products": [
         {
+          "id": "sc-27",
           "name": "【仅未过期续费的菲区卡充】G Pro 200刀会员 官充 续费【质保订阅30天】",
           "priceMinor": 112360,
           "soldOut": false,
@@ -197,18 +220,21 @@
       "label": "Pro500 月卡",
       "products": [
         {
+          "id": "sc-09",
           "name": "【官方直充 】 智利区G|PT pro500（原pro 25x） 月卡|直冲|质保订阅一个月| 无地区限制 一卡一付 极速秒到",
           "priceMinor": 310580,
           "soldOut": false,
           "position": 8
         },
         {
+          "id": "sc-16",
           "name": "Pro500 MAX 25X=50X 500$ 官方充值一个月(质保一个月) 24小时全自动充值 冲个人账号 自动发货 可开票",
           "priceMinor": 312806,
           "soldOut": true,
           "position": 15
         },
         {
+          "id": "sc-36",
           "name": "GP OpenAI Pro500 【质保订阅30天带账单可开票】",
           "priceMinor": 312700,
           "soldOut": false,
@@ -221,18 +247,21 @@
       "label": "Go 月卡｜菲区 / 埃及 / 其他",
       "products": [
         {
+          "id": "sc-18",
           "name": "【Go会员官方直冲】（质保一个月订阅）带官方发票账单 充值个人账号---24小时全自动充值",
           "priceMinor": 2883,
           "soldOut": false,
           "position": 17
         },
         {
+          "id": "sc-24",
           "name": "【菲区卡充】G GO 官充 月卡【质保订阅30天】",
           "priceMinor": 4240,
           "soldOut": false,
           "position": 23
         },
         {
+          "id": "sc-26",
           "name": "【埃及卡充】G GO 官充 月卡【质保订阅30天】",
           "priceMinor": 3710,
           "soldOut": false,
@@ -245,36 +274,42 @@
       "label": "Codex 编程点数（非月卡）",
       "products": [
         {
+          "id": "sc-10",
           "name": "【官方充值】Codex 250额度 充个人账号 非Api 支持多地区",
           "priceMinor": 7208,
           "soldOut": false,
           "position": 9
         },
         {
+          "id": "sc-19",
           "name": "【官方充值】Codex 500额度 充个人账号 非Api 支持多地区",
           "priceMinor": 14204,
           "soldOut": false,
           "position": 18
         },
         {
+          "id": "sc-20",
           "name": "【官方充值】Codex 1000额度 充个人账号 非Api 支持多地区",
           "priceMinor": 29044,
           "soldOut": false,
           "position": 19
         },
         {
+          "id": "sc-21",
           "name": "【官方直冲】Codex 额度 2500点数 自助充值卡密",
           "priceMinor": 68900,
           "soldOut": false,
           "position": 20
         },
         {
+          "id": "sc-29",
           "name": "GP,T Codex 500点额度",
           "priceMinor": 13780,
           "soldOut": false,
           "position": 28
         },
         {
+          "id": "sc-30",
           "name": "【官方直充】Codex 额度 500点数 自助充值卡密",
           "priceMinor": 14310,
           "soldOut": false,
@@ -287,18 +322,21 @@
       "label": "Gemini｜Pro / Ultra",
       "products": [
         {
+          "id": "sc-14",
           "name": "【IOS渠道】Gemini Google AI Pro 20刀 月卡【质保订阅30天】",
           "priceMinor": 11554,
           "soldOut": false,
           "position": 13
         },
         {
+          "id": "sc-17",
           "name": "Gemini Pro 5TB 官方充值--正规卡充非IOS---全自动充值【质保一个月订阅】",
           "priceMinor": 13579,
           "soldOut": false,
           "position": 16
         },
         {
+          "id": "sc-22",
           "name": "Gemini Ultra 20x 30TB 官方充值--正规卡充非IOS---全自动充值【质保一个月订阅】",
           "priceMinor": 148411,
           "soldOut": true,
@@ -311,12 +349,14 @@
       "label": "Gro 月卡｜Plus / Premium",
       "products": [
         {
+          "id": "sc-23",
           "name": "【官充】Gro Premium 4x 30刀 月卡 【质保订阅30天】",
           "priceMinor": 24380,
           "soldOut": false,
           "position": 22
         },
         {
+          "id": "sc-25",
           "name": "【官充】Gro Plus 8刀 月卡 【质保订阅30天】",
           "priceMinor": 6784,
           "soldOut": false,
