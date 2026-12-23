@@ -1,5 +1,5 @@
 ---
-import { AI_INDEX_ROUTES } from 'virtual:stellar-build';
+import { AI_INDEX_ROUTES, BUILD_AT } from 'virtual:stellar-build';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
@@ -21,7 +21,7 @@ const items = landingItems(page);
 const featured = items.filter(({ eligibility }) => ['standard', 'unknown'].includes(eligibility));
 const restricted = items.filter(({ eligibility }) => !['standard', 'unknown'].includes(eligibility));
 const showRange = page.tiers.length === 1 && page.slug !== 'codex-credits';
-const range = showRange ? referenceRange(featured) : null;
+const range = showRange ? referenceRange(featured, new Date(BUILD_AT)) : null;
 const url = new URL(Astro.url.pathname, Astro.site);
 const schema = {
   '@context': 'https://schema.org',

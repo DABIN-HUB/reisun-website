@@ -1,7 +1,8 @@
 import { z } from 'astro/zod';
 import mapping from '../../data/catalog/shop-presentation.json' with { type: 'json' };
-import { shopItemId, shopSnapshot } from './shop-snapshot.ts';
+import { blocksShopPurchase, shopItemId, shopSnapshot } from './shop-snapshot.ts';
 import { calendarDay, formatPrice } from './prices.ts';
+import { shopQuoteExpired } from './shop-freshness.ts';
 
 export const tierLabels = {
   plus: 'ChatGPT Plus',
@@ -89,7 +90,7 @@ export const shopItems = shopSnapshot.items.map((item) => {
     tierName,
     eligibility,
     observedAt,
-    availability: item.soldOut ? ('sold_out' as const) : ('unknown' as const),
+    purchaseBlocked: blocksShopPurchase(item.stockStatus),
     condition: eligibilityLabels[eligibility],
     detailHref: slug ? `/ai/${slug}#item-${entry.id}` : `/ai/products#item-${entry.id}`,
     monthly: entry.duration === '月卡' || entry.duration === '1个月',
@@ -102,14 +103,17 @@ export const shopCategories = shopSnapshot.categories.map(({ id, label }) => ({
   items: shopItems.filter((x) => x.categoryId === id),
 }));
 export const featuredItems = ['sc-01', 'sc-03', 'sc-05', 'sc-08', 'sc-09', 'sc-24', 'sc-10', 'sc-14', 'sc-04', 'sc-33']
-  .map((id) => shopItems.find((item) => item.id === id && !item.soldOut))
+  .map((id) => shopItems.find((item) => item.id === id && !item.purchaseBlocked))
   .filter((item) => item !== undefined);
 
 // Labels alone do not prove checkout eligibility. Only non-restricted monthly cards may enter the public reference range.
-export const unrestrictedMonth = (item: PublicShopItem) =>
-  item.monthly && !item.soldOut && ['standard', 'unknown'].includes(item.eligibility);
-export function referenceRange(items: readonly PublicShopItem[]) {
-  const values = items.filter(unrestrictedMonth).map(({ priceMinor }) => priceMinor);
+export const unrestrictedMonth = (item: PublicShopItem, now: Date) =>
+  item.monthly &&
+  !item.purchaseBlocked &&
+  !shopQuoteExpired(item.priceValidUntil, now) &&
+  ['standard', 'unknown'].includes(item.eligibility);
+export function referenceRange(items: readonly PublicShopItem[], now = new Date()) {
+  const values = items.filter((item) => unrestrictedMonth(item, now)).map(({ priceMinor }) => priceMinor);
   return values.length ? { min: Math.min(...values), max: Math.max(...values), count: values.length } : null;
 }
 export const rangeText = (range: NonNullable<ReturnType<typeof referenceRange>>) =>

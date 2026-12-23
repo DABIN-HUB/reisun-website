@@ -2,6 +2,8 @@ import { calendarDay } from './prices.ts';
 
 export const shopAgeLimits = { normalDays: 7, checkDays: 15, lowerPriorityDays: 30 } as const;
 export type ShopAgeLimits = { normalDays: number; checkDays: number; lowerPriorityDays: number };
+export const shopQuoteExpired = (priceValidUntil: string | undefined, now: Date) =>
+  priceValidUntil !== undefined && Date.parse(priceValidUntil) <= +now;
 export const priceAgeLabels = {
   reference: '商品参考价格',
   recheck: '参考价 · 请核对最新价格',

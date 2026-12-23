@@ -2,7 +2,7 @@
 import ShopPurchase from './ShopPurchase.astro';
 import ShopTierMark from './ShopTierMark.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { priceFreshness } from '~/utils/catalog/shop-freshness';
+import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
 import { observedAt, observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
 interface Props {
   items: readonly PublicShopItem[];
@@ -12,7 +12,10 @@ interface Props {
   assistant?: boolean;
 }
 const { items, caption, landing = false, estimates = false, assistant = false } = Astro.props;
-const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
+const now = new Date(BUILD_AT);
+const { status, label } = priceFreshness(observedAt, now);
+const quoteExpired = (item: PublicShopItem) => shopQuoteExpired(item.priceValidUntil, now);
+const canEstimate = (item: PublicShopItem) => item.monthly && !item.purchaseBlocked && !quoteExpired(item);
 ---
 
 <div
@@ -60,8 +63,8 @@ const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
             data-item-id={item.id}
             data-eligibility={item.eligibility}
             data-price={item.priceMinor}
-            data-stock={item.availability}
-            data-month={item.monthly ? '1' : '0'}
+            data-stock={item.stockStatus}
+            data-month={canEstimate(item) ? '1' : '0'}
           >
             <th role="rowheader" scope="row">
               <span class="stellar-item-title">
@@ -91,6 +94,7 @@ const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
                   参考价格
                 </span>
                 <strong class="stellar-price-number">{priceText(item.priceMinor)}</strong>
+                {quoteExpired(item) && <p>报价已过期，仅供历史参考。</p>}
               </>
             </td>
             {estimates && (
@@ -99,23 +103,27 @@ const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
                   <span class="stellar-cell-label" aria-hidden="true">
                     月度费用
                   </span>
-                  <span class="stellar-price-number">
-                    {item.monthly && !item.soldOut ? priceText(item.priceMinor) : '不估算'}
-                  </span>
+                  <span class="stellar-price-number">{canEstimate(item) ? priceText(item.priceMinor) : '不估算'}</span>
                 </td>
                 <td role="cell">
                   <span class="stellar-cell-label" aria-hidden="true">
                     恒价年估算
                   </span>
                   <span class="stellar-price-number">
-                    {item.monthly && !item.soldOut ? priceText(item.priceMinor * 12) : '不估算'}
+                    {canEstimate(item) ? priceText(item.priceMinor * 12) : '不估算'}
                   </span>
                 </td>
               </>
             )}
             <td role="cell">
               {assistant ? (
-                <span data-fit>{item.soldOut ? '不符合：上次查询时缺货' : '参考：库存以购买页为准'}</span>
+                <span data-fit>
+                  {item.stockStatus === 'DISCONTINUED'
+                    ? '不符合：已下架'
+                    : item.soldOut
+                      ? '不符合：上次查询时缺货'
+                      : '参考：库存以购买页为准'}
+                </span>
               ) : (
                 <ShopPurchase item={item} />
               )}

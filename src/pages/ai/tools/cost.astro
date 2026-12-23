@@ -4,7 +4,9 @@ import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
 import { shopItems, priceText, unrestrictedMonth } from '~/utils/catalog/shop-view';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
-const monthly = shopItems.filter(unrestrictedMonth);
+import { BUILD_AT } from 'virtual:stellar-build';
+const now = new Date(BUILD_AT);
+const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
 ---
 
 <AiLayout

@@ -99,27 +99,29 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
           for (const row of rows) {
             const d = row.dataset;
             const mismatch =
-              d.stock === 'sold_out'
-                ? '上次查询时缺货'
-                : tier && tier !== d.tier
-                  ? '套餐不同'
-                  : region && d.region && d.region !== '多地区' && region !== d.region
-                    ? '已知地区不同'
-                    : budget !== undefined && d.month === '1' && Number(d.price) > budget
-                      ? '月价超预算'
-                      : eligibility &&
-                          d.eligibility &&
-                          ['new', 'expired', 'active', 'discount'].includes(d.eligibility) &&
-                          eligibility !== d.eligibility
-                        ? '限定资格不符'
-                        : use === 'daily' && ['codex', 'pro200', 'pro500'].includes(d.tier ?? '')
-                          ? '不属于日常问答初选范围'
-                          : use === 'heavy' && !d.tier?.startsWith('pro')
-                            ? '不属于 Pro 高用量比较范围'
-                            : use === 'code' &&
-                                !['go', 'plus', 'pro100', 'pro200', 'pro500', 'codex'].includes(d.tier ?? '')
-                              ? '不属于 Codex 比较范围'
-                              : '';
+              d.stock === 'DISCONTINUED'
+                ? '已下架'
+                : d.stock === 'OUT_OF_STOCK'
+                  ? '上次查询时缺货'
+                  : tier && tier !== d.tier
+                    ? '套餐不同'
+                    : region && d.region && d.region !== '多地区' && region !== d.region
+                      ? '已知地区不同'
+                      : budget !== undefined && d.month === '1' && Number(d.price) > budget
+                        ? '月价超预算'
+                        : eligibility &&
+                            d.eligibility &&
+                            ['new', 'expired', 'active', 'discount'].includes(d.eligibility) &&
+                            eligibility !== d.eligibility
+                          ? '限定资格不符'
+                          : use === 'daily' && ['codex', 'pro200', 'pro500'].includes(d.tier ?? '')
+                            ? '不属于日常问答初选范围'
+                            : use === 'heavy' && !d.tier?.startsWith('pro')
+                              ? '不属于 Pro 高用量比较范围'
+                              : use === 'code' &&
+                                  !['go', 'plus', 'pro100', 'pro200', 'pro500', 'codex'].includes(d.tier ?? '')
+                                ? '不属于 Codex 比较范围'
+                                : '';
             const why = [
               region && (!d.region || d.region === '多地区') ? '地区待确认' : '',
               budget !== undefined && d.month !== '1' ? '非明确月卡，不核定月费' : '',

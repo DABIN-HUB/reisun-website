@@ -1,9 +1,17 @@
 ---
 import ShopPriceTable from './ShopPriceTable.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
 import { shopItems, rangeText, referenceRange, priceText } from '~/utils/catalog/shop-view';
 const all = shopItems.filter((item) => item.tier === 'plus');
-const ph = referenceRange(all.filter((item) => item.region === '菲律宾'));
-const us = referenceRange(all.filter((item) => item.region === '美国'));
+const now = new Date(BUILD_AT);
+const ph = referenceRange(
+  all.filter((item) => item.region === '菲律宾'),
+  now
+);
+const us = referenceRange(
+  all.filter((item) => item.region === '美国'),
+  now
+);
 const min = ph && us ? us.min - ph.max : null;
 const max = ph && us ? us.max - ph.min : null;
 const diff = (a: number, b: number) => (a === b ? priceText(a) : `${priceText(a)}–${priceText(b)}`);
