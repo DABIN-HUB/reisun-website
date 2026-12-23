@@ -33,6 +33,10 @@ const schema = {
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '商品目录' }]} />
     <h1>ChatGPT 与 AI 会员充值价格表</h1>
+    <nav class="stellar-actions" aria-label="商品目录快捷入口">
+      <a class="stellar-button secondary" href="/ai/tools/compare">比较套餐</a>
+      <a class="stellar-button secondary" href="/ai#shop-products">返回首页精选</a>
+    </nav>
     <ShopCatalog />
     {
       categories.length > 0 && (

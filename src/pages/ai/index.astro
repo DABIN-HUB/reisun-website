@@ -29,10 +29,11 @@ const schema = {
   <section class="stellar-wrap stellar-store-intro">
     <h1>ChatGPT 会员充值与 AI 订阅商城</h1>
     <p class="stellar-lead">查看 ChatGPT Plus、Pro、Go 和其他 AI 会员的参考价，按地区、期限和续费条件选购。</p>
-    <div class="stellar-actions">
+    <nav class="stellar-actions stellar-shop-entry" aria-label="商城选购快捷入口">
       <ShopLink />
-      <a class="stellar-button secondary" href="#shop-products">看热门套餐</a>
-    </div>
+      <a class="stellar-button secondary" href="/ai/products">查看商品目录</a>
+      <a class="stellar-button secondary" href="/ai/tools/compare">比较套餐</a>
+    </nav>
   </section>
   <section class="stellar-wrap stellar-store-intro stellar-divider" id="shop-products" aria-labelledby="shop-title">
     <h2 id="shop-title">热门 ChatGPT 充值套餐与 AI 会员</h2>
@@ -77,5 +78,18 @@ const schema = {
   }
   .stellar-store-intro h1 {
     font-size: clamp(1.8rem, 4.2vw, 3.25rem);
+  }
+  @media (max-width: 30rem) {
+    .stellar-shop-entry {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stellar-shop-entry :global(.stellar-button) {
+      min-height: 44px;
+      text-align: center;
+    }
+    .stellar-shop-entry :global(.stellar-button:first-child) {
+      grid-column: 1 / -1;
+    }
   }
 </style>

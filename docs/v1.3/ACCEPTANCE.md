@@ -4,7 +4,7 @@
 
 - 构建由 `index-plan.ts` 与 `search-indexing.ts` 合作核对发布路径、HTML robots 与站内规范 URL。正式 sitemap 38 个索引 URL，其中商城基线含 25 个生成页面，Plus 续费例外规则由现有 SEO 门禁约束。预览仍生成页面，但 0 个可索引 URL，并移除地图、输出预览 noindex 标头。正式和预览各验证 62 个 HTML。
 - 既有站点有 WebPage、ItemList、BreadcrumbList、BlogPosting/Article，以及按用法输出的 FAQPage；实际快照不作为实时 Offer。主站未发现已有 `llms.txt` 或 `llms-full.txt` 源文件。路由、规范链接及站内锚点保留既有自动门禁。
-- 现网 `/ai` 可通过独立公开索引读取，显示与本地快照一致的商品 / 分类总数。本机代理通道对 robots、sitemap 和两个 llms 端点返回 403，不能确定实际源站规则、可用性或收录。生产 DNS/Cloudflare 不在变更范围内。
+- 商品及分类计数来自本地静态构件。本机代理通道对现网 `/ai`、robots、sitemap 和两个 llms 端点返回 403，不能确定实际源站规则、可用性或收录。生产 DNS/Cloudflare 不在变更范围内。
 
 ## 已执行（未修改基线）
 
