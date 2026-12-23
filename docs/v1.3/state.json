@@ -2,7 +2,7 @@
   "version": "1.3",
   "schemaVersion": 1,
   "date": "2026-12-23",
-  "currentTask": "T18",
+  "currentTask": "T22",
   "repositories": [
     {
       "name": "reisun-website",
@@ -233,11 +233,11 @@
       "description": "索引、机器人和历史 URL",
       "dependsOn": ["T03"],
       "acceptance": "正式及预览索引规则、canonical、重复 URL 与软件站回归",
-      "status": "VERIFY",
+      "status": "DONE",
       "testResults": [
         "本地合并检查点正式及预览两份构件 SEO 门禁通过；62 个 HTML 路径集合完全一致，分别 38、0 条可索引。"
       ],
-      "commitSha": null,
+      "commitSha": "00510be6d4f86193047c8399bee0b0a0933ec10b",
       "openIssues": ["现网 robots.txt、Sitemap 响应正文和收录未核验；T15 新数据页的 SEO 清单另行验收。"]
     },
     {
@@ -323,10 +323,12 @@
       "description": "提取计算核心",
       "dependsOn": ["T05"],
       "acceptance": "分离现有规则为可复用纯逻辑；无主站运行依赖",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
-      "openIssues": []
+      "status": "DONE",
+      "testResults": [
+        "独立 TypeScript 模块通过严格类型检查，56 组金额和月份边界与主站既有核心行为完全一致；远端 SHA 一致。"
+      ],
+      "commitSha": "1cd0cb172d5d5b7b476ff3eb6735f0b2ca19ee47",
+      "openIssues": ["主站替换调用、独立网页与嵌入在后续任务处理。"]
     },
     {
       "id": "T27",
