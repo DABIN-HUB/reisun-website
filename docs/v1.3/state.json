@@ -336,9 +336,9 @@
       "description": "多套餐比较",
       "dependsOn": ["T26"],
       "acceptance": "支持两个及多个套餐；明确比较口径",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["严格类型检查通过；两款及三款比较、同价不合并、重复 ID 及无效金额拒绝；远端 SHA 一致。"],
+      "commitSha": "ecd13915021c9e56644db8ad9e372386e5a3e8d0",
       "openIssues": []
     },
     {
@@ -347,9 +347,9 @@
       "description": "时间周期计算",
       "dependsOn": ["T26"],
       "acceptance": "月、季、半年、年；正确精度和周期边界",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["严格类型检查通过；按分精确验证四个周期、金额有效范围和上限；远端 SHA 一致。"],
+      "commitSha": "6b5b71388474b4b289a8e19c8a6d46fe3c1f0f6e",
       "openIssues": []
     },
     {
