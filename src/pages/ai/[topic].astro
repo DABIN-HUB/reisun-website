@@ -9,8 +9,8 @@ import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
 import ShopPriceNotice from '~/components/reisun/ai/ShopPriceNotice.astro';
-import { landingItems, landings, providerSources } from '~/utils/catalog/shop-landings';
-import { referenceRange, rangeText } from '~/utils/catalog/shop-view';
+import { landingItems, landings, providerCheckedOn, providerSources } from '~/utils/catalog/shop-landings';
+import { observedAt, observedDay, priceText, referenceRange, rangeText } from '~/utils/catalog/shop-view';
 import { SHOP_URL } from '~/utils/catalog/links';
 
 export function getStaticPaths() {
@@ -22,6 +22,14 @@ const featured = items.filter(({ eligibility }) => ['standard', 'unknown'].inclu
 const restricted = items.filter(({ eligibility }) => !['standard', 'unknown'].includes(eligibility));
 const showRange = page.tiers.length === 1 && page.slug !== 'codex-credits';
 const range = showRange ? referenceRange(featured, new Date(BUILD_AT)) : null;
+const [points250, points500] =
+  page.slug === 'codex-credits'
+    ? [250, 500].map((credits) =>
+        items.find(
+          (item) => item.credits === credits && item.region === '多地区' && item.delivery === '个人账号点数充值'
+        )
+      )
+    : [];
 const url = new URL(Astro.url.pathname, Astro.site);
 const schema = {
   '@context': 'https://schema.org',
@@ -49,18 +57,26 @@ const source = providerSources[page.source];
   <article class="stellar-wrap stellar-section stellar-article">
     <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
     <h1>{page.title}</h1>
-    <p class="stellar-lead">{page.answer}</p>
-    <ShopPriceNotice conditions />
-    {
-      range && (
-        <p>
-          <strong>期限明确的月卡标价记录：{rangeText(range)}</strong>（不含缺货记录或已知资格限定）。
-        </p>
-      )
-    }
+    <p class="stellar-lead">
+      {page.answer}
+      {
+        range && (
+          <>
+            <strong> 期限明确的月卡参考标价：{rangeText(range)}</strong>（不含缺货、失效报价或已知资格限定）。
+          </>
+        )
+      }
+    </p>
+    {items.length > 0 && <ShopPriceNotice conditions />}
     <div class="stellar-actions">
-      <a href="#topic-prices" class="stellar-button secondary">查看核对记录</a><ShopLink />
+      <a href="#topic-prices" class="stellar-button secondary">查看核对记录</a>
+      <a href="#topic-sources" class="stellar-button secondary">查看数据来源</a>
+      <ShopLink />
     </div>
+    <section id="topic-fit" class="stellar-panel mt-6" aria-labelledby="topic-fit-title">
+      <h2 id="topic-fit-title">适用人群与资格</h2>
+      <p>{page.audience}</p>
+    </section>
     <section class="stellar-section" id="topic-prices">
       <h2>{page.nav} 参考价格及购买条件</h2>
       {featured.length > 0 && <ShopPriceTable items={featured} caption="订阅条目与购买条件" landing />}
@@ -76,13 +92,49 @@ const source = providerSources[page.source];
       <p class="mt-4">点击购买按钮后前往外部交易页面；库存以购买页为准，交易条款以结算页为准。</p>
     </section>
     <section class="stellar-prose">
-      <h2>开通、续费与费用说明</h2>
+      {
+        page.slug === 'codex-credits' && (
+          <>
+            <h2 id="codex-point-prices">Codex 250 点和 500 点价格怎么比？</h2>
+            {points250 && points500 ? (
+              <p>
+                <time datetime={observedAt}>{observedDay}</time>（北京时间）的同渠道标价：
+                <a href={`#item-${points250.id}`}>250 点 {priceText(points250.priceMinor)}</a>，
+                <a href={`#item-${points500.id}`}>500 点 {priceText(points500.priceMinor)}</a>。 折算每 100 点约{' '}
+                {priceText(Math.round((points250.priceMinor * 100) / 250))} 和
+                {priceText(Math.round((points500.priceMinor * 100) / 500))}。这是历史标价，不代表现货。
+                表中卡密或未注明交付的 500 点另列，不混入同渠道对照；实际付款前确认点数用途、有效期与结算总额。
+              </p>
+            ) : (
+              <p>本批没有同时明确地区和交付方式的同渠道 250 点与 500 点报价，不计算单价差。</p>
+            )}
+          </>
+        )
+      }
+      <h2 id="topic-conditions">地区、套餐与购买限制</h2>
       <ul>{page.notes.map((note) => <li>{note}</li>)}</ul>
       <p>
         首次开通与续费须分别核对；交易前确认是否含费、预计交付及售后主体。星核AI提供参考，不收款、不接收登录凭据或订单资料。
       </p>
-      <h2>常见问题</h2><h3>{page.question}</h3><p>{page.response}</p>
-      <h2>价格历史与来源</h2>
+      <h2 id="topic-faq">常见问题</h2><h3>{page.question}</h3><p>{page.response}</p>
+      <h2 id="topic-sources">数据来源、核对日期与价格历史</h2>
+      <ul>
+        {
+          items.length > 0 && (
+            <li>
+              <a href={SHOP_URL} rel="nofollow noreferrer">
+                外部店铺公开商品页
+              </a>
+              ：表中人民币标价、地区、期限及库存标记来自同一批记录，不能证明官方权益或当前结算条件。
+            </li>
+          )
+        }
+        <li>
+          <a href={source.url} rel="noopener noreferrer">{source.label}</a>：官方资料核对于 <time
+            datetime={providerCheckedOn}>{providerCheckedOn}</time
+          >（北京时间），不作为商城价格来源。
+        </li>
+      </ul>
       {
         items.length ? (
           <details>
@@ -95,12 +147,7 @@ const source = providerSources[page.source];
           <p>此专题暂无对应商品历史记录。</p>
         )
       }
-      <p>
-        <a href={SHOP_URL} rel="nofollow noreferrer">外部公开商品来源</a> · <a
-          href={source.url}
-          rel="noopener noreferrer">{source.label}</a
-        >（权益资料核对：2026-12-22）
-      </p>
+
       <h2>相关套餐与购买指南</h2>
       <ShopTopicLinks slugs={page.related} />
       <p>
@@ -113,7 +160,7 @@ const source = providerSources[page.source];
   </article>
 </AiLayout>
 <style>
-  .stellar-section[id] {
+  [id^='topic-'] {
     scroll-margin-top: 5rem;
   }
   :global([id^='item-sc-']) {
