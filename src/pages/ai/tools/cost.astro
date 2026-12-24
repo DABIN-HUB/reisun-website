@@ -17,6 +17,10 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
     <p class="stellar-lead">输入你核对过的含费月价。按价格不变估算，不计汇率变化、后续调价或额外费用。</p>
+    <p>
+      <a href="/ai/embed/calculator" data-astro-reload>打开独立计算器</a>：比较多档订阅与 API
+      用量，生成分享链接或嵌入代码。
+    </p>
     <stellar-cost>
       <form class="stellar-panel stellar-form" hidden novalidate>
         <label
