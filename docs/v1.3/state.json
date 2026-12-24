@@ -583,10 +583,10 @@
       "description": "三个仓通用维护文档",
       "dependsOn": ["T16", "T35", "T44"],
       "acceptance": "双语 README、贡献、变更、安全、示例、测试维护；不自行授权许可证",
-      "status": "TODO",
-      "testResults": [],
+      "status": "ACTIVE",
+      "testResults": ["价格仓维护文档已推送并核对远端 fd21a24c05e3c59eb1bc19583d205a10f4be35ef；14 处相对链接、空目录验证及 9 项既有测试通过。"],
       "commitSha": null,
-      "openIssues": [],
+      "openIssues": ["计算器和 MCP 文档待各自功能与验证完成；不将价格仓分项视为三仓通过。"],
       "additionalRepositories": ["ai-subscription-calculator", "ai-subscription-mcp"]
     },
     {
