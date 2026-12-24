@@ -19,8 +19,9 @@ const rows = products.flatMap((product) => planRows(product).map((row) => ({ ...
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '套餐比较' }]} /><h1>订阅套餐比较</h1>
     <p class="stellar-lead">把条件摆在一起。地区、资格或交付方式不同的报价，不直接排序。</p>
+    <a href="#comparison-reference" data-stellar-event="plan_compare_use">跳到套餐参考价</a>
     <RegionComparison />
-    <h2>其他 ChatGPT 与 AI 套餐参考价</h2>
+    <h2 id="comparison-reference">其他 ChatGPT 与 AI 套餐参考价</h2>
     <ShopPriceTable
       items={shopItems.filter((item) => item.tier !== 'plus' && item.eligibility !== 'active')}
       caption="参考标价；明确月卡按价格不变估算 12 个月"

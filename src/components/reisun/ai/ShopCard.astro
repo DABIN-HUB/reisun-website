@@ -42,7 +42,7 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
   </div>
   {
     (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
-      <a href={item.detailHref} class="shop-card-details">
+      <a href={item.detailHref} class="shop-card-details" data-stellar-event="product_detail_click">
         查看详情<span class="sr-only">：{item.displayName}</span>
       </a>
     )

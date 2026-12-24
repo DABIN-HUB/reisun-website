@@ -90,7 +90,7 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
       );
       const minorUnits = (value: string) => {
         const [units, cents = ''] = value.split('.');
-        return /^\d{1,7}(?:\.\d{1,2})?$/.test(value) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : 0;
+        return /^\d{1,7}(?:\.\d{1,2})?$/.test(value) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : null;
       };
       form.addEventListener(
         'submit',
@@ -100,14 +100,19 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
           const price = String(data.get('price') || '').trim();
           const months = String(data.get('months') || '');
           const minor = minorUnits(price);
-          const total = /^\d{1,2}$/.test(months) ? estimateMinor(minor, Number(months)) : null;
+          const total = minor !== null && /^\d{1,2}$/.test(months) ? estimateMinor(minor, Number(months)) : null;
           const second = String(data.get('second') ?? '').trim();
-          const other = second ? estimateMinor(minorUnits(second), Number(months)) : null;
-          const costs = [1, 3, 6, 12].map((n) => `${n}月 ${formatPrice(minor * n, 'CNY')}`).join(' · ');
+          const secondary = minorUnits(second);
+          const other = secondary === null ? null : estimateMinor(secondary, Number(months));
+          const costs =
+            minor === null ? '' : [1, 3, 6, 12].map((n) => `${n}月 ${formatPrice(minor * n, 'CNY')}`).join(' · ');
           result.value =
             total === null || (second && other === null)
               ? '请输入有效的人民币月价（最多两位小数）和 1–60 的整数月数。'
               : `${costs}。自定周期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期费用 ${formatPrice(other, 'CNY')}，差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}。`;
+          if (event.isTrusted && total !== null && (!second || other !== null)) {
+            form.dispatchEvent(new Event('stellar:calculator-result', { bubbles: true }));
+          }
         },
         { signal: this.cleanup.signal }
       );

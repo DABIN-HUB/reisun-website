@@ -39,9 +39,26 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id", "slug", "brand", "productName", "plan", "region", "billingPeriod", "duration", "currency", "price",
-        "deliveryMethod", "eligibility", "stockStatus", "verifiedAt", "priceValidUntil", "detailUrl", "sourceType",
-        "recordType", "source", "dataVersion"
+        "id",
+        "slug",
+        "brand",
+        "productName",
+        "plan",
+        "region",
+        "billingPeriod",
+        "duration",
+        "currency",
+        "price",
+        "deliveryMethod",
+        "eligibility",
+        "stockStatus",
+        "verifiedAt",
+        "priceValidUntil",
+        "detailUrl",
+        "sourceType",
+        "recordType",
+        "source",
+        "dataVersion"
       ],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
@@ -78,7 +95,17 @@
           "description": "Integer minor currency units (for example, 11024 CNY minor units are ¥110.24). Null means no price claim."
         },
         "deliveryMethod": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/label" }] },
-        "eligibility": { "enum": ["STANDARD", "DISCOUNT", "FIRST_PURCHASE", "EXPIRED_RENEWAL", "ACTIVE_RENEWAL", "UNKNOWN", "NOT_APPLICABLE"] },
+        "eligibility": {
+          "enum": [
+            "STANDARD",
+            "DISCOUNT",
+            "FIRST_PURCHASE",
+            "EXPIRED_RENEWAL",
+            "ACTIVE_RENEWAL",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
         "stockStatus": { "enum": ["IN_STOCK", "OUT_OF_STOCK", "UNKNOWN", "DISCONTINUED"] },
         "verifiedAt": { "$ref": "#/$defs/timestamp", "description": "Actual observation time, never build time." },
         "priceValidUntil": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }] },

@@ -66,7 +66,7 @@ const categories = Object.entries(troubleshootingCategories).map(([id, title]) =
               const guide = troubleshootingGuides[rule.guide];
               return (
                 <details id={`rule-${rule.id}`} class="stellar-panel issue-rule">
-                  <summary>{rule.symptom}</summary>
+                  <summary data-stellar-event="troubleshooting_use">{rule.symptom}</summary>
                   <div class="issue-body">
                     <p>
                       <strong>适用范围：</strong>

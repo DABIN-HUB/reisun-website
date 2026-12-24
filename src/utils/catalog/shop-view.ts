@@ -106,6 +106,24 @@ export const featuredItems = ['sc-01', 'sc-03', 'sc-05', 'sc-08', 'sc-09', 'sc-2
   .map((id) => shopItems.find((item) => item.id === id && !item.purchaseBlocked))
   .filter((item) => item !== undefined);
 
+export function preferredShopItems<T extends PublicShopItem>(
+  items: readonly T[],
+  now: Date,
+  directLink: (item: T, at: Date) => string | undefined
+) {
+  return items
+    .filter((item) => !item.purchaseBlocked && !shopQuoteExpired(item.priceValidUntil, now))
+    .map((item) => ({ item, direct: Boolean(directLink(item, now)) }))
+    .sort(
+      (a, b) =>
+        Number(b.direct) - Number(a.direct) ||
+        Date.parse(b.item.observedAt) - Date.parse(a.item.observedAt) ||
+        Number(a.item.eligibility === 'unknown') - Number(b.item.eligibility === 'unknown') ||
+        Number(b.item.stockStatus === 'IN_STOCK') - Number(a.item.stockStatus === 'IN_STOCK')
+    )
+    .map(({ item }) => item);
+}
+
 // Labels alone do not prove checkout eligibility. Only non-restricted monthly cards may enter the public reference range.
 export const unrestrictedMonth = (item: PublicShopItem, now: Date) =>
   item.monthly &&

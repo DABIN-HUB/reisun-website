@@ -34,6 +34,7 @@ export const GET = () =>
       .replace(/<title>[^<]*<\/title>/, metadata)
       .replaceAll('href="https://www.reisun.cn/ai/"', 'href="https://www.reisun.cn/ai"')
       .replace('href="./calculator.css"', `href="${route}/calculator.css"`)
-      .replace('src="./assets/browser.js"', `src="${route}/assets/browser.js"`),
+      .replace('src="./assets/browser.js"', `src="${route}/assets/browser.js"`)
+      .replace('</body>', '<script src="/ai/stellar-events.js"></script></body>'),
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
