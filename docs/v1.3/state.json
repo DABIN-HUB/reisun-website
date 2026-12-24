@@ -2,7 +2,7 @@
   "version": "1.3",
   "schemaVersion": 1,
   "date": "2026-12-23",
-  "currentTask": "T22",
+  "currentTask": "T34",
   "repositories": [
     {
       "name": "reisun-website",
@@ -118,7 +118,9 @@
       "dependsOn": ["T05", "T06", "T10"],
       "acceptance": "按可核实的直达、时效、购买资格和库存，不虚构热销依据",
       "status": "BLOCKED",
-      "testResults": ["未提交排序实现使用经证据核验的直达、核对时间、资格、确认库存和稳定回退顺序；不使用销量，已通过构建。"],
+      "testResults": [
+        "未提交排序实现使用经证据核验的直达、核对时间、资格、确认库存和稳定回退顺序；不使用销量，已通过构建。"
+      ],
       "commitSha": null,
       "openIssues": ["直达优先级缺少 T06 的支持证据，可独立实现不依赖直达的排序规则。"]
     },
@@ -250,7 +252,9 @@
       "dependsOn": ["T15", "T18"],
       "acceptance": "生成两个 llms 文本；保留软件内容；事实与正式页面一致",
       "status": "DONE",
-      "testResults": ["预览实际生成两份文本，核对软件入口、75 个链接引用、40 条商品锚点及公开观测时间；Astro、定向 ESLint 通过；远端 SHA 一致。"],
+      "testResults": [
+        "预览实际生成两份文本，核对软件入口、75 个链接引用、40 条商品锚点及公开观测时间；Astro、定向 ESLint 通过；远端 SHA 一致。"
+      ],
       "commitSha": "6d171082f12c44095b3b4a5a3ac2d8c1e58ad4d0",
       "openIssues": []
     },
@@ -282,9 +286,11 @@
       "description": "重要页面可引用性",
       "dependsOn": ["T02", "T18"],
       "acceptance": "首段答案、表格、数据来源、核对日期、适用资格、常见问题",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": [
+        "12 个专题；11 个有同口径报价表，续费缺无专用报价时继续 noindex。T22/T23 精确文件的隔离正式与预览构建均通过完整 SEO（64 页面，正式 40 可索引、预览 0）；远端核对一致。"
+      ],
+      "commitSha": "6d4da637e2a04425fa869079e5ad31230ed88b42",
       "openIssues": []
     },
     {
@@ -293,9 +299,11 @@
       "description": "20 个高意向主题",
       "dependsOn": ["T22"],
       "acceptance": "逐项映射现有或新入口；官方事实有来源，不制造重复薄页",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": [
+        "20 个意图复用现有页；20/20 目标和 7/7 旧锚点通过，320/375/1440px 浏览器抽查无整页溢出；正式与预览 SEO 通过，远端一致。"
+      ],
+      "commitSha": "a549941d515ff23b297c71737f68c0d64be8d6fc",
       "openIssues": []
     },
     {
@@ -316,7 +324,9 @@
       "dependsOn": ["T10", "T14"],
       "acceptance": "真实历史记录标记状态；无效项目不可立即购买",
       "status": "VERIFY",
-      "testResults": ["正式候选构建、专项 Lint 通过；档案与价格观测页分别核对 40 个稳定 ID、40 个目录锚点、5 个缺货标记，无直接购买按钮；40 个单次观测未渲染趋势。"],
+      "testResults": [
+        "正式候选构建、专项 Lint 通过；档案与价格观测页分别核对 40 个稳定 ID、40 个目录锚点、5 个缺货标记，无直接购买按钮；40 个单次观测未渲染趋势。"
+      ],
       "commitSha": null,
       "openIssues": ["未提交；待纳入严格社交元数据路由清单并执行同一候选的正式／预览及实际浏览器回归。"]
     },
@@ -361,9 +371,9 @@
       "description": "地区差异",
       "dependsOn": ["T27", "T28"],
       "acceptance": "同币种同口径比较或显式提供换算假设",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["四周期地区价差通过；拒绝混用币种或价格口径；对应提交在已核验开发分支。"],
+      "commitSha": "273fb4353e3a673b7f70bcfbed667b389882aa40",
       "openIssues": []
     },
     {
@@ -372,9 +382,9 @@
       "description": "自定义含费成本",
       "dependsOn": ["T28"],
       "acceptance": "允许自定义价格与费用；拒绝无效值",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["整数最小货币单位计算，零手续费、金额上限、无效输入均验证；开发分支已同步。"],
+      "commitSha": "0715d677b9d7ea4dad51458fc150c20f2ff51ae3",
       "openIssues": []
     },
     {
@@ -383,9 +393,9 @@
       "description": "订阅与 API 成本",
       "dependsOn": ["T26", "T30"],
       "acceptance": "核实公开价格；按输入输出用量分别估算，不换算订阅额度",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["核对官方费率，隔离浏览器按三个月分别得到输入 USD 6、输出 USD 60、合计 USD 66；不换算订阅权益。"],
+      "commitSha": "0d058e7c2ea0b00bc45e82165479f11c2221f41d",
       "openIssues": []
     },
     {
@@ -394,9 +404,9 @@
       "description": "分享链接",
       "dependsOn": ["T27", "T28", "T29", "T30", "T31"],
       "acceptance": "仅编码可共享的非敏感参数；可恢复计算状态",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["白名单、异常参数拒绝与浏览器重开恢复通过；开发分支已同步。"],
+      "commitSha": "e1d9c8f4a2c89792fbad8e91d806767813175c07",
       "openIssues": []
     },
     {
@@ -405,9 +415,9 @@
       "description": "图片导出",
       "dependsOn": ["T27", "T28"],
       "acceptance": "可生成真实结果图片；无外部收费接口",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": ["前端 Canvas 根据金额生成不同像素，Chrome 实际保存 960×382 PNG；开发分支已同步。"],
+      "commitSha": "25e14151e7838183667118543f59b2d7db951ba4",
       "openIssues": []
     },
     {
@@ -416,10 +426,12 @@
       "description": "第三方嵌入和主站入口",
       "dependsOn": ["T32", "T33"],
       "acceptance": "独立专用页、iframe、自适应、双语、主题、复制、来源；不削弱全站策略",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
-      "openIssues": [],
+      "status": "VERIFY",
+      "testResults": [
+        "计算器独立跨源 iframe、320px、双语与主题、复制及来源通过；独立复现固定提交七个文件与交接包逐字节一致。主站候选生成专用页、规范地址和六个本地资产。"
+      ],
+      "commitSha": "3c632d8da76751927dd9265b9634a230373ffc1c",
+      "openIssues": ["主站同一候选的跨源响应与整体验收尚未确认；尚未部署。"],
       "additionalRepositories": ["reisun-website"]
     },
     {
@@ -428,10 +440,10 @@
       "description": "独立演示及双语文档",
       "dependsOn": ["T27", "T28", "T29", "T30", "T31", "T32", "T33", "T34"],
       "acceptance": "脱离主站运行；主站固定版本集成步骤可复现",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
-      "openIssues": [],
+      "status": "VERIFY",
+      "testResults": ["独立静态演示与中英文指南已推送；固定版本七文件独立复现已通过。"],
+      "commitSha": "fb14ea0692a744fe482187ef52409bed58d02b75",
+      "openIssues": ["待 T34 主站环境复核；开发分支不等于正式发布。"],
       "additionalRepositories": ["reisun-website"]
     },
     {
@@ -440,9 +452,11 @@
       "description": "故障诊断入口",
       "dependsOn": ["T18"],
       "acceptance": "新增静态流程；不上传输入或索取凭据",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": [
+        "静态生成和类型检查通过；无 JavaScript 的键盘操作、320–1440px 无整页溢出；从商城页脚进入；开发分支已同步。"
+      ],
+      "commitSha": "6838c99890b7370ca97a21e9730a4825707369e1",
       "openIssues": []
     },
     {
@@ -451,9 +465,11 @@
       "description": "30 条可靠依据的诊断规则",
       "dependsOn": ["T36"],
       "acceptance": "覆盖所列各类；包含来源、步骤、适用性、升级渠道和站内指南",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": [
+        "10 类共 30 条静态规则；分类及 4 个指南目标可达；TypeScript、Astro 和专项 Lint 通过，MCP 可固定读取公开规则提交。"
+      ],
+      "commitSha": "6838c99890b7370ca97a21e9730a4825707369e1",
       "openIssues": []
     },
     {
@@ -462,9 +478,11 @@
       "description": "官方 SDK 的只读 stdio 服务",
       "dependsOn": ["T11"],
       "acceptance": "独立运行和握手；仅声明授权工具",
-      "status": "TODO",
-      "testResults": [],
-      "commitSha": null,
+      "status": "DONE",
+      "testResults": [
+        "独立 npm 安装、编译及真实子进程 stdio 握手通过；T38 仅表示空工具骨架，六工具另行验收；远端已核对。"
+      ],
+      "commitSha": "73167baa83043746764092e7eaf2f8f6a4ddfd5a",
       "openIssues": []
     },
     {
@@ -584,7 +602,9 @@
       "dependsOn": ["T16", "T35", "T44"],
       "acceptance": "双语 README、贡献、变更、安全、示例、测试维护；不自行授权许可证",
       "status": "ACTIVE",
-      "testResults": ["价格仓维护文档已推送并核对远端 fd21a24c05e3c59eb1bc19583d205a10f4be35ef；14 处相对链接、空目录验证及 9 项既有测试通过。"],
+      "testResults": [
+        "价格仓维护文档已推送并核对远端 fd21a24c05e3c59eb1bc19583d205a10f4be35ef；14 处相对链接、空目录验证及 9 项既有测试通过。"
+      ],
       "commitSha": null,
       "openIssues": ["计算器和 MCP 文档待各自功能与验证完成；不将价格仓分项视为三仓通过。"],
       "additionalRepositories": ["ai-subscription-calculator", "ai-subscription-mcp"]
