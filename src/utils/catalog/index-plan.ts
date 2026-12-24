@@ -26,6 +26,8 @@ export function indexPlan(catalog: Catalog, now: Date, guideDirectory: string) {
       '/ai/tools/choose',
       '/ai/data',
       '/ai/data/history',
+      '/ai/archive',
+      '/ai/price-history',
     ].map((route) => [route, null])
   );
   const guideDates = new Map<string, string>();
