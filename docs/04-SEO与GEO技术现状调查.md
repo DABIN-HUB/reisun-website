@@ -8,13 +8,13 @@
 
 2026-12-21 08:55–09:08 UTC，匿名桌面 UA 的直接 GET 使用完整响应解析，保留超时和成功，不把 `000` 当 HTTP。`headers_ms/total` 为端到端样本（含连接，不是服务器 CPU 时间）；样本正文已读，以下主区字符数仅是去空白文本口径，包含局部导航等，不是全文词数。逐页观察初始源 HTML，而非 JS 渲染结果。
 
-| HTTPS www 路径 | 状态；首头/总耗时 | HTML／正文、标题、描述 | Canonical | HTML robots；X-Robots-Tag |
-|---|---|---|---|---|
-| `/` | 200；1444/2210ms；71,797 B | `main` 2,966 字符；专业软件定制开发、主要服务、案例及行动区；Title「小斌opc｜Java 软件定制开发与工业数据采集」；描述是企业 Java、工业采集等服务 | `https://www.reisun.cn/` | `index, follow`；未见响应头 |
-| `/blog` | 200；3273/10307ms；36,825 B（native curl 重试） | `main` 1,120 字符、6 个文章卡片；Title「技术文章｜小斌opc」；描述是 Java 工业采集、企业软件和数字化技术笔记 | `https://www.reisun.cn/blog` | `index, follow`；未见响应头 |
-| `/blog/ai-blind-evaluation-evidence` | 200；1765/4076ms；52,532 B | `main` 5,609 字符；主标题、盲测方法、案例 A/B/C、后续章节等原始 HTML 可读；页面独立的 Title/Description 以该文内容为准 | `https://www.reisun.cn/blog/ai-blind-evaluation-evidence` | `index, follow`；未见响应头 |
-| `/services` | 200；1932/3433ms | `main` 6,412 字符，完整服务区 | HTTPS www 自指 | `index, follow`；未见响应头 |
-| 一个不存在的路径 | 404；1139/1149ms | 品牌 404，正文可读 | `https://www.reisun.cn/404` | `noindex, follow`；未见响应头 |
+| HTTPS www 路径                       | 状态；首头/总耗时                               | HTML／正文、标题、描述                                                                                                                          | Canonical                                                 | HTML robots；X-Robots-Tag     |
+| ------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------- |
+| `/`                                  | 200；1444/2210ms；71,797 B                      | `main` 2,966 字符；专业软件定制开发、主要服务、案例及行动区；Title「小斌opc｜Java 软件定制开发与工业数据采集」；描述是企业 Java、工业采集等服务 | `https://www.reisun.cn/`                                  | `index, follow`；未见响应头   |
+| `/blog`                              | 200；3273/10307ms；36,825 B（native curl 重试） | `main` 1,120 字符、6 个文章卡片；Title「技术文章｜小斌opc」；描述是 Java 工业采集、企业软件和数字化技术笔记                                     | `https://www.reisun.cn/blog`                              | `index, follow`；未见响应头   |
+| `/blog/ai-blind-evaluation-evidence` | 200；1765/4076ms；52,532 B                      | `main` 5,609 字符；主标题、盲测方法、案例 A/B/C、后续章节等原始 HTML 可读；页面独立的 Title/Description 以该文内容为准                          | `https://www.reisun.cn/blog/ai-blind-evaluation-evidence` | `index, follow`；未见响应头   |
+| `/services`                          | 200；1932/3433ms                                | `main` 6,412 字符，完整服务区                                                                                                                   | HTTPS www 自指                                            | `index, follow`；未见响应头   |
+| 一个不存在的路径                     | 404；1139/1149ms                                | 品牌 404，正文可读                                                                                                                              | `https://www.reisun.cn/404`                               | `noindex, follow`；未见响应头 |
 
 首页／列表／详情 H1/H2/H3 分别为 `1/10/23`、`1/10/0`、`1/16/15`；图片每页分别为 `2/5/3` 且均有非空 Alt；内部链接解析计数为 `70/78/51`（含头尾与重复）。JSON-LD 顶层分别见 WebSite、BreadcrumbList、BlogPosting＋BreadcrumbList。原站 7 个 loopback 请求均 200；重点 HTML 独立公网汇总样本中，列表和详情以及 HTTP 首页的原始字节与生产对应文件摘要一致，另有少量公网样本尺寸不同，不把边缘应答一概等同源文件。
 
@@ -24,38 +24,38 @@
 
 ### 30 项可索引性与站点能力
 
-| # | 项 | 现状及证据 |
-|---|---|---|
-| 01 | 独立 URL | 有｜文件路由＋构建期动态路径；三页均公开 200。 |
-| 02 | 服务端 HTML 正文 | 有｜正确术语为构建期 HTML、Nginx 直出；抽样正文含首尾与章节，无需 JS/登录。 |
-| 03 | Title 动态管理 | 有｜每页/文章在构建期生成独立 Title，无在线后台。 |
-| 04 | Meta Description | 有｜三页观察到不同内容。 |
-| 05 | Canonical | 有｜三页自指 HTTPS www，不含 query；变体仍返回内容。 |
-| 06 | Robots.txt | 有｜公网 200，实际正文见下。 |
-| 07 | Sitemap 自动生成 | 有｜生产构建生成 `sitemap-index.xml` 与 `sitemap-0.xml`；不是 `/sitemap.xml` 必须存在。 |
-| 08 | Sitemap 自动更新 | 部分｜每次新静态发布随版本更新，非实时/有内容即上线。地图与最终 HTML 集合校验。 |
-| 09 | 结构化 JSON-LD | 有｜三页实际 JSON-LD 可解析，通用组件复用。 |
-| 10 | Product | 未实现｜现网样本无 Product，源码无现用商品模型。 |
-| 11 | Offer | 未实现｜不能给无证据的价格、库存或交易状态生成 Offer。 |
-| 12 | Article | 有｜详情发 `BlogPosting`，不是字面 `Article`；标题/正文/日期由源文章生成。 |
-| 13 | Breadcrumb | 有｜文章列表、详情有 `BreadcrumbList`，首页不强制。 |
-| 14 | Open Graph | 有｜三页见 title/type/url/description/image，详情 type=article；另有 Twitter card。 |
-| 15 | H1/H2/H3 | 有｜抽样实际计数见下，有结构；全站标题层级未逐页人工审校。 |
-| 16 | 图片 Alt | 有｜样本图均有非空 alt；语义质量和其它页面另验。 |
-| 17 | 内部链接 | 有｜页头尾、列表、面包屑和文内；非全站链接巡检。 |
-| 18 | 相关文章 | 有｜详情 `RelatedPosts.astro` 走 `getRelatedPosts`，有三条相关卡片；不是全文检索。 |
-| 19 | 301 | 受检路径未生效｜HTTP、裸域、尾斜杠抽样直接 200，未见 Location；其它路由的 301 未全验。 |
-| 20 | 404 | 有｜未知地址实测 404、带 noindex 的自定义页面，不是 soft 404。 |
-| 21 | URL 规范化 | 部分｜canonical 规范化生效；主机名、协议、尾斜杠变体仍 200。 |
-| 22 | www 与非 www 统一 | 未重定向｜裸域首页、博客路径返回 200，正文 canonical 指向 www。 |
-| 23 | HTTP 跳 HTTPS | 受检路径未实现｜HTTP www 与裸域样本直接 200，不是浏览器自动升格的证据。 |
-| 24 | Google Search Console | 源码有插槽但值 null，三页无 HTML 验证；DNS/后台所有权未核实。 |
-| 25 | Bing Webmaster | 无本项目接入证据，三页未见 meta；账户验证未知。 |
-| 26 | 百度搜索资源平台 | 无本项目接入证据，三页未见 meta；账户验证未知。 |
-| 27 | IndexNow | 本站源码/发布流程无实现证据；未向引擎提交或猜测 key 文件。 |
-| 28 | 页面加载性能 | 有抽样，见探针及浏览器值；无 CWV、真实用户分布、压力容量结论。 |
-| 29 | 移动端体验 | 390×844 三页正文/菜单存在、无整页横溢；未跑全部尺寸或逐交互。 |
-| 30 | 重复内容处理 | 部分｜canonical/地图有效；协议、域和尾斜杠的重复响应待治理，避免错误重定向。 |
+| #   | 项                    | 现状及证据                                                                              |
+| --- | --------------------- | --------------------------------------------------------------------------------------- |
+| 01  | 独立 URL              | 有｜文件路由＋构建期动态路径；三页均公开 200。                                          |
+| 02  | 服务端 HTML 正文      | 有｜正确术语为构建期 HTML、Nginx 直出；抽样正文含首尾与章节，无需 JS/登录。             |
+| 03  | Title 动态管理        | 有｜每页/文章在构建期生成独立 Title，无在线后台。                                       |
+| 04  | Meta Description      | 有｜三页观察到不同内容。                                                                |
+| 05  | Canonical             | 有｜三页自指 HTTPS www，不含 query；变体仍返回内容。                                    |
+| 06  | Robots.txt            | 有｜公网 200，实际正文见下。                                                            |
+| 07  | Sitemap 自动生成      | 有｜生产构建生成 `sitemap-index.xml` 与 `sitemap-0.xml`；不是 `/sitemap.xml` 必须存在。 |
+| 08  | Sitemap 自动更新      | 部分｜每次新静态发布随版本更新，非实时/有内容即上线。地图与最终 HTML 集合校验。         |
+| 09  | 结构化 JSON-LD        | 有｜三页实际 JSON-LD 可解析，通用组件复用。                                             |
+| 10  | Product               | 未实现｜现网样本无 Product，源码无现用商品模型。                                        |
+| 11  | Offer                 | 未实现｜不能给无证据的价格、库存或交易状态生成 Offer。                                  |
+| 12  | Article               | 有｜详情发 `BlogPosting`，不是字面 `Article`；标题/正文/日期由源文章生成。              |
+| 13  | Breadcrumb            | 有｜文章列表、详情有 `BreadcrumbList`，首页不强制。                                     |
+| 14  | Open Graph            | 有｜三页见 title/type/url/description/image，详情 type=article；另有 Twitter card。     |
+| 15  | H1/H2/H3              | 有｜抽样实际计数见下，有结构；全站标题层级未逐页人工审校。                              |
+| 16  | 图片 Alt              | 有｜样本图均有非空 alt；语义质量和其它页面另验。                                        |
+| 17  | 内部链接              | 有｜页头尾、列表、面包屑和文内；非全站链接巡检。                                        |
+| 18  | 相关文章              | 有｜详情 `RelatedPosts.astro` 走 `getRelatedPosts`，有三条相关卡片；不是全文检索。      |
+| 19  | 301                   | 受检路径未生效｜HTTP、裸域、尾斜杠抽样直接 200，未见 Location；其它路由的 301 未全验。  |
+| 20  | 404                   | 有｜未知地址实测 404、带 noindex 的自定义页面，不是 soft 404。                          |
+| 21  | URL 规范化            | 部分｜canonical 规范化生效；主机名、协议、尾斜杠变体仍 200。                            |
+| 22  | www 与非 www 统一     | 未重定向｜裸域首页、博客路径返回 200，正文 canonical 指向 www。                         |
+| 23  | HTTP 跳 HTTPS         | 受检路径未实现｜HTTP www 与裸域样本直接 200，不是浏览器自动升格的证据。                 |
+| 24  | Google Search Console | 源码有插槽但值 null，三页无 HTML 验证；DNS/后台所有权未核实。                           |
+| 25  | Bing Webmaster        | 无本项目接入证据，三页未见 meta；账户验证未知。                                         |
+| 26  | 百度搜索资源平台      | 无本项目接入证据，三页未见 meta；账户验证未知。                                         |
+| 27  | IndexNow              | 本站源码/发布流程无实现证据；未向引擎提交或猜测 key 文件。                              |
+| 28  | 页面加载性能          | 有抽样，见探针及浏览器值；无 CWV、真实用户分布、压力容量结论。                          |
+| 29  | 移动端体验            | 390×844 三页正文/菜单存在、无整页横溢；未跑全部尺寸或逐交互。                           |
+| 30  | 重复内容处理          | 部分｜canonical/地图有效；协议、域和尾斜杠的重复响应待治理，避免错误重定向。            |
 
 ### 跳转、地图、robots 实际字节
 
@@ -78,17 +78,17 @@ Sitemap: https://www.reisun.cn/sitemap-index.xml
 
 官方口径有例外：OpenAI 将 ChatGPT-User 说明为用户触发的访问，robots.txt 规则可能不适用，不能把本站 `Disallow:` 为空当作其运行规则。对搜索展示和训练分别定义政策，并查证各提供方最新正式说明。
 
-| 名称 | 30 天源站 UA 命中 | 该 UA 字样公网样本 |
-|---|---:|---|
-| Googlebot | 411 | 超时，未收到 HTTP |
-| Bingbot | 7 | 200 |
-| OAI-SearchBot | 135 | 超时，未收到 HTTP |
-| ChatGPT-User | 15 | 200 |
-| GPTBot | 430 | 200 |
-| Claude-SearchBot | 0 | 超时，未收到 HTTP |
-| PerplexityBot | 0 | 200 |
-| Baiduspider | 667 | 200 |
-| Other bot-like UA | 636 | 未合成此 UA |
+| 名称              | 30 天源站 UA 命中 | 该 UA 字样公网样本 |
+| ----------------- | ----------------: | ------------------ |
+| Googlebot         |               411 | 超时，未收到 HTTP  |
+| Bingbot           |                 7 | 200                |
+| OAI-SearchBot     |               135 | 超时，未收到 HTTP  |
+| ChatGPT-User      |                15 | 200                |
+| GPTBot            |               430 | 200                |
+| Claude-SearchBot  |                 0 | 超时，未收到 HTTP  |
+| PerplexityBot     |                 0 | 200                |
+| Baiduspider       |               667 | 200                |
+| Other bot-like UA |               636 | 未合成此 UA        |
 
 ### 日志覆盖、请求、抓取与来源
 
