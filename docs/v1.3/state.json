@@ -194,14 +194,13 @@
       "description": "公开静态数据导出",
       "dependsOn": ["T05", "T11", "T12", "T14"],
       "acceptance": "两组根端点、数据入口、Schema 和历史；字段白名单；跨仓固定版本",
-      "status": "BLOCKED",
+      "status": "DONE",
       "testResults": [
-        "正式及预览构建通过；40 条公开报价与原始商品 ID、价格、日期一致；4 个 JSON 两种构建逐字节一致；外部 Schema 与 40 个站内锚点校验通过。"
+        "正式和预览均通过构建及完整 SEO 门禁：64 个 HTML 路径、27 个商城页，正式可索引 40 条、预览 0 条。两新增页面 Dataset 字段、规范地址、下载与索引策略通过。",
+        "40 条公开报价和站内锚点通过独立价格验证器检查；4 个 JSON 在双环境逐字节一致；既有目录/商城测试、Astro、定向 ESLint 及 Prettier 通过；开发分支远端 SHA 一致。"
       ],
-      "commitSha": null,
-      "openIssues": [
-        "实现保留在开发工作树，未提交推送。既有 SEO 门禁的精确社交元数据路由清单不包含 /ai/data 和 /ai/data/history，正式及预览都因此失败；未修改门禁。"
-      ]
+      "commitSha": "47e2564a66fe3d46e504e6488ab9867eaa221673",
+      "openIssues": []
     },
     {
       "id": "T16",
