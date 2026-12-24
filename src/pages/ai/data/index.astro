@@ -1,0 +1,29 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { datasetSchema, publicDataPaths } from '~/utils/catalog/public-data';
+const title = '公开商品数据接口';
+const description = '星核AI商城公开订阅目录的格式、数据来源、参考价格和历史记录接口。';
+const schema = datasetSchema('/ai/data', title, description, [publicDataPaths.catalog, publicDataPaths.prices]);
+---
+
+<AiLayout {title} {description} index>
+  <StructuredData slot="head" {schema} />
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '公开数据' }]} />
+    <h1>{title}</h1>
+    <p class="stellar-lead">
+      下载与商城页面同源的商品和价格数据。价格是已记录的第三方人民币参考价，不是官方定价或实时结算报价。
+    </p>
+    <nav aria-label="公开数据入口" class="stellar-actions">
+      <a class="stellar-button" href={publicDataPaths.catalog}>商品目录 JSON</a>
+      <a class="stellar-button secondary" href={publicDataPaths.prices}>参考报价 JSON</a>
+      <a class="stellar-button secondary" href="/ai/data/history">价格观测历史</a>
+    </nav>
+    <p>数据格式：<a href={publicDataPaths.schema}>JSON Schema</a>。金额为整数最小货币单位，CNY 以分计。</p>
+    <p>
+      按 <code>verifiedAt</code> 核对观测时间，按 <code>priceValidUntil</code> 判断已知有效期。有效期为空代表未知；未知库存不是有货。
+    </p>
+  </section>
+</AiLayout>

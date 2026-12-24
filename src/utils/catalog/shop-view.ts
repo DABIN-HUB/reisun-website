@@ -62,7 +62,7 @@ export const shopItems = shopSnapshot.items.map((item) => {
   if (!entry || entry.categoryId !== item.categoryId || entry.originalName !== item.name)
     throw new Error(`Snapshot card needs presentation review: ${item.id}`);
   const tierName = tierLabels[entry.tier];
-  const eligibility = entry.eligibility ?? 'unknown';
+  const eligibility: keyof typeof eligibilityLabels = entry.eligibility ?? 'unknown';
   if (
     (item.categoryId === 'ph-plus-eligible') !== (eligibility === 'discount') ||
     (item.categoryId === 'ph-pro200-renewal') !== (eligibility === 'active')

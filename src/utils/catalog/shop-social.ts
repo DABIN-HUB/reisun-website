@@ -12,7 +12,8 @@ function familyFor(pathname: string): keyof typeof descriptions {
   const route = pathname.replace(/\/+$/, '');
   // Guide topics can mention products or prices, but are always editorial pages.
   if (/^\/ai\/guides(?:\/|$)/.test(route)) return 'guides';
-  if (route === '/ai/chatgpt-price' || /^\/ai\/(?:products|categories|tools)(?:\/|$)/.test(route)) return 'compare';
+  if (route === '/ai/chatgpt-price' || /^\/ai\/(?:products|categories|tools|data)(?:\/|$)/.test(route))
+    return 'compare';
   if (/^\/ai\/chatgpt-plus(?:-|$)/.test(route)) return 'plus';
   if (/^\/ai\/chatgpt-pro(?:-|$)/.test(route)) return 'pro';
   if (/^\/ai\/codex(?:-|$)/.test(route)) return 'codex';
