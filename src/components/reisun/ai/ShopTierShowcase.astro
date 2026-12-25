@@ -1,0 +1,195 @@
+---
+import { Image } from 'astro:assets';
+import { BUILD_AT } from 'virtual:stellar-build';
+import plus from '~/assets/commercial/plus.webp';
+import pro100 from '~/assets/commercial/pro100.webp';
+import pro200 from '~/assets/commercial/pro200.webp';
+import pro500 from '~/assets/commercial/pro500.webp';
+import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
+import { priceText, shopItems, shopPeriod, tierLabels } from '~/utils/catalog/shop-view';
+import { calendarDay } from '~/utils/catalog/prices';
+import ShopPurchase from './ShopPurchase.astro';
+
+const assets = { plus, pro100, pro200, pro500 };
+const details = {
+  plus: { href: '/ai/chatgpt-plus', note: '核对地区与首次开通条件' },
+  pro100: { href: '/ai/chatgpt-pro-100', note: '核对开通资格与交付方式' },
+  pro200: { href: '/ai/chatgpt-pro-200', note: '区分首次开通与续费条件' },
+  pro500: { href: '/ai/chatgpt-pro-500', note: '核对订阅周期与交付方式' },
+};
+const tiers = Object.keys(details) as (keyof typeof details)[];
+const now = new Date(BUILD_AT);
+const cards = tiers.map((tier) => {
+  const verified = shopItems.filter((item) => item.tier === tier && verifiedShopLink(item, now));
+  // The homepage has no region or terms selection. Do not collapse multiple offers into a headline price.
+  const single = verified.length === 1 ? verified[0] : undefined;
+  const quote = single?.region && single.duration && single.delivery && !single.credits ? single : undefined;
+  return { tier, ...details[tier], quote, hasVerified: verified.length > 0 };
+});
+---
+
+<ul class="tier-showcase" aria-label="ChatGPT 套餐指南">
+  {
+    cards.map(({ tier, href, note, quote, hasVerified }, index) => (
+      <li class="tier-card" data-commercial-tier={tier}>
+        <div class="tier-art">
+          <div data-showcase-step={index}>
+            <Image
+              src={assets[tier]}
+              width={192}
+              widths={[128, 192, 288, 384]}
+              sizes="(max-width: 767px) 116px, 184px"
+              format="webp"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+        </div>
+        <h3>{tierLabels[tier]}</h3>
+        <p class="tier-note">{note}</p>
+        {quote ? (
+          <div class="tier-status" data-commercial-quote="reference">
+            <strong>{priceText(quote.priceMinor)}</strong>
+            <span> / {shopPeriod(quote)}</span>
+            <p>
+              {quote.region} · {quote.delivery} · 核验时有货
+            </p>
+            <p>{quote.condition}</p>
+            <p>
+              参考价，非实时结算价 · 记录日期{' '}
+              <time datetime={quote.observedAt}>{calendarDay(new Date(quote.observedAt))}</time>
+              （北京时间）
+            </p>
+            <p>购买与售后由原交易渠道处理。</p>
+          </div>
+        ) : (
+          <p class="tier-status">{hasVerified ? '请在目录核对报价条件' : '暂无已核实报价'}</p>
+        )}
+        <div class="tier-actions">
+          <a class="showcase-primary tier-link" href={href} aria-label={`查看${tierLabels[tier]}套餐`}>
+            查看套餐
+          </a>
+          {quote && <ShopPurchase item={quote} />}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tier-showcase {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.7rem, 1.35vw, 1.4rem);
+    margin: 0;
+    padding: 0;
+  }
+  .tier-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    min-height: clamp(324px, 25.85vw, 414px);
+    text-align: center;
+    padding: clamp(0.65rem, 1.55vw, 1.55rem) clamp(0.6rem, 1.4vw, 1.4rem) clamp(0.8rem, 1.9vw, 1.9rem);
+    background: #fff;
+    border: 1px solid #e6e8ef;
+    border-radius: 23px;
+    box-shadow: 0 7px 24px #2432540b;
+  }
+  .tier-card:focus-within {
+    border-color: #005bff;
+  }
+  .tier-art {
+    display: grid;
+    place-items: center;
+    width: min(100%, clamp(125px, 12vw, 192px));
+    aspect-ratio: 1;
+    margin-block: -0.3rem -0.6rem;
+  }
+  .tier-art div,
+  .tier-art :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tier-card h3 {
+    color: #10131c;
+    font-size: clamp(1.12rem, 1.57vw, 1.6rem);
+    font-weight: 740;
+    line-height: 1.23;
+  }
+  .tier-note {
+    color: #525966;
+    margin-top: 0.3rem;
+    font-size: clamp(0.8rem, 1vw, 1rem);
+  }
+  .tier-status {
+    margin-block: auto 0.6rem;
+    padding-top: 0.6rem;
+    color: #404957;
+    font-size: clamp(0.88rem, 1.15vw, 1.13rem);
+    font-weight: 660;
+    line-height: 1.4;
+  }
+  div.tier-status p {
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  div.tier-status strong {
+    font-size: 1.35em;
+    color: #10131c;
+  }
+  .tier-actions {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+  }
+  .tier-link {
+    width: min(100%, 184px);
+    font-size: clamp(0.92rem, 1.15vw, 1.12rem);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tier-card:hover {
+      border-color: #005bff;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .tier-card,
+      .tier-art {
+        transition:
+          transform 200ms ease,
+          border-color 200ms ease;
+      }
+      .tier-card:hover {
+        transform: translateY(-4px);
+      }
+      .tier-card:hover .tier-art {
+        transform: translateY(-2px);
+      }
+    }
+  }
+  @media (max-width: 1050px) {
+    .tier-showcase {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .tier-card {
+      min-height: 0;
+      padding: 0.55rem 0.55rem 0.65rem;
+      border-radius: 17px;
+    }
+    .tier-art {
+      width: min(100%, 112px);
+      margin-top: -0.3rem;
+      margin-bottom: -0.3rem;
+    }
+    .tier-note {
+      line-height: 1.4;
+    }
+    .tier-link {
+      padding-inline: 0.65rem;
+    }
+  }
+</style>

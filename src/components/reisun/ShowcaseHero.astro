@@ -1,0 +1,360 @@
+---
+import factory from '~/assets/commercial/factory.webp';
+import factorySmall from '~/assets/commercial/factory-800.webp';
+import consoleArt from '~/assets/commercial/console.webp';
+import consoleSmall from '~/assets/commercial/console-800.webp';
+import store from '~/assets/commercial/showcase.webp';
+import storeSmall from '~/assets/commercial/showcase-800.webp';
+
+interface Props {
+  variant: 'home' | 'store';
+  id?: string;
+}
+const { variant, id } = Astro.props;
+const industrial = variant === 'home';
+const art = industrial ? factory : store;
+const smallArt = industrial ? factorySmall : storeSmall;
+---
+
+<reisun-showcase class:list={['reisun-showcase', variant]}>
+  <section class="showcase" {id} aria-labelledby="showcase-heading">
+    <div class="showcase-copy"><slot /></div>
+    <div class="showcase-visual">
+      <img
+        src={art.src}
+        srcset={`${smallArt.src} ${smallArt.width}w, ${art.src} ${art.width}w`}
+        sizes={industrial ? '100vw' : '(max-width: 767px) 100vw, 65vw'}
+        width={art.width}
+        height={art.height}
+        alt=""
+        class="showcase-image"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {
+        industrial && (
+          <figure class="showcase-panel">
+            <img
+              src={consoleArt.src}
+              srcset={`${consoleSmall.src} ${consoleSmall.width}w, ${consoleArt.src} ${consoleArt.width}w`}
+              sizes="(max-width: 767px) 69vw, 43vw"
+              width={consoleArt.width}
+              height={consoleArt.height}
+              alt=""
+              decoding="async"
+            />
+            <figcaption>概念演示 · 数据仅作示意</figcaption>
+          </figure>
+        )
+      }
+    </div>
+    <div class="showcase-caption">
+      <slot name="caption" />
+      <button type="button" class="showcase-motion" data-crystal-pause aria-pressed="false" hidden>暂停动效</button>
+    </div>
+  </section>
+</reisun-showcase>
+
+<script>
+  const pauseKey = 'reisun-crystal-motion-paused';
+
+  class ReisunShowcase extends HTMLElement {
+    private dispose?: () => void;
+
+    connectedCallback() {
+      this.dispose?.();
+      const toggle = this.querySelector<HTMLButtonElement>('[data-crystal-pause]');
+      const main = this.closest('main');
+      if (!toggle || !main) return;
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const effects = new Map<Element, Animation>();
+      let visible = false;
+      let paused = false;
+      try {
+        paused = sessionStorage.getItem(pauseKey) === 'true';
+      } catch {
+        // The current page stays controllable without session storage.
+      }
+
+      const enabled = () => !paused && !reduce.matches && !document.hidden;
+      const sync = () => {
+        toggle.hidden = reduce.matches || !('IntersectionObserver' in window);
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.textContent = paused ? '继续动效' : '暂停动效';
+        this.toggleAttribute('data-running', visible && enabled());
+        if (!enabled()) for (const effect of effects.values()) effect.cancel();
+      };
+
+      toggle.addEventListener(
+        'click',
+        () => {
+          paused = !paused;
+          try {
+            sessionStorage.setItem(pauseKey, String(paused));
+          } catch {
+            // Keep the in-page choice even if storage is unavailable.
+          }
+          sync();
+        },
+        { signal }
+      );
+      reduce.addEventListener('change', sync, { signal });
+      document.addEventListener('visibilitychange', sync, { signal });
+
+      let observer: IntersectionObserver | undefined;
+      let sections: IntersectionObserver | undefined;
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          sync();
+        });
+        observer.observe(this);
+        sections = new IntersectionObserver(
+          (entries) => {
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting) {
+                if (effects.has(target)) {
+                  effects.get(target)?.cancel();
+                  sections?.unobserve(target);
+                }
+                continue;
+              }
+              if (!enabled() || target.contains(document.activeElement)) {
+                sections?.unobserve(target);
+                continue;
+              }
+              const stagger = target instanceof HTMLElement ? Number(target.dataset.showcaseStep ?? 0) : 0;
+              const effect = target.animate(
+                [
+                  { opacity: 0.7, transform: 'translateY(10px)' },
+                  { opacity: 1, transform: 'translateY(0)' },
+                ],
+                { duration: 280, delay: stagger * 45, easing: 'ease-out', fill: 'backwards' }
+              );
+              effects.set(target, effect);
+              const focus = () => {
+                if (effect.playState === 'running') effect.finish();
+              };
+              const done = () => {
+                effects.delete(target);
+                sections?.unobserve(target);
+                target.removeEventListener('focusin', focus);
+              };
+              effect.addEventListener('finish', done, { once: true });
+              effect.addEventListener('cancel', done, { once: true });
+              target.addEventListener('focusin', focus, { once: true, signal });
+            }
+          },
+          { threshold: 0.12 }
+        );
+        main.querySelectorAll('[data-crystal-reveal], [data-showcase-step]').forEach((target) => {
+          if (target.getBoundingClientRect().top >= innerHeight) sections?.observe(target);
+        });
+      }
+      sync();
+      this.dispose = () => {
+        controller.abort();
+        observer?.disconnect();
+        sections?.disconnect();
+        for (const effect of effects.values()) effect.cancel();
+        this.removeAttribute('data-running');
+      };
+    }
+
+    disconnectedCallback() {
+      this.dispose?.();
+    }
+  }
+
+  if (!customElements.get('reisun-showcase')) customElements.define('reisun-showcase', ReisunShowcase);
+</script>
+
+<style>
+  .reisun-showcase {
+    display: block;
+    --showcase-ink: #10131c;
+    --showcase-surface: #f3f6fb;
+  }
+  .showcase {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: clamp(490px, 40.55vw, 760px);
+    color: var(--showcase-ink);
+    background: var(--showcase-surface);
+  }
+  .store .showcase {
+    min-height: clamp(240px, 20.75vw, 400px);
+    background: linear-gradient(105deg, #fdf8fc, #faeef5 51%, #f7eef6);
+  }
+  .showcase-copy {
+    z-index: 1;
+    min-width: 0;
+    align-self: center;
+    padding: 0 0 1.3rem 4vw;
+  }
+  .store .showcase-copy {
+    padding: 0 0 0.55rem 5vw;
+  }
+  .showcase-visual {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .showcase-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 40% center;
+  }
+  .home .showcase-visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #f8faffde, #f8faff90 23%, #f8faff00 46%);
+    mask-image: linear-gradient(#000 48%, #0008 76%, transparent);
+  }
+  .store .showcase-image {
+    position: absolute;
+    inset: 50% 0 auto auto;
+    width: 65%;
+    height: auto;
+    transform: translateY(-50%);
+    object-fit: contain;
+    object-position: right center;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+  }
+  .showcase-panel {
+    position: absolute;
+    z-index: 1;
+    width: 44%;
+    top: 26%;
+    right: 0.45%;
+    margin: 0;
+  }
+  .showcase-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 18px #22395726);
+    animation: panel-float 8s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  .reisun-showcase[data-running] .showcase-panel img {
+    animation-play-state: running;
+  }
+  .showcase-panel figcaption {
+    position: absolute;
+    right: 0.65em;
+    bottom: -0.48rem;
+    border-radius: 8px;
+    background: #fff;
+    color: #414c5e;
+    font-size: 12px;
+    padding: 0.23em 0.6em;
+  }
+  @keyframes panel-float {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  .showcase-caption {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    min-width: 0;
+    padding: 0 4vw 0.25rem;
+    font-size: 0.82rem;
+  }
+  @media (min-width: 768px) {
+    .showcase-caption {
+      position: absolute;
+      inset: auto 0 0;
+    }
+  }
+  .showcase-caption :global(p) {
+    margin: 0;
+  }
+  .showcase-motion:not([hidden]) {
+    border-radius: 999px;
+    color: #27292d;
+    background: #fffc;
+    padding: 0.35rem 0.8rem;
+  }
+  .showcase-motion:not([hidden]) {
+    min-height: 44px;
+    margin-inline-start: auto;
+    cursor: pointer;
+    border: 1px solid #646a7329;
+  }
+  .showcase-motion[aria-pressed='true'] {
+    border-color: var(--crystal-blue-dark);
+  }
+  .showcase-caption:has(> button[hidden]):not(:has(> :not(button))) {
+    padding: 0;
+  }
+  @media (max-width: 767px) {
+    .showcase,
+    .store .showcase {
+      grid-template-rows: auto auto auto;
+      min-height: 0;
+    }
+    .showcase-copy,
+    .store .showcase-copy {
+      padding: 1.65rem 1.15rem 0.45rem;
+    }
+    .showcase-visual {
+      position: relative;
+      overflow: visible;
+    }
+    .showcase-image {
+      height: auto;
+    }
+    .store .showcase-image {
+      position: static;
+      transform: none;
+      width: 100%;
+      margin: 0;
+      mask-image: linear-gradient(180deg, transparent, #000 14%, #000 95%, transparent);
+    }
+    .home .showcase-visual::after {
+      background: linear-gradient(#f3f6fb, #f3f6fb00 16%);
+      mask-image: none;
+      z-index: 0;
+    }
+    .home .showcase-image {
+      mask-image: linear-gradient(#000 80%, transparent);
+    }
+    .showcase-panel {
+      position: relative;
+      width: 80%;
+      margin: -1.35rem 0.7rem 0.25rem auto;
+      right: auto;
+      top: auto;
+    }
+    .showcase-panel figcaption {
+      position: static;
+      text-align: end;
+      background: none;
+      padding: 0;
+      margin-top: -0.4rem;
+    }
+    .showcase-caption {
+      padding: 0 1.15rem 0.4rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .showcase-panel img {
+      animation: none;
+    }
+  }
+</style>

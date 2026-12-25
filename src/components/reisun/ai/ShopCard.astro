@@ -1,6 +1,6 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
-import ShopTierMark from './ShopTierMark.astro';
+import ShopCrystal from './ShopCrystal.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
 import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
 import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
@@ -43,24 +43,30 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
   data-price={item.priceMinor}
   data-query={`${item.displayName} ${item.categoryLabel} ${item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : ''}`}
 >
-  <p class="shop-card-category">
-    <ShopTierMark tier={item.tier} />{item.tierName}
-  </p>
-  {identity && <p class="shop-card-name">{identity}</p>}
+  <div class="shop-card-heading">
+    <div>
+      {item.region && <p class="shop-card-region">{item.region}</p>}
+      <p class="shop-card-category">{item.tierName}</p>
+      {identity && <p class="shop-card-name">{identity}</p>}
+    </div>
+    <ShopCrystal tier={item.tier} />
+  </div>
   {showCategory && !identity && <p class="shop-card-meta">{item.categoryLabel}</p>}
   {limited && <p class="shop-card-limit">{item.condition}</p>}
   {item.note && <p class="shop-card-meta">{item.note}</p>}
-  <div class="shop-card-price" data-price-age={status}>
-    <span>{label}</span>
-    <strong>{priceText(item.priceMinor)}</strong><time datetime={item.observedAt}>{observedDay}</time>
+  <div class="shop-card-bottom">
+    <div class="shop-card-price" data-price-age={status}>
+      <span>{label}</span>
+      <strong>{priceText(item.priceMinor)}</strong><time datetime={item.observedAt}>{observedDay}</time>
+    </div>
+    {
+      (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
+        <a href={item.detailHref} class="shop-card-details" data-stellar-event="product_detail_click">
+          查看详情<span class="sr-only">：{item.displayName}</span>
+        </a>
+      )
+    }
   </div>
-  {
-    (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
-      <a href={item.detailHref} class="shop-card-details" data-stellar-event="product_detail_click">
-        查看详情<span class="sr-only">：{item.displayName}</span>
-      </a>
-    )
-  }
   <ShopPurchase item={item} />
 </li>
 
@@ -73,18 +79,42 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
     gap: 0.65rem;
     padding: clamp(0.7rem, 1.6vw, 1.15rem);
     border: 1px solid var(--stellar-rule);
-    border-top: 3px solid var(--tier-rule);
-    border-radius: 0.7rem;
-    background: white;
-    box-shadow: 0 2px 5px #101b3d0a;
+    border-radius: 20px;
+    background: var(--crystal-surface);
+    box-shadow: var(--crystal-shadow);
+  }
+  .shop-card-heading {
+    display: grid;
+    width: 100%;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) clamp(52px, 6.65vw, 98px);
+    gap: 0.35rem;
+  }
+  .shop-card-region {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: #51483f;
+    background: #f7eee6;
+    border-radius: 6px;
+    padding: 1px 7px;
+  }
+  .shop-card-bottom {
+    width: 100%;
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.4rem 0.7rem;
   }
   .shop-card-category {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
     color: var(--stellar-ink);
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: clamp(1.02rem, 1.48vw, 1.43rem);
+    font-weight: 710;
+    line-height: 1.35;
+    margin-block: 0.23rem;
+    overflow-wrap: anywhere;
   }
   .shop-card-name {
     font-size: 0.96rem;
@@ -93,7 +123,6 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
     overflow-wrap: anywhere;
   }
   .shop-card-price {
-    margin-top: auto;
     display: flex;
     flex-direction: column;
     color: var(--stellar-muted);
@@ -147,5 +176,20 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
     background: #eef3fe;
     color: #224478;
     border-color: #a9badc;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .shop-card,
+    .shop-card-heading :global(.shop-crystal) {
+      transition:
+        transform 200ms ease,
+        box-shadow 200ms ease;
+    }
+    .shop-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px #44342719;
+    }
+    .shop-card:hover :global(.shop-crystal) {
+      transform: rotate(-4deg);
+    }
   }
 </style>

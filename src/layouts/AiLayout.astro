@@ -4,6 +4,8 @@ import type { MetaData } from '~/types';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
 import { stellarBrand } from '~/data/stellar-brand';
 import { shopOpenGraph } from '~/utils/catalog/shop-social';
+import mark from '~/assets/crystal/mark-star.svg?url';
+import commercialMark from '~/assets/commercial/mark-store.svg?url';
 import '~/assets/styles/stellar.css';
 
 interface Props {
@@ -15,13 +17,22 @@ interface Props {
 }
 const { title, description, index = false, article = false, exactTitle = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '');
+const landing = path === '/ai';
+const previewMark = import.meta.env.MODE === 'preview';
 const links = [
   { href: '/ai', label: '商城首页' },
   { href: '/ai/products', label: '全部商品' },
   { href: '/ai/tools/compare', label: '套餐对比' },
-  { href: '/ai/guides', label: '购买指南' },
+  ...(landing
+    ? [
+        { href: '/ai/guides', label: '订阅指南' },
+        { href: '/ai/price-history', label: '价格档案' },
+      ]
+    : [
+        { href: '/ai/price-history', label: '价格档案' },
+        { href: '/ai/guides', label: '订阅指南' },
+      ]),
   { href: '/ai/about', label: '关于商城' },
-  { href: '/', label: '软件开发主站' },
 ];
 const metadata: MetaData = {
   title: exactTitle ? title : `${title}｜${stellarBrand.shopName}`,
@@ -36,14 +47,20 @@ const metadata: MetaData = {
 <PageLayout metadata={metadata}>
   <slot name="head" slot="head" />
   <Fragment slot="header">
-    <div class="stellar-mast">
+    <reisun-stellar-mast class:list={['stellar-mast', { 'commercial-mast': landing }]}>
       <div class="stellar-wrap stellar-mast-inner">
         <a class="stellar-brand" href="/ai">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
-            <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor"></ellipse>
-            <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor"></path>
-          </svg>
-          {stellarBrand.shopName}
+          {
+            previewMark ? (
+              <img src={landing ? commercialMark : mark} width="27" height="27" alt="" />
+            ) : (
+              <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
+                <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor" />
+                <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor" />
+              </svg>
+            )
+          }
+          <span>{stellarBrand.shopName}<small lang="en">REISUN</small></span>
         </a>
         <nav aria-label={stellarBrand.shopName} class="stellar-nav stellar-desktop-nav">
           {
@@ -54,6 +71,14 @@ const metadata: MetaData = {
             ))
           }
         </nav>
+        {
+          landing && (
+            <a href="/ai/guides/arrival-support#payment-cases" class="commercial-order-help">
+              订单帮助
+            </a>
+          )
+        }
+        <a href="/" class="stellar-return stellar-desktop-return">返回官网 <span aria-hidden="true">↗</span></a>
         <details class="stellar-mobile-nav">
           <summary
             ><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"
@@ -70,14 +95,16 @@ const metadata: MetaData = {
                   </a>
                 ))
               }
+              <a href="/">返回官网</a>
+              {landing && <a href="/ai/guides/arrival-support#payment-cases">订单帮助</a>}
             </nav>
             <ShopSupport compact />
           </div>
         </details>
       </div>
-    </div>
+    </reisun-stellar-mast>
   </Fragment>
-  <div class="stellar" data-stellar>
+  <div class:list={['stellar', { 'commercial-store': landing }]} data-stellar>
     <slot />
   </div>
   <footer slot="footer" class="stellar stellar-footer">
@@ -101,3 +128,61 @@ const metadata: MetaData = {
 </PageLayout>
 
 <script is:inline src="/ai/stellar-events.js"></script>
+
+<script>
+  class ReisunStellarMast extends HTMLElement {
+    private scope?: AbortController;
+
+    connectedCallback() {
+      this.scope?.abort();
+      this.scope = new AbortController();
+      const { signal } = this.scope;
+      const menu = this.querySelector('details');
+      const summary = menu?.querySelector('summary');
+      const media = matchMedia('(min-width: 950px)');
+      const scroll = () => this.toggleAttribute('data-scrolled', window.scrollY > 24);
+      window.addEventListener('scroll', scroll, { passive: true, signal });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Escape' || !menu?.open) return;
+          menu.open = false;
+          summary?.focus();
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (menu?.open && event.target instanceof Node && !this.contains(event.target)) menu.open = false;
+        },
+        { signal }
+      );
+      this.addEventListener(
+        'click',
+        (event) => {
+          if (menu?.open && event.target instanceof Element && event.target.closest('a')) menu.open = false;
+        },
+        { signal }
+      );
+      media.addEventListener(
+        'change',
+        () => {
+          const active = document.activeElement;
+          if (!menu) return;
+          menu.open = false;
+          if (media.matches && menu.contains(active))
+            this.querySelector<HTMLAnchorElement>('.stellar-desktop-nav a')?.focus();
+          if (!media.matches && active?.closest('.stellar-desktop-nav, .stellar-desktop-return')) summary?.focus();
+        },
+        { signal }
+      );
+      scroll();
+    }
+
+    disconnectedCallback() {
+      this.scope?.abort();
+    }
+  }
+  if (!customElements.get('reisun-stellar-mast')) customElements.define('reisun-stellar-mast', ReisunStellarMast);
+</script>

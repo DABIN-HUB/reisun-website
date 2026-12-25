@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ShopTierMark from './ShopTierMark.astro';
+import plus from '~/assets/crystal/plus.webp';
+import pro100 from '~/assets/crystal/pro100.webp';
+import pro200 from '~/assets/crystal/pro200.webp';
+import pro500 from '~/assets/crystal/pro500.webp';
+import type { Tier } from '~/utils/catalog/shop-view';
+
+interface Props {
+  tier: Tier;
+}
+const { tier } = Astro.props;
+const images: Partial<Record<Tier, ImageMetadata>> = { plus, pro100, pro200, pro500 };
+const image = images[tier];
+---
+
+<span class="shop-crystal" aria-hidden="true">
+  {image ? <Image src={image} width={128} format="webp" loading="lazy" alt="" /> : <ShopTierMark tier={tier} />}
+</span>
+
+<style>
+  .shop-crystal {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    place-items: center;
+    pointer-events: none;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

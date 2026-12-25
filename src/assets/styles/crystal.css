@@ -1,0 +1,109 @@
+:root {
+  --crystal-paper: #fcfaf8;
+  --crystal-surface: #fff;
+  --crystal-ink: #29292d;
+  --crystal-muted: #565861;
+  --crystal-blue: #2563eb;
+  --crystal-blue-dark: #184fc3;
+  --crystal-line: #e8e1db;
+  --crystal-gold: #b88a51;
+  --crystal-shadow: 0 10px 32px #4434270c;
+  --crystal-wide: min(91%, 90rem);
+}
+
+.crystal-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--crystal-muted);
+  font-size: clamp(0.68rem, 1.02vw, 0.92rem);
+  font-weight: 650;
+  letter-spacing: 0.21em;
+  line-height: 1.4;
+}
+
+.crystal-eyebrow::after {
+  content: '';
+  width: clamp(1.7rem, 5vw, 5rem);
+  height: 1px;
+  background: linear-gradient(to right, var(--crystal-gold), transparent);
+}
+
+.showcase-display {
+  color: #10131c;
+  font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  line-height: 1.16;
+}
+.showcase-deck {
+  margin-top: clamp(0.3rem, 1.15vw, 1.15rem);
+  color: #525966;
+  font-size: clamp(18px, 1.98vw, 33px);
+  line-height: 1.45;
+}
+.showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem clamp(0.7rem, 2vw, 2rem);
+}
+.showcase-primary,
+.showcase-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.25vw, 21px);
+  font-weight: 620;
+}
+.showcase-primary {
+  min-height: clamp(44px, 3.25vw, 56px);
+  padding-inline: clamp(1rem, 1.85vw, 2rem);
+  border-radius: 999px;
+  color: white;
+  background: #005bff;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+.showcase-primary:hover {
+  background: #004aca;
+}
+.showcase-link {
+  color: #0054d5;
+}
+.showcase-link:hover {
+  text-decoration: underline;
+}
+.showcase-primary:focus-visible,
+.showcase-link:focus-visible {
+  outline: 2px solid #0059bd;
+  outline-offset: 3px;
+}
+.showcase-primary:active,
+.crystal-button:active,
+.rs-button:active,
+.stellar-button:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --crystal-wide: calc(100% - 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-primary {
+    transition: none;
+  }
+  .showcase-primary:active,
+  .crystal-button:active,
+  .rs-button:active,
+  .stellar-button:active {
+    transform: none;
+  }
+}

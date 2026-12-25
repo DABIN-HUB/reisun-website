@@ -1,5 +1,6 @@
 ---
 import ShopCard from './ShopCard.astro';
+import ShopCrystal from './ShopCrystal.astro';
 import ShopLink from './ShopLink.astro';
 import ShopControls from './ShopControls.astro';
 import ShopPriceNotice from './ShopPriceNotice.astro';
@@ -27,6 +28,13 @@ const featuredItems = preferredShopItems(
 const archivedFeatured = featured
   ? featuredCandidates.filter((item) => !featuredItems.some(({ id }) => id === item.id))
   : [];
+const quickTiers = (['plus', 'pro100', 'pro200', 'pro500'] as const).filter((tier) =>
+  items.some((item) => item.tier === tier)
+);
+const archiveLeaders = quickTiers
+  .slice(0, 3)
+  .flatMap((tier) => archivedFeatured.find((item) => item.tier === tier) ?? []);
+const archiveLinks = [...archiveLeaders, ...archivedFeatured.filter((item) => !archiveLeaders.includes(item))];
 const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
   const range = currentShopRange(
     items.filter((item) => item.tier === tier),
@@ -36,14 +44,38 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
 });
 ---
 
-<stellar-shop-browser class="shop-catalog">
-  <p class="shop-caption">
-    {items.length} 条商品记录 · {categories.length} 个分类
-  </p>
-  <ShopPriceNotice conditions />
+<stellar-shop-browser
+  id={featured ? undefined : 'catalog-filters'}
+  class:list={['shop-catalog', { 'featured-catalog': featured }]}
+>
+  {
+    featured && (
+      <nav class="shop-quick-links" aria-label="前往完整目录筛选套餐">
+        <div>
+          <a class="quick-all" href="/ai/products">
+            全部
+          </a>
+          {quickTiers.map((tier) => (
+            <a href={`/ai/products?tier=${tier}`} data-astro-prefetch="hover">
+              {tierLabels[tier].replace(/^ChatGPT /, '')}
+            </a>
+          ))}
+          <a class="quick-filters" href="/ai/products">
+            地区、价格等筛选 →
+          </a>
+        </div>
+      </nav>
+    )
+  }
+  <div class="shop-pricing-context">
+    <p class="shop-caption">
+      {items.length} 条商品记录 · {categories.length} 个分类
+    </p>
+    <ShopPriceNotice conditions />
+  </div>
   {
     featured && !featuredItems.length ? (
-      <p class="stellar-panel" data-price-age="historical">
+      <p class="shop-featured-empty" data-price-age="historical">
         暂无同时核实价格、库存和单品链接的首页推荐。可查阅商品历史记录，或直接到外部店铺核对当前列表。
       </p>
     ) : featured ? (
@@ -92,13 +124,24 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
   }
 
   {
-    archivedFeatured.length > 0 && (
-      <div class="stellar-panel mt-4">
+    archiveLinks.length > 0 && (
+      <div class="shop-archive">
         <p>原首页商品的历史记录：</p>
-        <ul class="stellar-chips">
-          {archivedFeatured.map((item) => (
-            <li id={`item-${item.id}`}>
-              <a href={item.detailHref}>{item.displayName}</a>
+        <ul class="shop-grid shop-archive-links">
+          {archiveLinks.map((item, index) => (
+            <li id={`item-${item.id}`} data-tier={item.tier}>
+              <a href={item.detailHref} data-astro-prefetch="hover">
+                <span>
+                  <span class="shop-archive-status">历史记录</span>
+                  <strong>{item.displayName}</strong>
+                  <span class="shop-archive-detail">
+                    查看记录 <span aria-hidden="true">→</span>
+                  </span>
+                </span>
+                <div data-showcase-step={index % 3}>
+                  <ShopCrystal tier={item.tier} />
+                </div>
+              </a>
             </li>
           ))}
         </ul>
@@ -123,8 +166,12 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
 </stellar-shop-browser>
 
 <style>
+  #catalog-filters {
+    scroll-margin-top: 5rem;
+  }
   .shop-catalog {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.65rem;
   }
   .shop-caption {
@@ -136,6 +183,118 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     margin-block: 0.25rem 0.65rem;
+  }
+  .shop-quick-links > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .shop-quick-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+    border-radius: 10px;
+    padding-inline: 0.75rem;
+    color: var(--crystal-blue-dark);
+    border: 1px solid var(--crystal-line);
+    background: var(--crystal-surface);
+    font-size: 0.87rem;
+  }
+  .shop-quick-links .quick-all {
+    background: #eaf0fe;
+    border-color: #d9e3fa;
+    color: var(--crystal-blue-dark);
+    font-weight: 650;
+  }
+  .shop-quick-links .quick-filters {
+    margin-inline-start: auto;
+  }
+  .shop-quick-links a:hover,
+  .shop-archive-links a:hover .shop-archive-detail {
+    text-decoration: underline;
+  }
+  .shop-featured-empty,
+  .shop-archive > p {
+    color: var(--stellar-muted);
+    font-size: 0.87rem;
+  }
+  .shop-archive-links a {
+    display: grid;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) clamp(64px, 9vw, 144px);
+    align-items: center;
+    gap: 0.4rem;
+    padding: clamp(12px, 1.4vw, 22px);
+    border: 1px solid var(--crystal-line);
+    border-radius: 20px;
+    color: var(--stellar-ink);
+    background: var(--crystal-surface);
+    box-shadow: var(--crystal-shadow);
+  }
+  .shop-archive-links strong {
+    display: block;
+    margin-block: 0.35rem 0.4rem;
+    font-size: clamp(15px, 1.35vw, 21px);
+    line-height: 1.35;
+    font-weight: 690;
+    overflow-wrap: anywhere;
+  }
+  .shop-archive-status {
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    background: #f8ede2;
+    color: #754a2a;
+  }
+  .shop-archive-detail {
+    color: var(--crystal-blue-dark);
+    font-size: 0.86rem;
+  }
+  .featured-catalog :global(.shop-price-notice) {
+    margin: 0;
+    padding: 0.35rem 0.7rem;
+  }
+  @media (min-width: 1024px) {
+    .featured-catalog .shop-pricing-context {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .featured-catalog .shop-caption {
+      flex: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .featured-catalog {
+      gap: 0.45rem;
+    }
+    .shop-quick-links > div {
+      gap: 0.3rem;
+    }
+    .shop-quick-links a {
+      padding-inline: 0.5rem;
+    }
+    .shop-quick-links .quick-filters {
+      margin-inline-start: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .shop-archive-links a,
+    .shop-archive-links a :global(.shop-crystal) {
+      transition:
+        transform 200ms ease,
+        box-shadow 200ms ease;
+    }
+    .shop-archive-links a:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px #44342719;
+    }
+    .shop-archive-links a:hover :global(.shop-crystal) {
+      transform: rotate(-4deg);
+    }
   }
   .shop-category-nav {
     display: flex;
@@ -185,19 +344,14 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
     font-size: 0.84rem;
     color: var(--stellar-muted);
   }
-  @media (min-width: 350px) {
+  @media (min-width: 600px) {
     .shop-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (min-width: 720px) {
-    .shop-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
   @media (min-width: 1024px) {
     .shop-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

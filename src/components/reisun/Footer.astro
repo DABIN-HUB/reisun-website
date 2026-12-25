@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
   <div class="rs-container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="/" aria-label="小斌opc 首页"><Logo inverse /></a><p>{brand.tagline}</p><span>{brand.positioning}</span>
+        <a href="/" aria-label="小斌opc 首页"><Logo /></a><p>{brand.tagline}</p><span>{brand.positioning}</span>
       </div>
       {
         footerData.links.map((group) => (
@@ -38,8 +38,9 @@ const year = new Date().getFullYear();
 </footer>
 <style>
   .rs-footer {
-    background: #0d2443;
-    color: #acbdd3;
+    background: #f5f0eb;
+    color: var(--crystal-muted);
+    border-top: 1px solid var(--crystal-line);
   }
   .footer-top {
     display: grid;
@@ -48,7 +49,7 @@ const year = new Date().getFullYear();
     padding-block: 66px 50px;
   }
   .footer-brand p {
-    color: white;
+    color: var(--crystal-ink);
     margin-top: 23px;
     font-size: 20px;
     letter-spacing: 0.02em;
@@ -59,7 +60,7 @@ const year = new Date().getFullYear();
     margin-top: 9px;
   }
   h2 {
-    color: white;
+    color: var(--crystal-ink);
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 16px;
@@ -75,7 +76,7 @@ const year = new Date().getFullYear();
     font-size: 13px;
   }
   a:hover {
-    color: white;
+    color: var(--crystal-blue-dark);
   }
   .footer-bottom {
     display: flex;
@@ -83,7 +84,7 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     gap: 12px 24px;
     padding-block: 22px 28px;
-    border-top: 1px solid #ffffff20;
+    border-top: 1px solid var(--crystal-line);
     font-size: 12px;
   }
   .footer-bottom > div {

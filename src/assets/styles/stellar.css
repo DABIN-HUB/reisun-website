@@ -3,11 +3,11 @@
 .stellar-mast {
   --stellar-night: #101b3d;
   --stellar-mint: #76e7cd;
-  --stellar-paper: #f4f6fc;
-  --stellar-ink: #1b2541;
-  --stellar-muted: #4e5a75;
-  --stellar-link: #254f94;
-  --stellar-rule: #d6ddee;
+  --stellar-paper: var(--crystal-paper);
+  --stellar-ink: var(--crystal-ink);
+  --stellar-muted: var(--crystal-muted);
+  --stellar-link: var(--crystal-blue-dark);
+  --stellar-rule: var(--crystal-line);
   color: var(--stellar-ink);
   background: var(--stellar-paper);
   line-height: 1.65;
@@ -18,32 +18,98 @@
   min-width: 0;
 }
 .stellar-mast {
-  color: #fff;
-  background: var(--stellar-night);
-  border-bottom: 1px solid #465374;
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  color: var(--stellar-ink);
+  background: #fdf4ee;
+  transition:
+    background-color 200ms,
+    box-shadow 200ms;
+}
+.stellar-mast[data-scrolled] {
+  box-shadow: var(--crystal-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .stellar-mast[data-scrolled] {
+    background: #ffffffd9;
+    backdrop-filter: blur(12px);
+  }
 }
 .stellar-mast-inner {
+  width: min(92.5%, 100rem);
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1rem;
 }
+.commercial-mast {
+  background: #fff;
+}
+.commercial-mast .stellar-mast-inner {
+  min-height: 63px;
+  width: min(93.5%, 100rem);
+}
+.commercial-mast .stellar-desktop-nav {
+  margin-inline: auto;
+}
+.commercial-mast .stellar-nav a {
+  font-weight: 620;
+}
+.commercial-mast .stellar-brand {
+  font-weight: 780;
+}
+.commercial-mast .commercial-order-help {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(0.83rem, 1vw, 1rem);
+  font-weight: 650;
+  color: #0054d5;
+  white-space: nowrap;
+}
+.commercial-mast .commercial-order-help:hover {
+  text-decoration: underline;
+}
+.commercial-store {
+  background: #faf9f8;
+}
+@media (max-width: 949px) {
+  .commercial-mast .commercial-order-help {
+    margin-inline-start: auto;
+  }
+  .commercial-mast .stellar-mast-inner {
+    gap: 0.25rem 0.48rem;
+  }
+}
 .stellar-brand {
-  min-height: 3.4rem;
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  font-size: clamp(1.05rem, 1.34vw, 1.35rem);
   font-weight: 750;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 .stellar-brand svg {
-  color: var(--stellar-mint);
+  color: var(--crystal-blue);
+}
+.stellar-brand small {
+  display: inline;
+  margin-inline-start: 0.45rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--stellar-muted);
 }
 .stellar :focus-visible {
   outline: 3px solid #4c75c0;
   outline-offset: 3px;
 }
 .stellar-mast :focus-visible {
-  outline-color: var(--stellar-mint);
+  outline-color: var(--crystal-blue-dark);
   outline-style: solid;
   outline-width: 2px;
   outline-offset: 3px;
@@ -84,20 +150,43 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 0.4rem;
-  color: #d9e4ff;
-  font-size: 0.92rem;
+  color: var(--stellar-ink);
+  font-size: clamp(0.84rem, 0.99vw, 1rem);
+  position: relative;
+  white-space: nowrap;
 }
 .stellar-nav a:hover {
-  color: #fff;
+  color: var(--stellar-link);
   text-decoration: underline;
 }
 .stellar-desktop-nav {
   flex-wrap: nowrap;
+  margin-inline-start: auto;
+  gap: clamp(0.4rem, 1.35vw, 1.35rem);
 }
 .stellar-nav a[aria-current='page'] {
-  color: var(--stellar-mint);
-  text-decoration: underline;
-  text-underline-offset: 0.35rem;
+  color: var(--stellar-link);
+}
+.stellar-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 20% 1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--crystal-blue);
+}
+.stellar-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-inline: 0.9rem;
+  font-size: clamp(0.84rem, 0.99vw, 1rem);
+  white-space: nowrap;
+  color: var(--stellar-link);
+}
+.stellar-return:hover {
+  background: var(--stellar-paper);
 }
 .stellar-mobile-nav {
   display: none;
@@ -109,18 +198,18 @@
   cursor: pointer;
   min-height: 44px;
   padding-inline: 0.7rem;
-  border: 1px solid #647697;
-  border-radius: 0.45rem;
+  border: 1px solid var(--stellar-rule);
+  border-radius: 10px;
 }
 .stellar-mobile-nav summary::-webkit-details-marker {
   display: none;
 }
 .stellar-mobile-panel {
   padding: 0.7rem 1rem 1rem;
-  border: 1px solid #647697;
-  border-radius: 0.6rem;
-  background: var(--stellar-night);
-  box-shadow: 0 8px 24px #101b3d30;
+  border: 1px solid var(--stellar-rule);
+  border-radius: 14px;
+  background: var(--crystal-surface);
+  box-shadow: var(--crystal-shadow);
 }
 .stellar-mobile-panel .stellar-nav {
   display: grid;
@@ -130,11 +219,11 @@
 }
 .stellar-mobile-panel stellar-support {
   padding-top: 0.7rem;
-  border-top: 1px solid #647697;
+  border-top: 1px solid var(--stellar-rule);
 }
 .stellar-footer {
   border-top: 1px solid var(--stellar-rule);
-  background: #e9eef9;
+  background: #f5f0eb;
 }
 .stellar-footer-inner {
   display: flex;
@@ -224,17 +313,18 @@
   align-items: start;
   gap: 0.5rem;
 }
-@media (max-width: 799px) {
+@media (max-width: 949px) {
   .stellar-mast-inner {
     position: relative;
     flex-wrap: nowrap;
-    min-height: 54px;
+    min-height: 52px;
   }
   .stellar-brand {
     min-height: 52px;
     white-space: nowrap;
   }
-  .stellar-desktop-nav {
+  .stellar-desktop-nav,
+  .stellar-desktop-return {
     display: none;
   }
   .stellar-mobile-nav {
@@ -245,6 +335,13 @@
     top: calc(100% + 0.3rem);
     inset-inline: 0;
     z-index: 20;
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stellar-mast {
+    transition: none;
   }
 }
 .stellar-hero {
