@@ -62,7 +62,7 @@ export const shopItems = shopSnapshot.items.map((item) => {
   if (!entry || entry.categoryId !== item.categoryId || entry.originalName !== item.name)
     throw new Error(`Snapshot card needs presentation review: ${item.id}`);
   const tierName = tierLabels[entry.tier];
-  const eligibility = entry.eligibility ?? 'unknown';
+  const eligibility: keyof typeof eligibilityLabels = entry.eligibility ?? 'unknown';
   if (
     (item.categoryId === 'ph-plus-eligible') !== (eligibility === 'discount') ||
     (item.categoryId === 'ph-pro200-renewal') !== (eligibility === 'active')
@@ -97,6 +97,11 @@ export const shopItems = shopSnapshot.items.map((item) => {
   };
 });
 export type PublicShopItem = (typeof shopItems)[number];
+export const shopPlatform = ({ tier }: PublicShopItem) =>
+  tier.startsWith('gemini-') ? 'Gemini' : tier.startsWith('gro-') ? '其他平台' : 'ChatGPT / Codex';
+export const shopPeriod = ({ monthly, duration, credits }: PublicShopItem) =>
+  monthly ? '1 个月' : duration || (credits ? '点数（非月卡）' : '期限待确认');
+export const shopDelivery = ({ delivery }: PublicShopItem) => delivery || '交付待确认';
 export const shopCategories = shopSnapshot.categories.map(({ id, label }) => ({
   id,
   label,
@@ -105,6 +110,24 @@ export const shopCategories = shopSnapshot.categories.map(({ id, label }) => ({
 export const featuredItems = ['sc-01', 'sc-03', 'sc-05', 'sc-08', 'sc-09', 'sc-24', 'sc-10', 'sc-14', 'sc-04', 'sc-33']
   .map((id) => shopItems.find((item) => item.id === id && !item.purchaseBlocked))
   .filter((item) => item !== undefined);
+
+export function preferredShopItems<T extends PublicShopItem>(
+  items: readonly T[],
+  now: Date,
+  directLink: (item: T, at: Date) => string | undefined
+) {
+  return items
+    .filter((item) => !item.purchaseBlocked && !shopQuoteExpired(item.priceValidUntil, now))
+    .map((item) => ({ item, direct: Boolean(directLink(item, now)) }))
+    .sort(
+      (a, b) =>
+        Number(b.direct) - Number(a.direct) ||
+        Date.parse(b.item.observedAt) - Date.parse(a.item.observedAt) ||
+        Number(a.item.eligibility === 'unknown') - Number(b.item.eligibility === 'unknown') ||
+        Number(b.item.stockStatus === 'IN_STOCK') - Number(a.item.stockStatus === 'IN_STOCK')
+    )
+    .map(({ item }) => item);
+}
 
 // Labels alone do not prove checkout eligibility. Only non-restricted monthly cards may enter the public reference range.
 export const unrestrictedMonth = (item: PublicShopItem, now: Date) =>

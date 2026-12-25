@@ -16,16 +16,23 @@ DATA = Path(__file__).resolve().parents[1] / 'src/data/catalog'
 TOPICS = {'chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-pro-100', 'chatgpt-pro-200',
           'chatgpt-pro-500', 'chatgpt-go', 'codex-credits', 'gemini-pro', 'gemini-ultra', 'chatgpt-plus-renew', 'chatgpt-price'}
 SHARE_ROUTES = {
-    'home': {'/ai', '/ai/about', '/ai/chatgpt-go'},
+    'home': {'/ai', '/ai/about', '/ai/chatgpt-go', '/ai/status', '/ai/troubleshoot',
+             '/ai/embed/calculator', '/ai/opensource'},
     'plus': {'/ai/chatgpt-plus', '/ai/chatgpt-plus-ph', '/ai/chatgpt-plus-us', '/ai/chatgpt-plus-renew'},
     'pro': {'/ai/chatgpt-pro-100', '/ai/chatgpt-pro-200', '/ai/chatgpt-pro-500'},
     'codex': {'/ai/codex-credits'},
     'gemini': {'/ai/gemini-pro', '/ai/gemini-ultra'},
-    'compare': {'/ai/products', '/ai/chatgpt-price', '/ai/tools/choose', '/ai/tools/compare', '/ai/tools/cost'},
+    'compare': {'/ai/products', '/ai/chatgpt-price', '/ai/tools/choose', '/ai/tools/compare', '/ai/tools/cost',
+                '/ai/data', '/ai/data/history', '/ai/archive', '/ai/price-history'},
     'guides': {'/ai/guides', '/ai/guides/account-safety', '/ai/guides/arrival-support', '/ai/guides/compare-pro-tiers',
                '/ai/guides/first-purchase-renewal', '/ai/guides/philippines-vs-us', '/ai/guides/price-differences'},
 }
 PRICE_AGES = {'reference', 'recheck', 'lowerPriority', 'historical'}
+DATA_DOWNLOADS = {
+    '/ai/data': {'/ai-catalog.json', '/ai-prices.json'},
+    '/ai/data/history': {'/ai/data/history/prices.json'},
+}
+PUBLIC_FILES = set().union(*DATA_DOWNLOADS.values(), {'/ai/data/schema.json'})
 STORE_ABOUT_TITLE = '关于星核AI商城｜AI会员订阅与价格查询服务'
 
 
@@ -45,6 +52,7 @@ class Page(HTMLParser):
         self.card_count = 0
         self.category_count = 0
         self.card_purchases = []
+        self.pending_purchase_cards = set()
         self.sold_out = 0
         self.sold_out_cards = set()
         self.purchasable_cards = set()
@@ -76,6 +84,8 @@ class Page(HTMLParser):
             self.card_purchases.append((a['data-purchase'], a['href']))
             if self.card is not None:
                 self.purchasable_cards.add(self.card)
+        if a.get('data-shop-link-status') == 'pending' and self.card is not None:
+            self.pending_purchase_cards.add(self.card)
         if 'data-price-age' in a:
             self.price_ages.add(a['data-price-age'])
         if tag == 'time':
@@ -247,7 +257,9 @@ def check(root, production):
         if route == '/ai' or route.startswith('/ai/'):
             for link in page.links:
                 path = urlsplit(urljoin(ORIGIN + route, link))
-                if path.netloc == 'www.reisun.cn' and (path.path == '/ai' or path.path.startswith('/ai/')):
+                if path.netloc == 'www.reisun.cn' and path.path in PUBLIC_FILES:
+                    assert not path.fragment and not path.query and (root / path.path[1:]).is_file(), (route, link)
+                elif path.netloc == 'www.reisun.cn' and (path.path == '/ai' or path.path.startswith('/ai/')):
                     assert path.path in pages, (route, path.path)
                     if path.fragment:
                         assert unquote(path.fragment) in pages[path.path].ids, (route, link)
@@ -264,14 +276,45 @@ def check(root, production):
         assert 8 <= home.card_count <= 12, (home.price_ages, home.card_count)
     direct = [url for kind, url in directory.card_purchases if kind == 'detail']
     fallback = [url for kind, url in directory.card_purchases if kind == 'store']
-    assert set(direct) == {'https://www.16688.com.cn/goods/G18590483', 'https://www.16688.com.cn/goods/G78818337'} and len(direct) == 2
-    assert fallback == ['https://www.16688.com.cn/shop/S777854'] * 33
+    # Previous snapshot URL candidates are not verified checkout links. Revisit this gate
+    # only when a matching, current evidence record is added for a stable catalog ID.
+    assert json.loads((DATA / 'shop-link-evidence.json').read_bytes()) == []
+    assert direct == []
+    assert fallback == ['https://www.16688.com.cn/shop/S777854'] * 35
+    assert directory.pending_purchase_cards == directory.purchasable_cards
     raw = json.loads((DATA / 'shop-snapshot.json').read_text(encoding='utf-8'))
     source_items = {(category['id'], item['name']): item for category in raw['categories'] for item in category['products']}
     mapping = json.loads((DATA / 'shop-presentation.json').read_text(encoding='utf-8'))
     check_consumer_copy(pages, raw['observedAt'], source_items, mapping)
     expected_amounts = {item['id']: source_items[item['categoryId'], item['originalName']]['priceMinor'] for item in mapping}
     assert directory.prices == expected_amounts
+    for route, downloads in DATA_DOWNLOADS.items():
+        page = pages[route]
+        datasets = [item for item in page.data if isinstance(item, dict) and item.get('@type') == 'Dataset']
+        assert len(datasets) == 1, route
+        dataset = datasets[0]
+        assert dataset['url'] == ORIGIN + route and dataset['version'] == '1', route
+        assert dataset['description'] == page.meta['description'], route
+        assert {x['contentUrl'] for x in dataset['distribution']} == {ORIGIN + p for p in downloads}, route
+        assert downloads <= set(page.links), route
+        assert (route in indexable) == production, route
+    catalog = json.loads((root / 'ai-catalog.json').read_bytes())
+    assert catalog == json.loads((root / 'ai-prices.json').read_bytes())
+    schema = json.loads((root / 'ai/data/schema.json').read_bytes())
+    assert schema == json.loads((DATA / 'public-schema.v1.json').read_bytes())
+    assert catalog['dataVersion'] == schema['properties']['dataVersion']['const'] == 1
+    assert len(catalog['items']) == len(expected_amounts)
+    assert {item['id']: item['price'] for item in catalog['items']} == expected_amounts
+    for item in catalog['items']:
+        ident = item['id']
+        assert set(item) == set(schema['$defs']['item']['required']), ident
+        assert item['detailUrl'] == f'{ORIGIN}/ai/products#item-{ident}' and f'item-{ident}' in directory.ids, ident
+        assert item['verifiedAt'] == raw['observedAt'] and item['currency'] == 'CNY', ident
+    history = json.loads((root / 'ai/data/history/prices.json').read_bytes())
+    assert history['dataVersion'] == catalog['dataVersion']
+    assert len(history['items']) == len(expected_amounts)
+    assert {item['id']: item['latestPrice'] for item in history['items']} == expected_amounts
+    assert all('change' not in item for item in history['items'] if len(item['observations']) < 2)
     for tool in ('/ai/tools/choose', '/ai/tools/compare'):
         assert pages[tool].prices == expected_amounts, tool
     for route, page in pages.items():

@@ -1,0 +1,101 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+
+const projects = [
+  {
+    id: 'price-index',
+    name: 'AI 订阅价格数据库',
+    repo: 'ai-subscription-price-index',
+    revision: '47df8ac847b62f1f2c37ac521b1e65e76cf54179',
+    docs: 'README.zh-CN.md',
+    href: '/ai/data',
+    action: '查看数据与格式',
+    description: '核对可追溯的人民币参考报价、价格观测时间和库存状态。',
+    example: '用稳定商品 ID 对照目录和历史；只有同一款、同条款且有多次观测时才比较涨跌。',
+  },
+  {
+    id: 'calculator',
+    name: 'AI 订阅成本计算器',
+    repo: 'ai-subscription-calculator',
+    revision: 'fb14ea0692a744fe482187ef52409bed58d02b75',
+    docs: 'docs/usage.zh-CN.md',
+    href: '/ai/embed/calculator',
+    action: '打开计算器',
+    description: '在浏览器比较多档订阅费用，估算 API 用量，或生成嵌入代码。',
+    example: '选用同币种、同报价口径，分别输入两款月费，切换到 12 个月对比。',
+  },
+  {
+    id: 'mcp',
+    name: 'AI 订阅 MCP 服务',
+    repo: 'ai-subscription-mcp',
+    revision: '46c635a45ceb35195cfb5a5ce016bc82552bd953',
+    docs: 'docs/installation.md',
+    href: '/ai/tools/compare',
+    action: '体验同源套餐比较',
+    description: '通过本地 stdio 查询报价、比较套餐、读取历史、估算成本、选购和诊断。',
+    example: '在已配置的 MCP 客户端调用 get_subscription_prices，先读来源和观测时间，再引用价格。不提供远程 MCP 服务。',
+  },
+];
+---
+
+<AiLayout title="开源项目中心" description="查看星核AI商城的价格数据库、可嵌入计算器和只读 MCP 开发项目。" index>
+  <section class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: '开源项目中心' }]} />
+    <h1>开源项目中心</h1>
+    <p class="stellar-lead">从核对报价，到比较成本，再到把选购信息带入自己的工具。</p>
+    <p>以下项目均处于开发阶段，尚未正式发布。报价不是实时成交价，工具不代办购买。</p>
+    <ol class="project-list">
+      {
+        projects.map((project) => {
+          const repository = `https://github.com/DABIN-HUB/${project.repo}`;
+          return (
+            <li class="stellar-panel project">
+              <h2>{project.name}</h2>
+              <p>{project.description}</p>
+              <p>
+                <strong>示例：</strong>
+                {project.example}
+              </p>
+              <nav class="stellar-actions" aria-label={project.name}>
+                <a class="stellar-button" href={project.href}>
+                  {project.action}
+                </a>
+                <a href={`${repository}/blob/${project.revision}/${project.docs}`}>固定版本文档</a>
+                <a
+                  href={repository}
+                  rel="noreferrer"
+                  data-stellar-event="github_project_click"
+                  data-project={project.id}
+                >
+                  GitHub 仓库
+                </a>
+              </nav>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
+</AiLayout>
+
+<style>
+  .project-list {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin-block: 1.5rem;
+  }
+  .project {
+    padding: clamp(1rem, 3vw, 2rem);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .project h2 {
+    margin-block-start: 0;
+  }
+  .project nav {
+    align-items: center;
+  }
+</style>

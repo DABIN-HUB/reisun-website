@@ -1,0 +1,116 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from './AiBreadcrumb.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { shopQuoteExpired, priceFreshness } from '~/utils/catalog/shop-freshness';
+import { shopHistory } from '~/utils/catalog/shop-history';
+import { shopItems, priceText } from '~/utils/catalog/shop-view';
+import { calendarDay } from '~/utils/catalog/prices';
+
+interface Props {
+  mode: 'archive' | 'history';
+}
+const { mode } = Astro.props;
+const isArchive = mode === 'archive';
+const title = isArchive ? 'AI 商品历史档案' : 'AI 商品价格观测历史';
+const description = isArchive
+  ? '按商品稳定标识保留订阅规格、历史参考价和上次记录的库存状态。'
+  : '查看同一商品、同口径下的实际报价观测，区分观测记录与当前可购价格。';
+const now = new Date(BUILD_AT);
+const stockLabels = {
+  IN_STOCK: '上次观测有货',
+  OUT_OF_STOCK: '上次观测缺货',
+  UNKNOWN: '上次库存未确认',
+  DISCONTINUED: '已下架',
+};
+const rows = shopItems.flatMap((item) => {
+  const history = shopHistory(item, now);
+  if (!history.latest) return [];
+  const freshness = shopQuoteExpired(item.priceValidUntil, now)
+    ? '报价已过期'
+    : priceFreshness(item.observedAt, now).label;
+  return [{ item, history, latest: history.latest, freshness }];
+});
+---
+
+<AiLayout {title} {description} index>
+  <div class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: title }]} />
+    <h1>{title}</h1>
+    <p>{description} 归档页面不提供购买入口，价格和库存仅反映对应观测。</p>
+    <div class="stellar-actions">
+      <a class="stellar-button secondary" href={isArchive ? '/ai/price-history' : '/ai/archive'}
+        >{isArchive ? '查看价格观测历史' : '返回商品档案'}</a
+      >
+      <a class="stellar-button secondary" href="/ai/data/history">了解历史数据口径</a>
+      <a class="stellar-button secondary" href="/ai/guides">选购指南</a>
+    </div>
+    {!rows.length && <p>暂无可以展示的历史观测。</p>}
+    {
+      !isArchive && rows.length > 0 && rows.every(({ history }) => history.all.length < 2) && (
+        <p>目前每件商品只有一次同口径观测，尚不能计算涨跌趋势。</p>
+      )
+    }
+    <ul class="archive-list" role="list">
+      {
+        rows.map(({ item, history, latest, freshness }) => (
+          <li id={`record-${item.id}`}>
+            <h2>{item.displayName}</h2>
+            <p>
+              商品标识：<code>{item.id}</code> · {item.condition}
+            </p>
+            <p>
+              {stockLabels[item.stockStatus]} · {freshness}
+            </p>
+            <p>
+              最近观测：<strong>{priceText(latest.priceMinor)}</strong>，
+              <time datetime={latest.observedAt}>{calendarDay(new Date(latest.observedAt))}</time>
+            </p>
+            {!isArchive &&
+              (history.all.length > 1 ? (
+                <details>
+                  <summary>全部 {history.all.length} 次同口径观测</summary>
+                  <ul>
+                    {history.all.map((row) => (
+                      <li>
+                        <time datetime={row.observedAt}>{calendarDay(new Date(row.observedAt))}</time>：
+                        {priceText(row.priceMinor)}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <p>单次观测，不显示价格变化。</p>
+              ))}
+            <p>
+              <a href={`/ai/products#item-${item.id}`}>商品资料</a> ·{' '}
+              <a href={`${isArchive ? '/ai/price-history' : '/ai/archive'}#record-${item.id}`}>
+                {isArchive ? '该商品价格观测' : '该商品档案'}
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</AiLayout>
+
+<style>
+  .archive-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+  .archive-list > li {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--stellar-rule);
+    border-radius: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font-size: 1.1rem;
+  }
+</style>

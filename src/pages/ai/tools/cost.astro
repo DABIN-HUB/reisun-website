@@ -10,13 +10,23 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
 ---
 
 <AiLayout
-  title="ChatGPT 订阅成本计算器：月费与年费"
+  title="AI 编程成本计算器：订阅、积分与年预算"
   description="选择 ChatGPT 与 AI 月卡参考价或输入人民币价格，计算月度、季度、半年、年度成本及两档差价。"
   index
 >
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
-    <p class="stellar-lead">输入你核对过的含费月价。按价格不变估算，不计汇率变化、后续调价或额外费用。</p>
+    <section id="cost-formula" class="stellar-prose">
+      <h2>ChatGPT 月费加上 Codex 支出，总预算是多少？</h2>
+      <p>
+        订阅总成本＝（固定月费＋预计每月额外支出）×付费月数＋一次性费用。假设月费 100 元、每月另买 20 元积分、连续付费
+        12 个月且没有一次性费用，年预算是 1440 元。这是算例，不是套餐报价。
+      </p>
+    </section>
+    <p>
+      <a href="/ai/embed/calculator" data-astro-reload>打开独立计算器</a>：比较多档订阅与 API
+      用量，生成分享链接或嵌入代码。
+    </p>
     <stellar-cost>
       <form class="stellar-panel stellar-form" hidden novalidate>
         <label
@@ -31,6 +41,8 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
           ></label
         >
         <label>每月费用（元）<input name="price" type="text" inputmode="decimal" autocomplete="off" required /></label>
+        <label>每月额外支出（元，可空）<input name="extra" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label>一次性费用（元，可空）<input name="once" type="text" inputmode="decimal" autocomplete="off" /></label>
         <label>套餐 B 月价（可空）<input name="second" type="text" inputmode="decimal" autocomplete="off" /></label>
         <label
           >自定订阅月数<input
@@ -44,13 +56,14 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
             required
           /></label
         >
+        <label>付费席位数（可空）<input name="seats" type="number" min="1" max="10000" step="1" /></label>
         <button class="stellar-button" type="submit">计算总费用</button>
         <output class="stellar-filter-status" aria-live="polite">计算结果会显示在这里。</output>
       </form>
     </stellar-cost>
     <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="无脚本计算参考">
       <table>
-        <caption>自行计算：总费用 = 月价 × 月数（恒价假设）</caption><thead
+        <caption>自行计算：月度合计乘以月数，最后加一次性费用</caption><thead
           ><tr><th scope="col">周期</th><th scope="col">算法</th></tr></thead
         ><tbody
           ><tr><th scope="row">季度</th><td>月价 × 3</td></tr><tr><th scope="row">半年</th><td>月价 × 6</td></tr><tr
@@ -58,7 +71,28 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
           ></tbody
         >
       </table>
-    </div><ShopTopicLinks /><ToolNav />
+    </div>
+    <section id="cost-tradeoff" class="stellar-prose mt-8">
+      <h2>买 Codex 积分、升级 Pro，还是按 API 用量付费？</h2>
+      <p>
+        把近一个月为同一类任务实际加购的积分费用，与从 Plus 升到 Pro
+        的含费月价差比较。偶尔触顶先看能否等额度恢复；经常触顶才核实高一档是否解决相同限制。用 API 密钥跑的任务从 API
+        账单另算，同一笔用量不在两边重复计。
+      </p>
+      <p><a href="/ai/codex-credits#codex-usage">查看 Codex 用量和重置规则</a></p>
+    </section>
+    <section id="cost-per-seat" class="stellar-prose mt-8">
+      <h2>ChatGPT Business 按月和按年，每人差多少钱？</h2>
+      <p>
+        比较同一币种、同一席位数、同一服务范围的两份含费报价。团队 12
+        个月总费用相减后除以实际付费席位数；人员会变动就按各月席位分开算。没有两份可比报价，不显示确定差额。
+      </p>
+      <p>
+        可在上面分别输入团队月度合计，并填入实际席位数。若 B
+        报价是整年预付，先折成同币种的等效月费，不把一次性预付款重复加入。
+      </p>
+    </section>
+    <ShopTopicLinks /><ToolNav />
   </section>
 </AiLayout>
 <script>
@@ -86,7 +120,7 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
       );
       const minorUnits = (value: string) => {
         const [units, cents = ''] = value.split('.');
-        return /^\d{1,7}(?:\.\d{1,2})?$/.test(value) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : 0;
+        return /^\d{1,7}(?:\.\d{1,2})?$/.test(value) ? Number(units) * 100 + Number(cents.padEnd(2, '0')) : null;
       };
       form.addEventListener(
         'submit',
@@ -96,14 +130,35 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
           const price = String(data.get('price') || '').trim();
           const months = String(data.get('months') || '');
           const minor = minorUnits(price);
-          const total = /^\d{1,2}$/.test(months) ? estimateMinor(minor, Number(months)) : null;
+          const optionalMinor = (name: string) => {
+            const value = String(data.get(name) ?? '').trim();
+            return value ? minorUnits(value) : 0;
+          };
+          const extra = optionalMinor('extra');
+          const once = optionalMinor('once');
+          const recurring = minor !== null && extra !== null ? minor + extra : null;
+          const period = Number(months);
+          const validPeriod = /^\d{1,2}$/.test(months) && period >= 1 && period <= 60;
+          // A zero budget is meaningful here; the shared helper protects catalog prices from false zeroes.
+          const projected = (amount: number | null) =>
+            validPeriod && amount !== null ? (amount === 0 ? 0 : estimateMinor(amount, period)) : null;
+          const subtotal = projected(recurring);
+          const total = subtotal !== null && once !== null ? subtotal + once : null;
+          const seats = String(data.get('seats') ?? '');
+          const seatsValid = !seats || (/^\d{1,5}$/.test(seats) && Number(seats) >= 1 && Number(seats) <= 10000);
           const second = String(data.get('second') ?? '').trim();
-          const other = second ? estimateMinor(minorUnits(second), Number(months)) : null;
-          const costs = [1, 3, 6, 12].map((n) => `${n}月 ${formatPrice(minor * n, 'CNY')}`).join(' · ');
+          const other = projected(minorUnits(second));
+          const costs =
+            recurring === null || once === null
+              ? ''
+              : [1, 3, 6, 12].map((n) => `${n}月 ${formatPrice(recurring * n + once, 'CNY')}`).join(' · ');
           result.value =
-            total === null || (second && other === null)
-              ? '请输入有效的人民币月价（最多两位小数）和 1–60 的整数月数。'
-              : `${costs}。自定周期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期费用 ${formatPrice(other, 'CNY')}，差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}。`;
+            total === null || (second && other === null) || !seatsValid
+              ? '请输入非负人民币金额（最多两位小数）、1–60 的整数月数；席位数可空，填写时限 1–10000。先统一币种。'
+              : `${costs}。A 同期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期 ${formatPrice(other, 'CNY')}（按输入月价），差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}${seats ? `；A 每席位约 ${formatPrice(Math.round(total / Number(seats)), 'CNY')}${other !== null ? `，同期人均差额约 ${formatPrice(Math.round(Math.abs(other - total) / Number(seats)), 'CNY')}` : ''}` : ''}。`;
+          if (event.isTrusted && total !== null && (!second || other !== null) && seatsValid) {
+            form.dispatchEvent(new Event('stellar:calculator-result', { bubbles: true }));
+          }
         },
         { signal: this.cleanup.signal }
       );

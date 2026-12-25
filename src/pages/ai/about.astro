@@ -32,9 +32,13 @@ const schema = {
       <p>
         本站提供商品目录、价格记录、套餐对比、订阅成本估算和选购指南。我们不是产品厂商的官方网站，不在本站收款或处理订单。
       </p>
-      <h2>商品和价格从哪里来</h2>
+      <h2 id="pricing-origin">谁在维护报价，多久核对一次？</h2>
       <p>
         商品、地区及人民币参考价来自外部购买页的公开信息记录；官方订阅权益另按对应服务提供方的公开资料说明，两者不混为一谈。
+      </p>
+      <p>
+        星核 AI
+        商城维护带日期的核价记录。每条报价旁的时间是实际观测日，不是自动更新日。记录过期后只用于回看，不能证明当前库存、成交价或账号资格。
       </p>
       <ShopPriceNotice conditions />
       <h2>怎么选购</h2>
@@ -46,9 +50,14 @@ const schema = {
       <div class="stellar-actions">
         <ShopLink /><a class="stellar-button secondary" href="/ai/guides">查看购买指南</a>
       </div>
-      <h2>订单与售后</h2>
+      <h2 id="sales-responsibility">哪些问题找本站，订单问题找谁？</h2>
       <p>
         已付款订单、退款和交易纠纷，请优先通过原购买渠道申请售后，留存订单与沟通凭证。不要把支付信息或登录凭据发送给本站客服。
+      </p>
+      <p>
+        标注“外部店铺”的入口只到目录，不是已核实到该商品的直达链接。本站可以核对页面信息，不是在本站成交，也不能代查订单或办理退款。<a
+          href="/ai/guides/arrival-support#original-order">按实际付款渠道找售后</a
+        >。
       </p>
     </section>
     <section id="support" class="stellar-panel mt-8" aria-labelledby="stellar-about-support">

@@ -16,9 +16,21 @@ export function canPublishGuide(data: GuideMeta, now: Date) {
 
 export function indexPlan(catalog: Catalog, now: Date, guideDirectory: string) {
   const plan: Record<string, string | null> = Object.fromEntries(
-    ['/ai', '/ai/about', '/ai/products', '/ai/guides', '/ai/tools/compare', '/ai/tools/cost', '/ai/tools/choose'].map(
-      (route) => [route, null]
-    )
+    [
+      '/ai',
+      '/ai/about',
+      '/ai/products',
+      '/ai/guides',
+      '/ai/tools/compare',
+      '/ai/tools/cost',
+      '/ai/tools/choose',
+      '/ai/data',
+      '/ai/data/history',
+      '/ai/archive',
+      '/ai/price-history',
+      '/ai/status',
+      '/ai/opensource',
+    ].map((route) => [route, null])
   );
   const guideDates = new Map<string, string>();
   const slugs = new Set<string>();

@@ -1,0 +1,96 @@
+---
+import { BUILD_AT } from 'virtual:stellar-build';
+import {
+  observedAt,
+  observedDay,
+  referenceRange,
+  rangeText,
+  shopItems,
+  tierLabels,
+  type Tier,
+} from '~/utils/catalog/shop-view';
+import { providerSources } from '~/utils/catalog/shop-landings';
+
+const tiers: { tier: Tier; official: string; detail: string }[] = [
+  { tier: 'go', official: '地区报价；从账号可选方案核对', detail: '/ai/chatgpt-go' },
+  { tier: 'plus', official: 'USD 20／月', detail: '/ai/chatgpt-plus' },
+  { tier: 'pro100', official: 'USD 100／月', detail: '/ai/chatgpt-pro-100' },
+  { tier: 'pro200', official: 'USD 200／月', detail: '/ai/chatgpt-pro-200' },
+  { tier: 'pro500', official: 'USD 500／月', detail: '/ai/chatgpt-pro-500' },
+];
+const rows = tiers.map((row) => ({
+  ...row,
+  range: referenceRange(
+    shopItems.filter((item) => item.tier === row.tier),
+    new Date(BUILD_AT)
+  ),
+}));
+---
+
+<section id="monthly-price-overview" class="stellar-prose mt-6">
+  <h2>ChatGPT 会员每个月要花多少钱？</h2>
+  <p>
+    ChatGPT 会员价格先按 Go、Plus、Pro
+    拆成同一月周期，官方美元标价、商城人民币参考价和实际总扣款分别核对。官网标价不是以人民币结算的保证。
+  </p>
+  <div class="stellar-table-scroll" role="region" tabindex="0" aria-label="ChatGPT 官方标价和商城月卡记录">
+    <table>
+      <caption
+        >官方标价核对日：2026-12-24；商城记录日 <time datetime={observedAt}>{observedDay}</time>（北京时间）。</caption
+      >
+      <thead
+        ><tr
+          ><th scope="col">套餐</th><th scope="col">官方按月标价</th><th scope="col">商城月卡参考标价（人民币）</th><th
+            scope="col">实际结算总价</th
+          ></tr
+        ></thead
+      >
+      <tbody
+        >{
+          rows.map(({ tier, detail, official, range }) => (
+            <tr>
+              <>
+                <th scope="row">
+                  <a href={detail}>{tierLabels[tier]}</a>
+                </th>
+                <td>{official}</td>
+              </>
+              <>
+                <td>{range ? rangeText(range) : '无符合本表口径的月卡记录'}</td>
+                <td>按该账号与渠道的付款确认页</td>
+              </>
+            </tr>
+          ))
+        }</tbody
+      >
+    </table>
+  </div>
+  <p>
+    不把仅限优惠、到期或未到期续费的记录当作普通月价，也不把美元和人民币直接排序。<a
+      href="https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"
+      rel="noreferrer">Plus 标价</a
+    > · <a href={providerSources.pro.url} rel="noreferrer">Pro 标价</a> · <a
+      href="https://help.openai.com/en/articles/11989085-what-is-chatgpt-go"
+      rel="noreferrer">Go 购买说明</a
+    >。
+  </p>
+</section>
+<section id="budget-tax-currency" class="stellar-prose mt-8">
+  <h2>外币换算怎么做，显示的月费含税吗？</h2>
+  <p>
+    先用同日的实际换汇口径估算人民币，再核对结账是否另列税费、平台费或卡组织换汇费用。ChatGPT Plus
+    的美元月费不自动等于含税人民币总额；没有共同的汇率日期和支付条件时，这里不输出换算价。
+  </p>
+  <p>估算人民币总额＝外币含税结算额 × 当日适用汇率 ＋ 已知的人民币手续费；已含在结算里的税费不能再加一遍。</p>
+</section>
+<section id="comparable-channel-cost" class="stellar-prose mt-8">
+  <h2>GPT Plus 代充跟官网差多少钱？</h2>
+  <p>
+    用第三方含费结算总价减去同日、同币种、同周期的官方实付价：差额可以为正，也可以为负。两边的资格、交付或售后不等价时，不把差额描述为同一商品的优惠。
+  </p>
+  <p>
+    价格历史按稳定商品身份与相同条件记录；只有一个采样点就显示记录日，不把不同渠道的两个价当作涨跌。<a
+      href="/ai/guides/price-differences">查看两种报价为什么可能不可比</a
+    >。
+  </p>
+</section>

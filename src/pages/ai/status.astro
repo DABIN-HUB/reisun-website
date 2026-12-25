@@ -1,0 +1,279 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import {
+  readStatusSnapshot,
+  statusIncidentUrl,
+  statusMaxAge,
+  statusServiceIds,
+  statusServices,
+} from '~/utils/ai-status';
+
+const observations = readStatusSnapshot();
+const labels = {
+  unknown: '未知',
+  operational: '所列组件正常',
+  degraded: '服务受影响',
+  outage: '官方报告故障',
+  maintenance: '维护中',
+  'no-report': '官方未报告当前故障',
+};
+const format = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const displayTime = (value: string) => format.format(new Date(value));
+---
+
+<AiLayout
+  title="AI 服务状态"
+  description="查看 ChatGPT、Codex、Gemini 和 Claude 的官方状态快照、已知故障和更新时间。来源不可用时显示未知。"
+  index
+>
+  <div class="stellar-wrap stellar-section status-wrap">
+    <AiBreadcrumb items={[{ text: 'AI 服务状态' }]} />
+    <header class="status-intro">
+      <h1>AI 服务状态</h1>
+      <p class="stellar-lead">查看四项服务在官方面板上的最近观测。这里不是实时监控；确认当前情况请打开官方状态页。</p>
+      <p class="status-note">
+        未报告故障不等于服务正常，官方汇总也不能判断个人账号、地区、订阅或本地网络是否可用。页面时间均为北京时间。
+      </p>
+    </header>
+
+    <div class="status-list">
+      {
+        statusServiceIds.map((id) => {
+          const source = statusServices[id];
+          const row = observations[id];
+          const expiration = row.observedAt ? new Date(Date.parse(row.observedAt) + statusMaxAge).toISOString() : null;
+          return (
+            <ai-status-row class="status-row" data-expires={expiration}>
+              <section aria-labelledby={`status-${id}`}>
+                <div class="status-ident">
+                  <h2 id={`status-${id}`}>{source.name}</h2>
+                  <span class="status-pill" data-state={row.condition} data-status aria-live="polite">
+                    {labels[row.condition]}
+                  </span>
+                </div>
+                <p class="status-note">{source.scope}</p>
+                <a class="status-official" href={source.official}>
+                  打开 {source.name} 官方状态页
+                </a>
+                <dl class="status-details">
+                  <div>
+                    <dt>数据来源</dt>
+                    <dd>
+                      <a href={source.data}>{source.provider}</a>
+                      {source.events && (
+                        <>
+                          {' · '}
+                          <a href={source.events}>事件数据</a>
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{id === 'gemini' ? '源文件更新时间' : '官方组件更新时间'}</dt>
+                    <dd>
+                      <span data-when-fresh>
+                        {row.updatedAt ? <time datetime={row.updatedAt}>{displayTime(row.updatedAt)}</time> : '未知'}
+                      </span>
+                      <span data-when-expired hidden>
+                        未知
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>本站观测时间</dt>
+                    <dd>
+                      {row.observedAt ? (
+                        <time datetime={row.observedAt}>{displayTime(row.observedAt)}</time>
+                      ) : (
+                        '暂无观测'
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+                {expiration && Date.parse(expiration) > Date.now() && (
+                  <p class="status-note" data-when-fresh>
+                    该快照有效至 <time datetime={expiration}>{displayTime(expiration)}</time>。
+                  </p>
+                )}
+              </section>
+              <section class="status-events" aria-labelledby={`events-${id}`}>
+                <h3 id={`events-${id}`}>已知事件</h3>
+                <div data-when-fresh>
+                  {row.incidents === null ? (
+                    <p>事件信息未知，请查看官方状态页。</p>
+                  ) : !row.incidents.length ? (
+                    <p>当前来源没有可归属到所列范围的事件。</p>
+                  ) : (
+                    <ul>
+                      {row.incidents.map((event) => (
+                        <li>
+                          <a href={statusIncidentUrl(id, event)}>{event.title}</a>
+                          <p class="status-note">
+                            {event.state === 'active' ? '观测时仍开放' : '已结束'} ·{' '}
+                            <time datetime={event.updatedAt}>{displayTime(event.updatedAt)}</time>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {source.events && (
+                    <p class="status-note">
+                      官方未提供组件归属时，仅列标题明确提到该产品的事件，不能据此排除其他故障。
+                    </p>
+                  )}
+                </div>
+                <p data-when-expired hidden>
+                  快照已过期，事件信息未知。请查看官方状态页。
+                </p>
+              </section>
+            </ai-status-row>
+          );
+        })
+      }
+    </div>
+  </div>
+</AiLayout>
+
+<script>
+  class AIStatusRow extends HTMLElement {
+    #timer?: number;
+    connectedCallback() {
+      const remaining = Date.parse(this.dataset.expires ?? '') - Date.now();
+      if (!Number.isFinite(remaining)) return;
+      const expire = () => {
+        const badge = this.querySelector<HTMLElement>('[data-status]');
+        if (badge) {
+          badge.textContent = '未知';
+          badge.dataset.state = 'unknown';
+        }
+        this.querySelectorAll<HTMLElement>('[data-when-fresh]').forEach((item) => (item.hidden = true));
+        this.querySelectorAll<HTMLElement>('[data-when-expired]').forEach((item) => (item.hidden = false));
+      };
+      if (remaining <= 0) expire();
+      else if (remaining <= 3_600_000) this.#timer = window.setTimeout(expire, remaining);
+      else expire();
+    }
+    disconnectedCallback() {
+      window.clearTimeout(this.#timer);
+    }
+  }
+  if (!customElements.get('ai-status-row')) customElements.define('ai-status-row', AIStatusRow);
+</script>
+
+<style>
+  .status-intro {
+    max-width: 52rem;
+    margin-bottom: 2rem;
+  }
+  .status-intro h1 {
+    margin-top: 0.65rem;
+  }
+  .status-intro .stellar-lead {
+    margin-block: 0.8rem 0.5rem;
+  }
+  .status-list {
+    border-top: 2px solid var(--stellar-night);
+    background: #fff;
+  }
+  .status-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 1.25rem 2.5rem;
+    padding: clamp(1rem, 3vw, 1.8rem);
+    border-bottom: 1px solid var(--stellar-rule);
+  }
+  .status-ident {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.8rem;
+    margin-bottom: 0.35rem;
+  }
+  .status-ident h2 {
+    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  }
+  .status-events h3 {
+    margin-bottom: 0.6rem;
+  }
+  .status-note {
+    color: var(--stellar-muted);
+    font-size: 0.875rem;
+  }
+  .status-pill {
+    padding: 0.15rem 0.6rem;
+    border-radius: 0.3rem;
+    background: #edf1f7;
+    color: #48556e;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .status-pill[data-state='operational'] {
+    background: #dff4eb;
+    color: #096248;
+  }
+  .status-pill[data-state='degraded'],
+  .status-pill[data-state='maintenance'] {
+    background: #fff0d2;
+    color: #724600;
+  }
+  .status-pill[data-state='outage'] {
+    background: #ffebe9;
+    color: #9b211b;
+  }
+  .status-row a {
+    color: var(--stellar-link);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+  .status-official {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 650;
+  }
+  .status-details {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0 0 0.4rem;
+    font-size: 0.875rem;
+  }
+  .status-details div {
+    display: grid;
+    grid-template-columns: 8em minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+  .status-details dt {
+    color: var(--stellar-muted);
+  }
+  .status-details time {
+    font-variant-numeric: tabular-nums;
+  }
+  .status-events {
+    overflow-wrap: anywhere;
+  }
+  .status-events li {
+    border-top: 1px solid var(--stellar-rule);
+    padding: 0.35rem 0;
+  }
+  .status-events > div > .status-note {
+    margin-top: 0.4rem;
+  }
+  @media (max-width: 42rem) {
+    .status-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .status-events {
+      border-top: 1px solid var(--stellar-rule);
+      padding-top: 0.75rem;
+    }
+  }
+</style>

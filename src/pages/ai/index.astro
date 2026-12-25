@@ -21,27 +21,46 @@ const schema = {
 ---
 
 <AiLayout
-  title="ChatGPT Plus、Pro 会员充值与价格查询"
-  description="查看 ChatGPT Plus、Pro100、Pro200、Pro500、Go 的参考价格，比较菲律宾区与美国区月卡，并查询 Codex 点数和 Gemini 会员。"
+  title="AI 会员充值、商品价格与订阅选择"
+  description="查看 ChatGPT 和 Gemini 的商品参考价，按首次开通、续费或比价找到下一步。已付款可直接查看原渠道的排查办法。"
   index
 >
   <StructuredData slot="head" schema={schema} />
-  <section class="stellar-wrap stellar-store-intro">
-    <h1>ChatGPT 会员充值与 AI 订阅商城</h1>
-    <p class="stellar-lead">查看 ChatGPT Plus、Pro、Go 和其他 AI 会员的参考价，按地区、期限和续费条件选购。</p>
-    <nav class="stellar-actions stellar-shop-entry" aria-label="商城选购快捷入口">
-      <ShopLink />
-      <a class="stellar-button secondary" href="/ai/products">查看商品目录</a>
-      <a class="stellar-button secondary" href="/ai/tools/compare">比较套餐</a>
-    </nav>
+  <section class="stellar-wrap stellar-store-intro" id="membership-shopping">
+    <h1>AI 会员充值与商品价格</h1>
+    <p class="stellar-lead">
+      AI 会员怎么选？第一次买先核对账号资格；已有会员先查下次扣款；只想比较费用，就把周期、地区和交付方式对齐再看价格。
+    </p>
+    <div class="stellar-actions stellar-shop-entry" aria-label="商城选购快捷入口" role="group">
+      <a class="stellar-button" href="/ai/products">查看商品与价格</a>
+      <a class="stellar-button secondary" href="/ai/tools/choose">帮我选套餐</a>
+      <a class="stellar-button secondary" href="/ai/guides/arrival-support#payment-cases">已付款，查下一步</a>
+    </div>
+    <p class="mt-3">价格标明核对日期，不是实时结算价。购买和售后在原交易渠道处理，星核 AI 商城不收款。</p>
   </section>
   <section class="stellar-wrap stellar-store-intro stellar-divider" id="shop-products" aria-labelledby="shop-title">
     <h2 id="shop-title">热门 ChatGPT 充值套餐与 AI 会员</h2>
     <ShopCatalog featured />
   </section>
   <section class="stellar-wrap stellar-section stellar-divider">
-    <h2>ChatGPT Plus、Pro、Go 与其他 AI 会员价格</h2>
+    <h2>按服务选择会员</h2>
+    <div class="stellar-steps mt-4 mb-6">
+      <section id="chatgpt-recharge">
+        <h3>给自己的 ChatGPT 账号充值</h3>
+        <p>
+          自行订阅与第三方代充不是同一笔交易。ChatGPT
+          会员购买前，先确认权益加到哪个账号、谁收款、谁负责处理未交付。收到兑换码也不等于会员已开通。
+        </p>
+        <a href="/ai/chatgpt-plus">看 Plus 月费和开通条件</a>
+      </section>
+      <section id="gemini-subscription">
+        <h3>核对 Gemini 订阅</h3>
+        <p>看 Gemini 订阅时，先确认 Google 账户显示可订阅的方案，再比对个人或家庭使用、订阅期限和到期后的账单。</p>
+        <a href="/ai/gemini-pro">了解 Google AI Pro 资格</a>
+      </section>
+    </div>
     <ShopTopicLinks />
+    <p class="mt-4"><ShopLink /></p>
   </section>
 
   <section class="stellar-wrap stellar-section stellar-divider">
@@ -69,6 +88,7 @@ const schema = {
     <p class="stellar-lead">
       星核AI提供订阅选购参考，不是订阅服务提供方的官方网站。交易、订单和售后由外部渠道处理，本站不接收账号凭据、支付资料或订单信息。
     </p>
+    <p><a href="/ai/about#pricing-origin">了解报价来源和商城责任</a></p>
   </section>
 </AiLayout>
 

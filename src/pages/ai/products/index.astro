@@ -4,12 +4,13 @@ import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import PlanRows from '~/components/reisun/ai/PlanRows.astro';
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import { shopCategories } from '~/utils/catalog/shop-view';
+import { observedAt, observedDay, shopCategories, shopPlatform } from '~/utils/catalog/shop-view';
 import Filters from '~/components/reisun/ai/Filters.astro';
 import { categories, products } from '~/utils/catalog/site';
 
 const current = new URL('/ai/products', Astro.site).href;
 const items = shopCategories.flatMap((category) => category.items);
+const platforms = [...new Set(items.map(shopPlatform))];
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -25,19 +26,74 @@ const schema = {
 ---
 
 <AiLayout
-  title="ChatGPT 充值价格表：Plus、Pro100、Pro200、Pro500 与 AI 会员"
-  description="浏览星核AI商城的 ChatGPT 与其他 AI 订阅参考价格，按地区或套餐筛选，单独核对优惠资格和外部交易条件。"
+  title="AI 会员价格表：ChatGPT、Codex 与 Gemini 商品目录"
+  description="按平台、地区、周期、库存记录和交付方式找 AI 会员参考报价。区分卡密发出、实际开通与外部购买去向。"
   index
 >
   <StructuredData slot="head" schema={schema} />
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '商品目录' }]} />
-    <h1>ChatGPT 与 AI 会员充值价格表</h1>
+    <h1>AI 会员价格表与商品目录</h1>
+    <section id="catalog-pricing" class="stellar-prose mt-4">
+      <h2>当前能查到哪些报价？</h2>
+      <p>
+        按平台、地区和周期比较 ChatGPT 充值商品与 Gemini
+        会员价格。先排除资格不符的条目；核价日、周期和交付方式相同的价格才适合直接比较。
+      </p>
+      <div class="stellar-table-scroll" role="region" tabindex="0" aria-label="商品报价目录概览">
+        <table>
+          <caption
+            >参考报价记录：<time datetime={observedAt}>{observedDay}</time
+            >（北京时间）；不是当前库存或最终结算价。</caption
+          >
+          <thead
+            ><tr><th scope="col">平台</th><th scope="col">有日期的记录数</th><th scope="col">其中上次缺货或下架</th></tr
+            ></thead
+          >
+          <tbody
+            >{
+              platforms.map((platform) => {
+                const group = items.filter((item) => shopPlatform(item) === platform);
+                return (
+                  <tr>
+                    <>
+                      <th scope="row">{platform}</th>
+                      <td>{group.length}</td>
+                      <td>
+                        {
+                          group.filter(
+                            ({ stockStatus }) => stockStatus === 'OUT_OF_STOCK' || stockStatus === 'DISCONTINUED'
+                          ).length
+                        }
+                      </td>
+                    </>
+                  </tr>
+                );
+              })
+            }</tbody
+          >
+        </table>
+      </div>
+    </section>
     <nav class="stellar-actions" aria-label="商品目录快捷入口">
       <a class="stellar-button secondary" href="/ai/tools/compare">比较套餐</a>
       <a class="stellar-button secondary" href="/ai#shop-products">返回首页精选</a>
     </nav>
     <ShopCatalog />
+    <section id="catalog-delivery" class="stellar-prose mt-8">
+      <h2>付款后收到卡密，就算开通了吗？</h2>
+      <p>
+        ChatGPT Plus
+        自动发货可能只指卖家发出卡密（CDK），不代表兑换成功，也不代表会员到账。下单前分别核对预计发码时间、兑换条件和权益生效时间；没有写明时，不能推定自动发货或具体到账时限。
+      </p>
+      <p><a href="/ai/guides/arrival-support#payment-cases">按发码、兑换和到账状态排查</a>。</p>
+    </section>
+    <section id="catalog-code-expiry" class="stellar-prose mt-6">
+      <h2>卡密可以先买，下个月再用吗？</h2>
+      <p>
+        先核对最迟兑换日、会员起算日和售后起算日，这三项不一定相同。标为一个月的是权益期限，不是卡密有效期；商品没有写清兑换截止日期时，不能把它当作可囤卡的承诺。
+      </p>
+    </section>
     {
       categories.length > 0 && (
         <ul class="stellar-chips">

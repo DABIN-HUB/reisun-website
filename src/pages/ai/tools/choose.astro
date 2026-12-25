@@ -11,13 +11,27 @@ import { shopItems } from '~/utils/catalog/shop-view';
 ---
 
 <AiLayout
-  title="ChatGPT 与 AI 订阅选购助手"
+  title="AI 会员怎么选？按预算和任务筛选"
   description="按预算、ChatGPT 套餐、地区、首次开通或续费条件核对订阅候选，不把未知库存当作有货。"
   index
 >
   <section class="stellar-wrap stellar-section">
     <AiBreadcrumb items={[{ text: '选购助手' }]} /><h1>订阅选购助手</h1>
-    <p class="stellar-lead">先排除不符合地区和资格的商品，再考虑预算。未知价格不会被当作零，且不会默认推荐最高档。</p>
+    <section id="choose-by-task" class="stellar-prose">
+      <h2>先填月预算，再看任务是否真的受限</h2>
+      <p>
+        选 AI
+        会员先填实际月预算和主要任务，再核对地区、账号资格和一周内因额度中断的次数。预算不填就不做金额筛选；没有符合条件的月卡时，不把未知价格当作零，也不推荐高档兜底。
+      </p>
+      <ul>
+        <li>示例一：每月预算 0 元，一周三次短文润色且没遇到限制，先用免费方案，不需要买月卡。</li>
+        <li>
+          示例二：每周多次长任务，因额度中断四次，先比较 Plus 和 Pro
+          100，再用已核实的含费月价筛预算；所在地或资格不匹配，就不下单。
+        </li>
+      </ul>
+      <p><a href="/ai/tools/compare#plan-matrix">对照 Go、Plus 与 Pro</a></p>
+    </section>
     <stellar-shop-browser>
       <ShopControls assistant />
       <p class="my-4">库存以购买页为准。最近一次价格记录可用于按条件筛选，不代表商品当前可买。</p>
@@ -43,6 +57,23 @@ import { shopItems } from '~/utils/catalog/shop-view';
           ><tr><th scope="row">地区或费用不明</th><td>先核实，不把商品加入推荐</td></tr>
         </tbody>
       </table>
-    </div><ToolNav />
+    </div>
+    <section id="choose-two-plans" class="stellar-prose mt-8">
+      <h2>Gemini Pro 和 ChatGPT Plus，需要同时买吗？</h2>
+      <p>
+        工作主要在 Docs、Sheets 和 Drive，先试 Gemini 能否在原流程完成；经常做代码审查或运行 Codex，先评估
+        ChatGPT。只有第二款能补上可列出的任务，再将额外月费计入预算；两边都能做的任务不算双份收益。
+      </p>
+      <p><a href="/ai/tools/cost#cost-formula">计算两份订阅的持续成本</a></p>
+    </section>
+    <section id="choose-team" class="stellar-prose mt-8">
+      <h2>公司买多个 Plus，还是用 Business 席位？</h2>
+      <p>
+        如果需要统一账单、集中管理成员与权限，先比较 ChatGPT Business
+        的合适席位；只是各人独立做任务，就分别评估个人方案。多个 Plus 账号不能替代集中管理，也不要多人共用一个账号。
+      </p>
+      <p><a href="/ai/guides#purchase-documentation">核对凭证与交易主体</a></p>
+    </section>
+    <ToolNav />
   </section>
 </AiLayout>

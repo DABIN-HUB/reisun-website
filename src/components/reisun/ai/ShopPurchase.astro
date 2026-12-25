@@ -2,9 +2,9 @@
 import { SHOP_URL } from '~/utils/catalog/links';
 import type { PublicShopItem } from '~/utils/catalog/shop-view';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { shopQuoteExpired } from '~/utils/catalog/shop-freshness';
+import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
 const { item } = Astro.props as { item: PublicShopItem };
-const direct = !shopQuoteExpired(item.priceValidUntil, new Date(BUILD_AT)) && item.purchaseUrl;
+const direct = verifiedShopLink(item, new Date(BUILD_AT));
 ---
 
 {
@@ -13,14 +13,18 @@ const direct = !shopQuoteExpired(item.priceValidUntil, new Date(BUILD_AT)) && it
   ) : item.stockStatus === 'OUT_OF_STOCK' ? (
     <span data-shop-soldout>上次查询时缺货</span>
   ) : (
-    <a
-      class:list={['stellar-button', !direct && 'secondary']}
-      href={direct || SHOP_URL}
-      rel="nofollow noreferrer"
-      data-astro-reload
-      data-purchase={direct ? 'detail' : 'store'}
-    >
-      {direct ? '去购买' : '前往商城选购'}
-    </a>
+    <>
+      <a
+        class:list={['stellar-button', !direct && 'secondary']}
+        href={direct || SHOP_URL}
+        rel="nofollow noreferrer"
+        data-astro-reload
+        data-purchase={direct ? 'detail' : 'store'}
+        data-stellar-event={direct ? 'product_purchase_click' : 'store_entry_click'}
+      >
+        {direct ? '去购买' : '前往商城选购'}
+      </a>
+      {!direct && <small data-shop-link-status="pending">商品直达待核验</small>}
+    </>
   )
 }

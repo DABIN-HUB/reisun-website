@@ -1,0 +1,152 @@
+---
+import { providerSources } from '~/utils/catalog/shop-landings';
+
+const plans = [
+  { id: 'go', label: 'ChatGPT Go' },
+  { id: 'plus', label: 'ChatGPT Plus' },
+  { id: 'pro', label: 'ChatGPT Pro' },
+];
+
+const rows = [
+  { label: '更适合', values: ['问答、翻译和轻量写作', '经常用文件、推理或编码', '长期、频繁受用量限制的工作'] },
+  {
+    label: '月费怎么查',
+    values: ['看账户所在地区的 Go 结账页', '对照 Plus 官方标价与当地结账总额', '先选具体 Pro 档，再看账期与总额'],
+  },
+  { label: 'Codex Cloud', values: ['不含', '符合资格时可用，查账号和相关设置', '符合资格时可用，查账号和相关设置'] },
+  {
+    label: '如何查看限制',
+    values: ['在账号内查看当前功能和用量', '在账号内查看当前功能和用量', '按模型和具体档位核对用量，不等于无限使用'],
+  },
+  { label: '管理订阅', values: ['回原付款渠道', '回原付款渠道', '回原付款渠道'] },
+];
+---
+
+<stellar-plan-matrix class="block stellar-prose mt-6" id="plan-matrix">
+  <h2>把月费、功能和管理方式放在一起看</h2>
+  <p>
+    ChatGPT 套餐对比先看能否完成常用任务，再核对实际结账总额。默认比较 Go 和 Plus；如果要从 Plus
+    升级，重点看哪些任务确实因为用量上限而中断。
+  </p>
+  <fieldset hidden data-matrix-controls class="stellar-actions items-center">
+    <legend>要比较的两档</legend>
+    <label
+      >第一档 <select aria-controls="plan-matrix-table" data-left
+        >{plans.map((p) => <option value={p.id}>{p.label}</option>)}</select
+      ></label
+    >
+    <label
+      >第二档 <select aria-controls="plan-matrix-table" data-right
+        >{
+          plans.map((p) => (
+            <option value={p.id} selected={p.id === 'plus'}>
+              {p.label}
+            </option>
+          ))
+        }</select
+      ></label
+    >
+    <label><input type="checkbox" aria-controls="plan-matrix-table" data-differences /> 仅看差异</label>
+  </fieldset>
+  <p class="mt-2" data-matrix-summary role="status" hidden></p>
+  <div class="stellar-table-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
+    <table id="plan-matrix-table">
+      <caption>对照购买前要查的条件。用量和地区资格以你的账号为准。</caption>
+      <thead
+        ><tr
+          ><th scope="col">比较项目</th>{
+            plans.map((p) => (
+              <th scope="col" data-plan={p.id} hidden={p.id === 'pro'}>
+                {p.label}
+              </th>
+            ))
+          }</tr
+        ></thead
+      >
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {plans.map((p, i) => (
+                <td data-plan={p.id} hidden={p.id === 'pro'}>
+                  {row.values[i]}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <section id="plan-upgrade" class="mt-6">
+    <h2>从 Go 到 Plus，从 Plus 到 Pro，各看什么？</h2>
+    <p>
+      Go 和 Plus 的区别，先看上传、推理和编码是否是日常必需。轻量问答能做完就不用升档；如果必须使用 Codex Cloud，Go
+      不包含该项，先核对 Plus 账号是否符合资格。
+    </p>
+    <p>
+      Plus 和 Pro
+      的区别，先看有多少任务确实被额度挡住。若瓶颈是测试时间或人工评审，升档不会缩短它；若同一模型一周反复触及用量上限，再按具体档位和额外月费比较。
+    </p>
+    <p>
+      <a href="/ai/guides/compare-pro-tiers">比较三个 Pro 档的适用场景</a> · <a
+        href={providerSources.codexAccess.url}
+        rel="noreferrer">OpenAI 的 Codex 权益说明</a
+      >
+    </p>
+  </section>
+</stellar-plan-matrix>
+
+<script>
+  class StellarPlanMatrix extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLFieldSetElement>('[data-matrix-controls]');
+      const left = this.querySelector<HTMLSelectElement>('[data-left]');
+      const right = this.querySelector<HTMLSelectElement>('[data-right]');
+      const differences = this.querySelector<HTMLInputElement>('[data-differences]');
+      const summary = this.querySelector<HTMLElement>('[data-matrix-summary]');
+      if (!controls || !left || !right || !differences || !summary) return;
+
+      const render = (changed?: EventTarget | null) => {
+        if (left.value === right.value) {
+          const other = changed === right ? left : right;
+          const replacement = Array.from(other.options).find((option) => option.value !== left.value);
+          if (replacement) other.value = replacement.value;
+        }
+        let visibleRows = 0;
+        this.querySelectorAll<HTMLTableRowElement>('thead tr, tbody tr').forEach((row) => {
+          const cells = [...row.querySelectorAll<HTMLTableCellElement>('[data-plan]')];
+          const first = cells.find((cell) => cell.dataset.plan === left.value);
+          const second = cells.find((cell) => cell.dataset.plan === right.value);
+          for (const cell of cells) cell.hidden = cell !== first && cell !== second;
+          if (first && second) row.append(first, second);
+          if (row.parentElement?.tagName === 'TBODY') {
+            const same = first && second && first.textContent === second.textContent;
+            row.hidden = differences.checked && Boolean(same);
+            if (!row.hidden) visibleRows++;
+          }
+        });
+        summary.textContent = `显示 ${visibleRows} 项${differences.checked ? '差异' : '比较'}`;
+      };
+      controls.onchange = (event) => render(event.target);
+      controls.hidden = false;
+      summary.hidden = false;
+      render();
+    }
+  }
+  if (!customElements.get('stellar-plan-matrix')) customElements.define('stellar-plan-matrix', StellarPlanMatrix);
+</script>
+
+<style>
+  [data-matrix-controls][hidden],
+  [data-plan][hidden],
+  tr[hidden] {
+    display: none;
+  }
+  [data-matrix-controls] label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+</style>

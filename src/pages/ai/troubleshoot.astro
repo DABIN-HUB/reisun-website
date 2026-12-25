@@ -1,0 +1,168 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import {
+  troubleshootingCategories,
+  troubleshootingGuides,
+  troubleshootingReviewedOn,
+  troubleshootingRules,
+  troubleshootingSources,
+} from '~/data/catalog/troubleshooting';
+
+const categories = Object.entries(troubleshootingCategories).map(([id, title]) => ({
+  id: `issue-${id}`,
+  title,
+  rules: troubleshootingRules.filter((rule) => rule.category === id),
+}));
+---
+
+<AiLayout
+  title="AI 订阅故障诊断"
+  description="按支付、到账、续费、登录、Codex 用量与连接、Gemini 订阅等问题查找排查步骤和对应支持渠道。"
+>
+  <div class="stellar-wrap stellar-section">
+    <AiBreadcrumb items={[{ text: 'AI 订阅故障诊断' }]} />
+    <h1>AI 订阅故障诊断</h1>
+    <p class="stellar-lead">已扣款但权益未到账？先确认付款渠道和登录账号，再决定找谁处理。不要再次付款来测试。</p>
+    <section class="stellar-panel mb-8" aria-labelledby="before-checking">
+      <h2 id="before-checking">排查前先确认三件事</h2>
+      <ol class="mt-3 list-decimal space-y-2 pl-6">
+        <li>确认你要排查的是 ChatGPT、Codex 还是 Gemini，以及问题发生在哪台设备或客户端。</li>
+        <li>如涉及扣款，在原渠道查看订单状态：网页直购、Apple App Store、Google Play 或其他交易平台。</li>
+        <li>
+          确认当前登录的是开通时使用的账号，不确定时先不要重复订阅。第三方交易先联系原购买渠道，不套用官方直购的退款步骤。
+        </li>
+      </ol>
+      <p>
+        此页无需填写或上传信息，也不会读取你的账号、订单或服务状态。不要在聊天、评论或不明页面分享密码、验证码、Token、Cookie、Session
+        或 API 密钥。
+      </p>
+    </section>
+    <nav id="issue-index" class="mb-8" aria-labelledby="issue-index-heading">
+      <h2 id="issue-index-heading">按问题查找</h2>
+      <ul class="stellar-chips">
+        {
+          categories.map(({ id, title }) => (
+            <li>
+              <a href={`#${id}`} data-astro-prefetch="false">
+                {title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-3 text-sm">
+        共 {troubleshootingRules.length} 条。选择与你的症状和购买渠道相符的一条，展开查看步骤。官方资料核对于
+        <time datetime={troubleshootingReviewedOn}>{troubleshootingReviewedOn}</time>，并非实时账号或服务状态检测。
+      </p>
+    </nav>
+    {
+      categories.map(({ id, title, rules }) => (
+        <section id={id} class="issue-group mb-8" aria-labelledby={`${id}-heading`}>
+          <h2 id={`${id}-heading`}>{title}</h2>
+          <div class="stellar-list">
+            {rules.map((rule) => {
+              const support = troubleshootingSources[rule.escalation.source];
+              const guide = troubleshootingGuides[rule.guide];
+              return (
+                <details id={`rule-${rule.id}`} class="stellar-panel issue-rule">
+                  <summary data-stellar-event="troubleshooting_use">{rule.symptom}</summary>
+                  <div class="issue-body">
+                    <p>
+                      <strong>适用范围：</strong>
+                      {rule.appliesTo}
+                    </p>
+                    <p>
+                      <strong>可能原因：</strong>
+                      {rule.possibleCause}
+                    </p>
+                    <p>
+                      <strong>排查步骤：</strong>
+                    </p>
+                    <ol class="list-decimal space-y-1 pl-6">
+                      {rule.steps.map((step) => (
+                        <li>{step}</li>
+                      ))}
+                    </ol>
+                    <p>
+                      <strong>仍未解决：</strong>
+                      {rule.escalation.instruction}{' '}
+                      <a href={support.url} rel="noreferrer" data-astro-prefetch="false">
+                        {support.title}
+                      </a>
+                    </p>
+                    <p>
+                      <strong>官方资料：</strong>
+                    </p>
+                    <ul class="list-disc pl-6">
+                      {rule.sources.map((key) => {
+                        const { title, url } = troubleshootingSources[key];
+                        return (
+                          <li>
+                            <a href={url} rel="noreferrer" data-astro-prefetch="false">
+                              {title}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p>
+                      <strong>站内指南：</strong>
+                      <a href={guide.url} data-astro-prefetch="false">
+                        {guide.title}
+                      </a>
+                    </p>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+          <a class="back-to-issues" href="#issue-index" data-astro-prefetch="false">
+            返回问题分类
+          </a>
+        </section>
+      ))
+    }
+    <nav class="stellar-actions" aria-label="相关站内指南">
+      {
+        Object.values(troubleshootingGuides).map(({ title, url }) => (
+          <a class="stellar-button secondary" href={url} data-astro-prefetch="false">
+            {title}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</AiLayout>
+
+<style>
+  #issue-index,
+  .issue-group {
+    scroll-margin-top: 5rem;
+  }
+
+  .issue-rule {
+    padding-block: 0;
+  }
+
+  .issue-rule > summary {
+    min-height: 44px;
+    padding-block: 0.7rem;
+    cursor: pointer;
+    color: var(--stellar-link);
+    font-weight: 700;
+  }
+
+  .issue-body {
+    max-width: 50rem;
+    border-top: 1px solid var(--stellar-rule);
+    padding-block: 0.6rem 1rem;
+  }
+
+  .back-to-issues {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.4rem;
+  }
+</style>

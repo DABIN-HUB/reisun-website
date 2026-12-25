@@ -1,16 +1,41 @@
 ---
-import { shopItems, tierLabels, eligibilityLabels } from '~/utils/catalog/shop-view';
+import {
+  shopItems,
+  tierLabels,
+  eligibilityLabels,
+  shopPlatform,
+  shopPeriod,
+  shopDelivery,
+} from '~/utils/catalog/shop-view';
 const { assistant = false } = Astro.props as { assistant?: boolean };
 const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region] : [])))];
+const catalogOptions = [
+  { name: 'platform', label: '平台', options: [...new Set(shopItems.map(shopPlatform))] },
+  { name: 'period', label: '周期', options: [...new Set(shopItems.map(shopPeriod))] },
+  { name: 'delivery', label: '交付方式', options: [...new Set(shopItems.map(shopDelivery))] },
+];
 ---
 
 <form class="stellar-form stellar-panel" hidden data-shop-controls data-assistant={assistant ? 'yes' : 'no'}>
   {
     !assistant && (
-      <label>
-        搜索商品
-        <input name="q" type="search" placeholder="ChatGPT、Plus、菲区、Codex" />
-      </label>
+      <>
+        <label>
+          搜索商品
+          <input name="q" type="search" placeholder="ChatGPT、Plus、菲区、Codex" />
+        </label>
+        {catalogOptions.map(({ name, label, options }) => (
+          <label>
+            {label}
+            <select name={name}>
+              <option value="">不限</option>
+              {options.map((option) => (
+                <option>{option}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </>
     )
   }
   <label
@@ -54,16 +79,29 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
         </label>
       </>
     ) : (
-      <label>
-        分类内排序
-        <select name="sort">
-          <>
+      <>
+        <label>
+          库存记录
+          <select name="stock">
+            <option value="">不限</option>
+            <option value="IN_STOCK">上次为有货</option>
+            <option value="OUT_OF_STOCK">上次为缺货</option>
+            <option value="UNKNOWN">未知</option>
+            <option value="DISCONTINUED">已下架</option>
+          </select>
+        </label>
+        <label>
+          分类内排序
+          <select name="sort">
             <option value="default">默认</option>
             <option value="asc">价格从低到高</option>
             <option value="desc">价格从高到低</option>
-          </>
-        </select>
-      </label>
+          </select>
+        </label>
+        <button type="reset" class="stellar-button secondary">
+          清除目录筛选
+        </button>
+      </>
     )
   }
   <output aria-live="polite"></output>
@@ -83,6 +121,18 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
       }));
       const rows = [...this.querySelectorAll<HTMLElement>('[data-shop-option]')];
       const output = form.querySelector('output');
+      const catalog = form.dataset.assistant === 'no';
+      const filters = [...form.querySelectorAll<HTMLSelectElement>('select')];
+      const restoreFilters = () => {
+        const params = new URL(window.location.href).searchParams;
+        for (const select of filters) {
+          const value = params.get(select.name);
+          select.value = Array.from(select.options).some((option) => option.value === value)
+            ? (value ?? '')
+            : select.options[0].value;
+        }
+      };
+      if (catalog) restoreFilters();
       const render = () => {
         const data = new FormData(form);
         const option = (key: string) => String(data.get(key) ?? '');
@@ -159,7 +209,10 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
             card.hidden = Boolean(
               (q && !normalize(card.dataset.query ?? '').includes(q)) ||
               (tier && tier !== card.dataset.tier) ||
-              (region && region !== card.dataset.region)
+              (region && region !== card.dataset.region) ||
+              ['platform', 'period', 'delivery', 'stock'].some(
+                (key) => option(key) && option(key) !== card.dataset[key]
+              )
             );
             if (!card.hidden) count++;
             card.parentElement?.append(card);
@@ -170,9 +223,27 @@ const regions = [...new Set(shopItems.flatMap(({ region }) => (region ? [region]
           visible += count;
         }
         if (output) output.value = visible ? `${visible} 款符合筛选` : '没有匹配商品；请尝试清除筛选。';
+        // Preserve only options from a fixed select list. Never persist free-form search text.
+        const url = new URL(window.location.href);
+        for (const select of filters) {
+          if (select.value === select.options[0].value) url.searchParams.delete(select.name);
+          else url.searchParams.set(select.name, select.value);
+        }
+        if (url.href !== window.location.href) history.replaceState(history.state, '', url);
       };
       const { signal } = this.controller;
       form.addEventListener('input', render, { signal });
+      if (catalog) {
+        form.addEventListener('reset', () => queueMicrotask(render), { signal });
+        window.addEventListener(
+          'popstate',
+          () => {
+            restoreFilters();
+            render();
+          },
+          { signal }
+        );
+      }
       form.addEventListener(
         'submit',
         (event) => {

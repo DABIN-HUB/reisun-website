@@ -3,7 +3,14 @@ import ShopPurchase from './ShopPurchase.astro';
 import ShopTierMark from './ShopTierMark.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
 import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
-import { observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
+import {
+  observedDay,
+  priceText,
+  shopDelivery,
+  shopPeriod,
+  shopPlatform,
+  type PublicShopItem,
+} from '~/utils/catalog/shop-view';
 
 interface Props {
   item: PublicShopItem;
@@ -26,6 +33,10 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
   data-shop-card
   data-region={item.region ?? ''}
   data-tier={item.tier}
+  data-platform={shopPlatform(item)}
+  data-period={shopPeriod(item)}
+  data-delivery={shopDelivery(item)}
+  data-stock={item.stockStatus}
   data-price={item.priceMinor}
   data-query={`${item.displayName} ${item.categoryLabel} ${item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : ''}`}
 >
@@ -42,7 +53,7 @@ const identity = [item.region, item.credits ? `${item.credits} 点` : item.durat
   </div>
   {
     (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
-      <a href={item.detailHref} class="shop-card-details">
+      <a href={item.detailHref} class="shop-card-details" data-stellar-event="product_detail_click">
         查看详情<span class="sr-only">：{item.displayName}</span>
       </a>
     )

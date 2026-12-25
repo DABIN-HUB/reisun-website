@@ -1,0 +1,52 @@
+---
+import { topicDecisions } from '~/data/catalog/topic-decisions';
+
+interface Props {
+  slug: string;
+}
+const sections = topicDecisions[Astro.props.slug] ?? [];
+---
+
+{
+  sections.map(({ id, title, answer, table, next }) => (
+    <section id={id} class="stellar-prose mt-8" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{title}</h2>
+      <p>{answer}</p>
+      {table && (
+        <div class="stellar-table-scroll" role="region" aria-label={title} tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th scope="col">{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map(([label, ...cells]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map((cell) => (
+                    <td>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {next && (
+        <p>
+          <a href={next.href} rel={next.href.startsWith('https://') ? 'noreferrer' : undefined}>
+            {next.label}
+          </a>
+        </p>
+      )}
+    </section>
+  ))
+}
+<style>
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+</style>

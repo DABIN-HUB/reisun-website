@@ -4,9 +4,11 @@ import ShopLink from './ShopLink.astro';
 import ShopControls from './ShopControls.astro';
 import ShopPriceNotice from './ShopPriceNotice.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
+import { priceFreshness } from '~/utils/catalog/shop-freshness';
+import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
 import {
   featuredItems as featuredCandidates,
+  preferredShopItems,
   observedAt,
   referenceRange,
   rangeText,
@@ -21,7 +23,7 @@ interface Props {
 const { featured = false } = Astro.props;
 const now = new Date(BUILD_AT);
 const age = priceFreshness(observedAt, now);
-const featuredItems = featuredCandidates.filter((item) => !shopQuoteExpired(item.priceValidUntil, now));
+const featuredItems = preferredShopItems(featuredCandidates, now, verifiedShopLink);
 const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
   const range = referenceRange(
     items.filter((item) => item.tier === tier),
