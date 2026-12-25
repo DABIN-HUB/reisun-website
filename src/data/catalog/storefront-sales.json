@@ -1,7 +1,7 @@
 {
   "source": "https://www.16688.com.cn/shop/S777854",
-  "observedAt": "2026-12-25T12:26:00.000Z",
-  "validUntil": "2026-12-26T12:26:00.000Z",
+  "observedAt": "2026-12-25T22:51:58.032Z",
+  "validUntil": "2026-12-26T22:51:58.032Z",
   "items": [
     {
       "id": "plus-ph-account",
@@ -169,7 +169,7 @@
       "eligibility": "paid",
       "condition": "适用埃及、菲律宾、智利、美国、瑞典的正价付费会员；非月卡，不适用免费账号。",
       "priceMinor": 7155,
-      "availability": "IN_STOCK",
+      "availability": "OUT_OF_STOCK",
       "legacyIds": ["sc-10"]
     },
     {
@@ -219,9 +219,9 @@
       "points": null,
       "delivery": "iOS 渠道",
       "eligibility": "standard",
-      "condition": "仅个人免费账号；不能覆盖已有 Pro；附加权益以账号实际资格为准。",
-      "priceMinor": 9460,
-      "availability": "UNKNOWN",
+      "condition": "仅个人免费账号，不能覆盖已有 Pro；曾掉订阅的账号不建议购买，购买前请确认账号的 Antigravity 使用资格。",
+      "priceMinor": 9515,
+      "availability": "IN_STOCK",
       "legacyIds": []
     },
     {
@@ -249,7 +249,7 @@
       "eligibility": "standard",
       "condition": "仅免费账号；不可用于覆盖现有订阅。",
       "priceMinor": 65720,
-      "availability": "UNKNOWN",
+      "availability": "IN_STOCK",
       "legacyIds": []
     },
     {
