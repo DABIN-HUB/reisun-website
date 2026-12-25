@@ -63,6 +63,7 @@ const source = providerSources[page.source];
     <h1>{page.title}</h1>
     <p class="stellar-lead" id={isPlus ? 'plus-start' : undefined}>
       {page.answer}
+      {isPlus && ' 选择 ChatGPT Plus 代充前，先确认会员会开到哪个账号、由谁收款，以及未交付时向谁申请退款。'}
       {
         range && (
           <>
@@ -96,8 +97,8 @@ const source = providerSources[page.source];
       {
         isPlus && (
           <p>
-            比较一个月的 Plus
-            代充价格时，先把周期、地区和交付方式对齐，再分开看订阅标价、服务费和实际结算总额；服务费或售后范围未列明的，不按同口径判断谁更便宜。
+            比较 ChatGPT Plus
+            充值价格时，先把订阅周期、地区和交付方式对齐，再分开看标价、服务费和实际结算总额。仅限首充、优惠或续费的记录单列；费用或售后范围不清楚时，不判断哪一种更便宜。
           </p>
         )
       }

@@ -136,7 +136,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'codex-credit-spec',
       title: 'Codex Credits 从哪里买，最少可以买多少？',
       answer:
-        '在本人账号的用量设置看是否有加购入口，再记录最小可买规格、积分数和结算金额。外部商品此前记录的 250 或 500 点只是对应规格，不证明官方最低量。若卖家交付的是另一个账号，不能当作给本人账号加积分；未确认积分归属不付款。',
+        'Codex 积分购买前，先看套餐额度何时恢复，再在本人账号的用量设置核对最小可买规格、结算金额和期限。外部商品此前记录的 250 或 500 点只是对应规格，不证明官方最低量，也不是 API 余额。若卖家交付的是另一个账号，不能当作给本人账号加积分；未确认积分归属不付款。',
     },
     {
       id: 'codex-credit-duration',
@@ -162,7 +162,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'gemini-pro-eligibility',
       title: 'Gemini Pro 订阅前，认准 Google AI Pro',
       answer:
-        'Gemini 是产品和模型名称，Google AI Pro 是订阅方案。先在 Google One 用本人账号核对可订计划、当期价格、地区、账户类型及已有订阅，开通后回原账号核对方案状态和下次付款。第三方代充不能替代资格验证。',
+        '看到 Gemini Pro 代充报价时，先分清 Gemini 产品和模型与 Google AI Pro 订阅。用本人账号在 Google One 核对可订方案、当期价格、地区、账号类型和已有订阅，并在付款前确认有效期及试用结束后是否扣款。开通后回原账号核对方案状态和下次付款；第三方代充不能替代资格验证。',
       next: { href: '/ai/gemini-ultra#ultra-family', label: '查看 Ultra 权益与家庭成员条件' },
     },
     {
