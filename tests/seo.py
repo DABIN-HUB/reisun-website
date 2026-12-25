@@ -280,8 +280,10 @@ def check(root, production):
     # only when a matching, current evidence record is added for a stable catalog ID.
     assert json.loads((DATA / 'shop-link-evidence.json').read_bytes()) == []
     assert direct == []
-    assert fallback == ['https://www.16688.com.cn/shop/S777854'] * 35
-    assert directory.pending_purchase_cards == directory.purchasable_cards
+    assert fallback == []
+    assert directory.purchasable_cards == set()
+    assert directory.pending_purchase_cards == directory.prices.keys() - directory.sold_out_cards
+    assert 'https://www.16688.com.cn/shop/S777854' in directory.links
     raw = json.loads((DATA / 'shop-snapshot.json').read_text(encoding='utf-8'))
     source_items = {(category['id'], item['name']): item for category in raw['categories'] for item in category['products']}
     mapping = json.loads((DATA / 'shop-presentation.json').read_text(encoding='utf-8'))
@@ -310,6 +312,7 @@ def check(root, production):
         assert set(item) == set(schema['$defs']['item']['required']), ident
         assert item['detailUrl'] == f'{ORIGIN}/ai/products#item-{ident}' and f'item-{ident}' in directory.ids, ident
         assert item['verifiedAt'] == raw['observedAt'] and item['currency'] == 'CNY', ident
+        assert item['recordType'] == 'HISTORICAL', ident
     history = json.loads((root / 'ai/data/history/prices.json').read_bytes())
     assert history['dataVersion'] == catalog['dataVersion']
     assert len(history['items']) == len(expected_amounts)

@@ -1,5 +1,6 @@
 import { shopHistory } from './shop-history.ts';
 import { shopItems, type PublicShopItem, type Tier } from './shop-view.ts';
+import { verifiedShopLink } from './shop-link-evidence.ts';
 
 export const publicDataVersion = 1;
 const origin = 'https://www.reisun.cn';
@@ -77,7 +78,7 @@ export function publicCatalog(now: Date) {
     priceValidUntil: item.priceValidUntil ?? null,
     detailUrl: detailUrl(item),
     sourceType: 'THIRD_PARTY_QUOTE',
-    recordType: 'REFERENCE',
+    recordType: verifiedShopLink(item, now) ? 'REFERENCE' : 'HISTORICAL',
     source,
     dataVersion: publicDataVersion,
   }));

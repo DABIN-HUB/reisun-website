@@ -1,5 +1,4 @@
 ---
-import { SHOP_URL } from '~/utils/catalog/links';
 import type { PublicShopItem } from '~/utils/catalog/shop-view';
 import { BUILD_AT } from 'virtual:stellar-build';
 import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
@@ -12,19 +11,18 @@ const direct = verifiedShopLink(item, new Date(BUILD_AT));
     <span data-shop-soldout>已下架</span>
   ) : item.stockStatus === 'OUT_OF_STOCK' ? (
     <span data-shop-soldout>上次查询时缺货</span>
+  ) : direct ? (
+    <a
+      class="stellar-button"
+      href={direct}
+      rel="nofollow noreferrer"
+      data-astro-reload
+      data-purchase="detail"
+      data-stellar-event="product_purchase_click"
+    >
+      去购买
+    </a>
   ) : (
-    <>
-      <a
-        class:list={['stellar-button', !direct && 'secondary']}
-        href={direct || SHOP_URL}
-        rel="nofollow noreferrer"
-        data-astro-reload
-        data-purchase={direct ? 'detail' : 'store'}
-        data-stellar-event={direct ? 'product_purchase_click' : 'store_entry_click'}
-      >
-        {direct ? '去购买' : '前往商城选购'}
-      </a>
-      {!direct && <small data-shop-link-status="pending">商品直达待核验</small>}
-    </>
+    <small data-shop-link-status="pending">当前库存与商品直达待核验</small>
   )
 }

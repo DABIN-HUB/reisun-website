@@ -4,13 +4,10 @@ import ShopLink from './ShopLink.astro';
 import ShopControls from './ShopControls.astro';
 import ShopPriceNotice from './ShopPriceNotice.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { priceFreshness } from '~/utils/catalog/shop-freshness';
-import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
+import { currentShopRange, verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
 import {
   featuredItems as featuredCandidates,
   preferredShopItems,
-  observedAt,
-  referenceRange,
   rangeText,
   shopCategories as categories,
   shopItems as items,
@@ -22,10 +19,16 @@ interface Props {
 }
 const { featured = false } = Astro.props;
 const now = new Date(BUILD_AT);
-const age = priceFreshness(observedAt, now);
-const featuredItems = preferredShopItems(featuredCandidates, now, verifiedShopLink);
+const featuredItems = preferredShopItems(
+  featuredCandidates.filter((item) => verifiedShopLink(item, now)),
+  now,
+  verifiedShopLink
+);
+const archivedFeatured = featured
+  ? featuredCandidates.filter((item) => !featuredItems.some(({ id }) => id === item.id))
+  : [];
 const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
-  const range = referenceRange(
+  const range = currentShopRange(
     items.filter((item) => item.tier === tier),
     now
   );
@@ -35,13 +38,13 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
 
 <stellar-shop-browser class="shop-catalog">
   <p class="shop-caption">
-    {items.length} 款商品 · {categories.length} 个分类
+    {items.length} 条商品记录 · {categories.length} 个分类
   </p>
   <ShopPriceNotice conditions />
   {
-    featured && !age.recommend ? (
-      <p class="stellar-panel">
-        这批报价距核对日已有 {age.days} 天，暂不作为首页推荐。你仍可在目录查看全部记录，或到购买页确认最新价格。
+    featured && !featuredItems.length ? (
+      <p class="stellar-panel" data-price-age="historical">
+        暂无同时核实价格、库存和单品链接的首页推荐。可查阅商品历史记录，或直接到外部店铺核对当前列表。
       </p>
     ) : featured ? (
       <ul class="shop-grid" aria-label="首批商品">
@@ -74,7 +77,8 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
         ))}
         <details class="stellar-panel mt-4">
           <summary>按套餐查看月卡参考价区间</summary>
-          <p>按期限明确、上次查询未记录缺货的月卡计算；优惠和限定续费另列。库存和购买资格以购买页为准。</p>
+          <p>只汇总核实价格、库存和单品链接的月卡，优惠和限定续费另列。</p>
+          {!summaries.length && <p>暂无满足上述条件的月卡报价。下列历史记录不计入当前区间。</p>}
           <ul>
             {summaries.map(({ label, range }) => (
               <li>
@@ -84,6 +88,21 @@ const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
           </ul>
         </details>
       </>
+    )
+  }
+
+  {
+    archivedFeatured.length > 0 && (
+      <div class="stellar-panel mt-4">
+        <p>原首页商品的历史记录：</p>
+        <ul class="stellar-chips">
+          {archivedFeatured.map((item) => (
+            <li id={`item-${item.id}`}>
+              <a href={item.detailHref}>{item.displayName}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
     )
   }
 

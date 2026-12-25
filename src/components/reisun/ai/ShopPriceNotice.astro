@@ -12,7 +12,7 @@ const { status, label } = priceFreshness(observedAt, new Date(BUILD_AT));
 
 <p class="stellar-note shop-price-notice" data-price-age={status}>
   <strong>{label}</strong>：<time datetime={observedAt}>{observedDay}</time
-  >（北京时间核对）。这是带日期的价格记录，不是实时报价；价格与库存以购买页为准。{
+  >（北京时间核对）。未核实当前报价与库存的条目只作历史参考，外部店铺的目录不证明某一款有货。{
     conditions && ' 未列出的订阅期限、适用地区及账号开通条件，请在购买前确认。'
   }
 </p>

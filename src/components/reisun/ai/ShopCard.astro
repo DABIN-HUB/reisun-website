@@ -3,6 +3,7 @@ import ShopPurchase from './ShopPurchase.astro';
 import ShopTierMark from './ShopTierMark.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
 import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
+import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
 import {
   observedDay,
   priceText,
@@ -20,7 +21,9 @@ const { item, showCategory = false } = Astro.props;
 const now = new Date(BUILD_AT);
 const { status, label } = shopQuoteExpired(item.priceValidUntil, now)
   ? { status: 'historical', label: '报价已过期 · 历史参考' }
-  : priceFreshness(item.observedAt, now);
+  : verifiedShopLink(item, now)
+    ? priceFreshness(item.observedAt, now)
+    : { status: 'historical', label: '历史参考价 · 当前报价未核实' };
 const limited = ['discount', 'new', 'expired', 'active'].includes(item.eligibility);
 const identity = [item.region, item.credits ? `${item.credits} 点` : item.duration, item.delivery]
   .filter(Boolean)

@@ -13,7 +13,8 @@ import PlusPurchaseChecks from '~/components/reisun/ai/PlusPurchaseChecks.astro'
 import MonthlyPriceOverview from '~/components/reisun/ai/MonthlyPriceOverview.astro';
 import TopicDecisions from '~/components/reisun/ai/TopicDecisions.astro';
 import { landingItems, landings, providerCheckedOn, providerSources } from '~/utils/catalog/shop-landings';
-import { observedAt, observedDay, priceText, referenceRange, rangeText } from '~/utils/catalog/shop-view';
+import { observedAt, observedDay, priceText, rangeText } from '~/utils/catalog/shop-view';
+import { currentShopRange } from '~/utils/catalog/shop-link-evidence';
 import { SHOP_URL } from '~/utils/catalog/links';
 
 export function getStaticPaths() {
@@ -25,7 +26,7 @@ const items = landingItems(page);
 const featured = items.filter(({ eligibility }) => ['standard', 'unknown'].includes(eligibility));
 const restricted = items.filter(({ eligibility }) => !['standard', 'unknown'].includes(eligibility));
 const showRange = page.tiers.length === 1 && page.slug !== 'codex-credits';
-const range = showRange ? referenceRange(featured, new Date(BUILD_AT)) : null;
+const range = showRange ? currentShopRange(featured, new Date(BUILD_AT)) : null;
 const [points250, points500] =
   page.slug === 'codex-credits'
     ? [250, 500].map((credits) =>
@@ -94,6 +95,7 @@ const source = providerSources[page.source];
     </section>
     <section class="stellar-section" id="topic-prices">
       <h2>{page.nav} 参考价格及购买条件</h2>
+      {showRange && featured.length > 0 && !range && <p>暂无可汇总的已核实月卡报价；下表保留历史参考价与购买条件。</p>}
       {
         isPlus && (
           <p>

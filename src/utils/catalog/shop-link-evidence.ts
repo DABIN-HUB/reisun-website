@@ -4,7 +4,7 @@ import { SHOP_URL, checkDetailLink } from './links.ts';
 import { timestamp } from './schema.ts';
 import { shopItemId } from './shop-snapshot.ts';
 import { priceFreshness, shopQuoteExpired } from './shop-freshness.ts';
-import { shopItems, type PublicShopItem } from './shop-view.ts';
+import { referenceRange, shopItems, type PublicShopItem } from './shop-view.ts';
 
 const boundedLabel = z.string().trim().min(1).max(400);
 const evidenceSchema = z.strictObject({
@@ -44,6 +44,7 @@ export function verifiedShopLink(item: PublicShopItem, now: Date): string | unde
   const row = byItem.get(item.id);
   if (
     !row ||
+    item.purchaseBlocked ||
     (item.externalId !== undefined && row.externalId !== item.externalId) ||
     (item.purchaseUrl !== undefined && row.targetUrl !== item.purchaseUrl) ||
     row.name !== item.originalName ||
@@ -66,3 +67,9 @@ export function verifiedShopLink(item: PublicShopItem, now: Date): string | unde
   }
   return row.targetUrl;
 }
+
+export const currentShopRange = (items: readonly PublicShopItem[], now: Date) =>
+  referenceRange(
+    items.filter((item) => verifiedShopLink(item, now)),
+    now
+  );

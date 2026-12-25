@@ -1,15 +1,8 @@
 ---
 import { BUILD_AT } from 'virtual:stellar-build';
-import {
-  observedAt,
-  observedDay,
-  referenceRange,
-  rangeText,
-  shopItems,
-  tierLabels,
-  type Tier,
-} from '~/utils/catalog/shop-view';
+import { observedAt, observedDay, rangeText, shopItems, tierLabels, type Tier } from '~/utils/catalog/shop-view';
 import { providerSources } from '~/utils/catalog/shop-landings';
+import { currentShopRange } from '~/utils/catalog/shop-link-evidence';
 
 const tiers: { tier: Tier; official: string; detail: string }[] = [
   { tier: 'go', official: '地区报价；从账号可选方案核对', detail: '/ai/chatgpt-go' },
@@ -20,7 +13,7 @@ const tiers: { tier: Tier; official: string; detail: string }[] = [
 ];
 const rows = tiers.map((row) => ({
   ...row,
-  range: referenceRange(
+  range: currentShopRange(
     shopItems.filter((item) => item.tier === row.tier),
     new Date(BUILD_AT)
   ),

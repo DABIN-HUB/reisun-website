@@ -5,8 +5,9 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
 import { shopItems, priceText, unrestrictedMonth } from '~/utils/catalog/shop-view';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
+import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
 const now = new Date(BUILD_AT);
-const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
+const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verifiedShopLink(item, now));
 ---
 
 <AiLayout
@@ -28,6 +29,7 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now));
       用量，生成分享链接或嵌入代码。
     </p>
     <stellar-cost>
+      {!monthly.length && <p>暂无可预填的已核实月价，可输入你在结算页看到的金额。</p>}
       <form class="stellar-panel stellar-form" hidden novalidate>
         <label
           >套餐 A 参考价<select name="preset"
