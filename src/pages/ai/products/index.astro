@@ -1,118 +1,113 @@
 ---
+import { BUILD_AT } from 'virtual:stellar-build';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
-import PlanRows from '~/components/reisun/ai/PlanRows.astro';
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import { observedAt, observedDay, shopCategories, shopPlatform } from '~/utils/catalog/shop-view';
-import Filters from '~/components/reisun/ai/Filters.astro';
-import { categories, products } from '~/utils/catalog/site';
+import { shopItems } from '~/utils/catalog/shop-view';
+import { saleCatalog } from '~/utils/catalog/sales';
 
+const at = new Date(BUILD_AT);
+const items = saleCatalog(at, {
+  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
+});
 const current = new URL('/ai/products', Astro.site).href;
-const items = shopCategories.flatMap((category) => category.items);
-const platforms = [...new Set(items.map(shopPlatform))];
+const schemaItems = saleCatalog(at);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'ChatGPT 与 AI 会员充值价格表',
-  numberOfItems: items.length,
-  itemListElement: items.map((item, index) => ({
+  numberOfItems: schemaItems.length,
+  itemListElement: schemaItems.map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    name: item.displayName,
-    url: `${current}#item-${item.id}`,
+    name: item.title,
+    url: `${current}#sale-${item.id}`,
   })),
 };
 ---
 
 <AiLayout
   title="AI 会员价格表：ChatGPT、Codex 与 Gemini 商品目录"
-  description="按平台、地区、周期、库存记录和交付方式找 AI 会员参考报价。区分卡密发出、实际开通与外部购买去向。"
+  description="按平台、地区、规格和交付方式查找 ChatGPT、Codex 与 Gemini 商品，了解购买条件及卡密兑换和到账的区别。"
   index
 >
   <StructuredData slot="head" schema={schema} />
-  <section class="stellar-wrap stellar-section">
+  <section class="stellar-wrap directory">
     <AiBreadcrumb items={[{ text: '商品目录' }]} />
-    <h1>AI 会员价格表与商品目录</h1>
-    <section id="catalog-pricing" class="stellar-prose mt-4">
-      <h2>当前能查到哪些报价？</h2>
-      <p>
-        按平台、地区和周期比较 ChatGPT 充值商品与 Gemini
-        会员价格。先排除资格不符的条目；核价日、周期和交付方式相同的价格才适合直接比较。
-      </p>
-      <div class="stellar-table-scroll" role="region" tabindex="0" aria-label="商品报价目录概览">
-        <table>
-          <caption
-            >参考报价记录：<time datetime={observedAt}>{observedDay}</time
-            >（北京时间）；不是当前库存或最终结算价。</caption
-          >
-          <thead
-            ><tr><th scope="col">平台</th><th scope="col">有日期的记录数</th><th scope="col">其中上次缺货或下架</th></tr
-            ></thead
-          >
-          <tbody
-            >{
-              platforms.map((platform) => {
-                const group = items.filter((item) => shopPlatform(item) === platform);
-                return (
-                  <tr>
-                    <>
-                      <th scope="row">{platform}</th>
-                      <td>{group.length}</td>
-                      <td>
-                        {
-                          group.filter(
-                            ({ stockStatus }) => stockStatus === 'OUT_OF_STOCK' || stockStatus === 'DISCONTINUED'
-                          ).length
-                        }
-                      </td>
-                    </>
-                  </tr>
-                );
-              })
-            }</tbody
-          >
-        </table>
-      </div>
-    </section>
-    <nav class="stellar-actions" aria-label="商品目录快捷入口">
-      <a class="stellar-button secondary" href="/ai/tools/compare">比较套餐</a>
-      <a class="stellar-button secondary" href="/ai#shop-products">返回首页精选</a>
-    </nav>
-    <ShopCatalog />
-    <section id="catalog-delivery" class="stellar-prose mt-8">
+    <header id="catalog-pricing">
+      <h1>AI 会员价格表与商品目录</h1>
+      <p>按套餐、地区或规格找商品。点击购买前往店铺，地区与规格在店内选择。</p>
+    </header>
+    <ShopCatalog {items} legacyItems={shopItems} directory />
+    <section id="catalog-delivery" class="directory-help">
       <h2>付款后收到卡密，就算开通了吗？</h2>
-      <p>
-        ChatGPT Plus
-        自动发货可能只指卖家发出卡密（CDK），不代表兑换成功，也不代表会员到账。下单前分别核对预计发码时间、兑换条件和权益生效时间；没有写明时，不能推定自动发货或具体到账时限。
-      </p>
-      <p><a href="/ai/guides/arrival-support#payment-cases">按发码、兑换和到账状态排查</a>。</p>
-      <p><a href="/ai/about#pricing-origin">了解商城报价日期、库存口径和纠错方式</a>。</p>
+      <p>发码、兑换和权益到账是三件事。下单前分别查看预计发码时间、兑换条件以及权益生效时间。</p>
+      <a href="/ai/guides/arrival-support#payment-cases">按发码、兑换和到账状态排查</a>
     </section>
-    <section id="catalog-code-expiry" class="stellar-prose mt-6">
+    <section id="catalog-code-expiry" class="directory-help">
       <h2>卡密可以先买，下个月再用吗？</h2>
-      <p>
-        先核对最迟兑换日、会员起算日和售后起算日，这三项不一定相同。标为一个月的是权益期限，不是卡密有效期；商品没有写清兑换截止日期时，不能把它当作可囤卡的承诺。
-      </p>
+      <p>标为一个月的是会员期，不是卡密有效期。先看最迟兑换日、会员起算日和售后起算日。</p>
     </section>
-    {
-      categories.length > 0 && (
-        <ul class="stellar-chips">
-          {categories.map((item) => (
-            <li>
-              <a href={`/ai/categories/${item.slug}`}>{item.label}</a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    {
-      products.length > 0 && (
-        <stellar-filters>
-          <Filters />
-          <PlanRows products={products} interactive />
-        </stellar-filters>
-      )
-    }
+    <nav class="directory-links" aria-label="商品目录快捷入口">
+      <a href="/ai/tools/compare">比较套餐</a>
+      <a href="/ai/tools/choose">帮我选套餐</a>
+      <a href="/ai/about#pricing-origin">价格来源与交易责任</a>
+      <a href="/ai#shop-products">返回首页精选</a>
+    </nav>
   </section>
 </AiLayout>
+
+<style>
+  .directory {
+    width: min(calc(100% - 4rem), 76rem);
+    padding-block: 1rem 3.5rem;
+  }
+  .directory header {
+    margin-block: 0.75rem 1.2rem;
+  }
+  .directory h1 {
+    font-size: clamp(2rem, 3.4vw, 3.05rem);
+    letter-spacing: -0.035em;
+  }
+  header p {
+    margin-top: 0.4rem;
+    color: #475467;
+  }
+  [id] {
+    scroll-margin-top: 5.75rem;
+  }
+  .directory-help {
+    max-width: 48rem;
+    margin-block-start: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #e4e9f2;
+  }
+  .directory-help h2 {
+    font-size: clamp(1.12rem, 2vw, 1.35rem);
+    margin-bottom: 0.35rem;
+  }
+  .directory-help :is(p, a),
+  .directory-links {
+    font-size: 0.94rem;
+  }
+  .directory-help a,
+  .directory-links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: #0050c9;
+    text-decoration: underline;
+  }
+  .directory-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    margin-block-start: 0.75rem;
+  }
+  @media (max-width: 640px) {
+    .directory {
+      width: calc(100% - 2.25rem);
+    }
+  }
+</style>

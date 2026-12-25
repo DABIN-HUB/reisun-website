@@ -1,35 +1,32 @@
 ---
-import Layout from '~/layouts/PageLayout.astro';
-import { Icon } from 'astro-icon/components';
-import StructuredData from '~/components/common/StructuredData.astro';
 import { Image } from 'astro:assets';
-import ShowcaseHero from '~/components/reisun/ShowcaseHero.astro';
-import javaCrystal from '~/assets/commercial/enterprise.webp';
-import iotCrystal from '~/assets/commercial/iot.webp';
-import integrationCrystal from '~/assets/commercial/integration.webp';
-import SystemPreview from '~/components/reisun/SystemPreview.astro';
-import ServiceScenario from '~/components/reisun/ServiceScenario.astro';
-import Process from '~/components/reisun/Process.astro';
-import CTA from '~/components/reisun/CTA.astro';
-import BlogGrid from '~/components/blog/Grid.astro';
-import { services } from '~/data/services';
-import { solutions } from '~/data/solutions';
-import { cases } from '~/data/cases';
-import { findLatestPosts } from '~/utils/blog';
 import { SITE, I18N, METADATA } from 'astrowind:config';
+import Layout from '~/layouts/PageLayout.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import Frame from '~/components/corporate/Frame.astro';
+import Cooperate from '~/components/corporate/Cooperate.astro';
+import CaseVisual from '~/components/corporate/CaseVisual.astro';
+import ListItem from '~/components/blog/ListItem.astro';
+import factory from '~/assets/commercial/factory.webp';
+import factorySmall from '~/assets/commercial/factory-800.webp';
+import consoleArt from '~/assets/commercial/console.webp';
+import consoleSmall from '~/assets/commercial/console-800.webp';
+import enterprise from '~/assets/commercial/enterprise.webp';
+import iot from '~/assets/commercial/iot.webp';
+import integration from '~/assets/commercial/integration.webp';
 import { brand } from '~/data/brand';
+import { cases } from '~/data/cases';
+import { services } from '~/data/services';
+import { findLatestPosts } from '~/utils/blog';
+import { getBlogPermalink } from '~/utils/permalinks';
 
 const posts = await findLatestPosts({ count: 3 });
-const featuredSolution = solutions[0];
-const serviceArt = new Map([
-  ['java-enterprise', javaCrystal],
-  ['industrial-iot', iotCrystal],
-  ['data-integration', integrationCrystal],
-]);
-const homeServices = [
-  ...services.filter(({ id }) => serviceArt.has(id)),
-  ...services.filter(({ id }) => !serviceArt.has(id)),
-];
+const project = cases[0];
+const examples = [
+  { id: 'java-enterprise', art: enterprise, description: '围绕业务规则、审批和权限，定制企业应用。' },
+  { id: 'industrial-iot', art: iot, description: '连接设备与数据看板，让点位、状态和告警有据可查。' },
+  { id: 'data-integration', art: integration, description: '梳理接口与数据口径，连接原本分散的系统。' },
+].map((item) => ({ ...item, title: services.find((service) => service.id === item.id)?.title ?? item.id }));
 const metadata = {
   robots: { index: true },
   title: '小斌opc｜Java 软件定制开发与工业数据采集',
@@ -48,823 +45,248 @@ const websiteSchema = {
 
 <Layout metadata={metadata}>
   <StructuredData slot="head" schema={websiteSchema} />
-  <ShowcaseHero variant="home">
-    <div class="home-opening">
-      <p class="home-eyebrow" lang="en">REISUN / SOFTWARE STUDIO</p>
-      <p class="showcase-display"><span>让设备开口，</span><span>让数据说话。</span></p>
-      <p class="showcase-deck">企业软件定制、工业数据采集与系统集成</p>
-      <h1 id="showcase-heading">专业软件定制开发，<wbr /> 让技术真正服务业务</h1>
-      <div class="showcase-actions" role="group" aria-label="项目快捷入口">
-        <a href="/cases" class="showcase-primary">查看案例</a>
-        <a href="/contact" class="showcase-link">聊聊项目 <span aria-hidden="true">›</span></a>
-      </div>
-    </div>
-  </ShowcaseHero>
-
-  <section class="rs-section home-services" id="services" data-crystal-reveal>
-    <div class="rs-container">
-      <div class="rs-section-heading">
-        <div>
-          <h2 class="home-services-label">开发服务</h2>
-        </div><a class="rs-link" href="/services">全部服务 <Icon name="tabler:arrow-up-right" /></a>
-      </div>
-      <div class="service-grid">
-        {
-          homeServices.map((service) => {
-            const art = serviceArt.get(service.id);
-            return (
-              <article class:list={['home-service', { 'with-crystal': art }]}>
-                <div class="service-icon">
-                  {art ? (
-                    <Image
-                      src={art}
-                      width={205}
-                      widths={[120, 205, 340]}
-                      sizes="(max-width: 767px) 100px, 190px"
-                      format="webp"
-                      alt=""
-                      loading="lazy"
-                    />
-                  ) : (
-                    <Icon name={service.icon} />
-                  )}
-                </div>
-                <h3>
-                  <a href={`/services#${service.id}`}>
-                    <span>
-                      {service.title.endsWith('系统集成') ? (
-                        <>
-                          {service.title.slice(0, -'系统集成'.length)}
-                          <wbr />
-                          <span class="service-title-group">系统集成</span>
-                        </>
-                      ) : (
-                        service.title
-                      )}
-                    </span>
-                    <Icon name="tabler:chevron-right" aria-hidden="true" />
-                  </a>
-                </h3>
-                <p>{service.summary}</p>
-              </article>
-            );
-          })
-        }
-      </div>
-      <div class="service-context">
-        <h2>
-          <span class="rs-heading-phrase">从业务需求出发，</span><wbr /><span class="rs-heading-phrase"
-            >构建合适的软件</span
-          >
-        </h2><p>流程靠表格接力、设备数据难汇集，或系统之间信息不通？从具体问题找到开发方向。</p>
-        <a class="rs-link" href="/services">了解开发服务 <Icon name="tabler:arrow-up-right" /></a>
-      </div>
-    </div>
-  </section>
-
-  <div class="home-intro">
-    <div class="rs-container">
-      <div>
-        <p class="intro-label">软件定制开发与企业数字化</p>
-        <p>面向企业 Java 应用与工业数据采集需求。<br />从业务流程、设备点位到系统接口，先明确范围，再讨论实现。</p>
-        <p>从设备数据到业务价值，一条清晰的技术路径。</p>
-        <a href="/contact" class="showcase-link">了解合作方式</a>
-      </div>
-      <div>
-        <p class="intro-label">小斌opc · 软件开发与技术服务</p>
-        <p>Java 企业应用 / 工业物联网 / ERP·OA / 微信小程序</p>
-        <ul><li>围绕业务设计</li><li>重视系统可靠性</li><li>关注持续演进</li></ul>
-      </div>
-    </div>
-  </div>
-
-  <section class="rs-section home-solutions" data-crystal-reveal>
-    <div class="rs-container">
-      <div class="rs-section-heading">
-        <div>
-          <h2>
-            <span class="rs-heading-phrase">从业务问题，</span><wbr /><span class="rs-heading-phrase"
-              >梳理系统的协作关系</span
+  <Frame>
+    <section class="corp-band home-hero" aria-labelledby="showcase-heading">
+      <div class="corp-width home-hero-layout">
+        <div class="home-copy">
+          <h1 id="showcase-heading">让设备开口，让数据说话。</h1>
+          <p>企业软件定制、工业数据采集与系统集成</p>
+          <div class="corp-actions">
+            <a class="corp-button" href="/cases">查看案例</a><a class="corp-link" href="/contact"
+              >聊聊项目 <span aria-hidden="true">↗</span></a
             >
-          </h2><p>围绕设备点位、业务单据和移动操作，展示可讨论的分层设计与接入条件。</p>
-        </div><a class="rs-link" href="/solutions">浏览解决方案 <Icon name="tabler:arrow-up-right" /></a>
-      </div>
-      <div class="solution-layout">
-        <div class="featured-solution">
-          <span class="solution-label">重点场景 · 工业物联网</span><h3>{featuredSolution.title}</h3><p>
-            {featuredSolution.summary}
-          </p><ServiceScenario variant="industrial" compact /><a
-            class="rs-link"
-            href={`/solutions/${featuredSolution.id}`}>探索设备数据方案 <Icon name="tabler:chevron-right" /></a
-          >
+          </div>
         </div>
-        <div class="solution-list">
-          {
-            solutions.slice(1).map((solution) => (
-              <article>
+        <figure class="home-visual">
+          <img
+            class="home-factory"
+            src={factory.src}
+            srcset={`${factorySmall.src} ${factorySmall.width}w, ${factory.src} ${factory.width}w`}
+            sizes="(max-width: 720px) calc(100vw - 38px), (max-width: 1360px) 58vw, 730px"
+            width={factory.width}
+            height={factory.height}
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+          />
+          <div class="home-console">
+            <img
+              src={consoleArt.src}
+              srcset={`${consoleSmall.src} ${consoleSmall.width}w, ${consoleArt.src} ${consoleArt.width}w`}
+              sizes="(max-width: 720px) 65vw, 450px"
+              width={consoleArt.width}
+              height={consoleArt.height}
+              alt="工业数据采集工作台"
+              decoding="async"
+            />
+          </div>
+          <figcaption>概念演示 · 数据仅作示意</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="services" class="corp-width corp-section" aria-labelledby="home-services-heading">
+      <div class="corp-spread home-section-heading">
+        <h2 id="home-services-heading">开发服务</h2><a class="corp-link" href="/services"
+          >全部服务 <span aria-hidden="true">↗</span></a
+        >
+      </div>
+      <div class="corp-grid3 home-services-grid">
+        {
+          examples.map(({ id, title, description, art }) => (
+            <article>
+              <Image src={art} widths={[120, 220, 340]} sizes="(max-width: 720px) 108px, 185px" alt="" loading="lazy" />
+              <div>
                 <>
-                  <span class="solution-symbol" aria-hidden="true">
-                    <Icon
-                      name={
-                        solution.variant === 'enterprise'
-                          ? 'tabler:building-factory-2'
-                          : solution.variant === 'contract'
-                            ? 'tabler:file-description'
-                            : 'tabler:device-mobile'
-                      }
-                    />
-                  </span>
-                  <div>
-                    <>
-                      <h3>
-                        <a href={`/solutions/${solution.id}`}>
-                          {solution.title}
-                          <Icon name="tabler:arrow-up-right" aria-hidden="true" />
-                        </a>
-                      </h3>
-                      <p>{solution.summary}</p>
-                    </>
-                  </div>
-                </>
-              </article>
-            ))
-          }
-        </div>
-      </div>
-      <p class="solution-disclaimer">
-        方案与界面均为概念演示，不是已交付产品；实际开发范围、技术选型与兼容性需单独确认。
-      </p>
-    </div>
-  </section>
-
-  <section class="rs-section home-cases" data-crystal-reveal>
-    <div class="rs-container">
-      <div class="rs-section-heading">
-        <div>
-          <h2>
-            <span class="rs-heading-phrase">用概念设计，</span><wbr /><span class="rs-heading-phrase"
-              >说明系统的实现思路</span
-            >
-          </h2><p>四个虚拟场景、四种系统设计，帮助讨论业务模型与实现边界，不代表客户交付。</p>
-        </div><a class="rs-link" href="/cases">查看全部案例 <Icon name="tabler:arrow-up-right" /></a>
-      </div>
-      <div class="rs-grid-2 case-grid">
-        {
-          cases.map((project) => (
-            <article class="home-case">
-              <>
-                <a class="case-visual" href={`/cases/${project.id}`} aria-label={`查看${project.title}演示案例`}>
-                  <SystemPreview variant={project.variant} compact />
-                </a>
-                <div class="case-heading">
-                  <>
-                    <span>{project.category}</span>
-                    <span class="case-demo">演示案例</span>
-                  </>
-                </div>
-                <h3>
-                  <a href={`/cases/${project.id}`}>{project.title}</a>
-                </h3>
-                <p>{project.summary}</p>
-                <div class="case-meta">
-                  <>
-                    <div class="rs-tags">
-                      {project.stack.slice(0, 3).map((item) => (
-                        <span class="rs-tag">{item}</span>
-                      ))}
-                    </div>
-                    <a href={`/cases/${project.id}`} class="case-detail" aria-label={`查看${project.title}详情`}>
-                      <Icon name="tabler:arrow-up-right" />
+                  <h3>
+                    <a class="corp-link" href={`/services#${id}`}>
+                      {title} <span aria-hidden="true">›</span>
                     </a>
-                  </>
-                </div>
-              </>
+                  </h3>
+                  <p>{description}</p>
+                </>
+              </div>
             </article>
           ))
         }
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="rs-section-soft" data-crystal-reveal><Process compact /></div>
-
-  <section class="rs-section home-about" data-crystal-reveal>
-    <div class="rs-container about-layout">
-      <div><p class="about-brand">关于 小斌opc</p><h2>理解业务的细节，<br />也尊重技术的边界。</h2></div><div>
-        <p>
-          {brand.name}
-          {brand.positioning}。面向企业 Java
-          系统、工业数据采集与多端业务需求，先明确流程、资料与系统边界，再约定开发范围。这里展示的是服务方向与概念方案，不以演示界面代替真实项目证据。
-        </p><div class="about-method">
-          <span>清晰的需求边界</span><span>务实的技术选择</span><span>可持续的工程交付</span>
-        </div><a class="rs-link" href="/about">了解品牌与工作方式 <Icon name="tabler:arrow-up-right" /></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="rs-section rs-section-soft home-articles" data-crystal-reveal>
-    <div class="rs-container">
-      <div class="rs-section-heading">
-        <div>
-          <h2>
-            <span class="rs-heading-phrase">分享技术方法，</span><wbr /><span class="rs-heading-phrase"
-              >也分享解决问题的思路</span
+    <section class="corp-band corp-section" aria-labelledby="home-case-heading">
+      <div class="corp-width">
+        <div class="corp-spread home-section-heading">
+          <h2 id="home-case-heading">精选案例</h2><a class="corp-link" href="/cases"
+            >全部案例 <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <article class="home-project">
+          <CaseVisual variant={project.variant} compact />
+          <div>
+            <p class="corp-label">工业物联网 / 概念演示</p><h3>{project.title}</h3><p>{project.summary}</p><a
+              class="corp-link"
+              href={`/cases/${project.id}`}>查看案例详情 <span aria-hidden="true">→</span></a
             >
-          </h2><p>关于 Java、工业通信、系统架构与数字化建设的中文技术笔记。</p>
-        </div><a class="rs-link" href="/blog">阅读全部文章 <Icon name="tabler:arrow-up-right" /></a>
-      </div><BlogGrid posts={posts} compact />
-      <p class="mt-5">
-        想比较 AI 会员价格和购买条件？<a class="rs-link" href="/ai">查看星核 AI 商城的订阅选购指南</a>。
-      </p>
-    </div>
-  </section>
-  <CTA />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="corp-width corp-section" aria-labelledby="home-articles-heading">
+      <div class="corp-spread home-section-heading">
+        <h2 id="home-articles-heading">最新文章</h2><a class="corp-link" href={getBlogPermalink()}
+          >全部文章 <span aria-hidden="true">↗</span></a
+        >
+      </div>
+      <div class="corp-grid3">{posts.map((post) => <ListItem {post} headingLevel="h3" compact />)}</div>
+    </section>
+    <Cooperate />
+  </Frame>
 </Layout>
 
 <style>
-  .home-opening {
-    max-width: 52vw;
-  }
-  .home-eyebrow {
-    border-inline-start: 3px solid #005bff;
-    padding-inline-start: 0.75rem;
-    margin-bottom: clamp(0.8rem, 1.65vw, 1.65rem);
-    color: #354258;
-    font-size: clamp(0.73rem, 1.05vw, 1.04rem);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-  }
-  .home-opening .showcase-display {
-    font-size: clamp(44px, 4.55vw, 76px);
-  }
-  .home-opening .showcase-display span {
-    display: block;
-  }
-  .home-opening .showcase-deck {
-    font-size: clamp(17px, 1.55vw, 25px);
-  }
-  .home-opening h1 {
-    margin-top: 0.3rem;
-    font-size: clamp(15px, 1.06vw, 19px);
-    font-weight: 550;
-    line-height: 1.5;
-    color: #484d55;
-  }
-  .home-opening .showcase-actions {
-    padding-top: clamp(0.65rem, 1.4vw, 1.45rem);
-  }
-  .home-opening .showcase-primary {
-    min-width: clamp(105px, 10vw, 164px);
-  }
-  .home-intro {
-    color: var(--crystal-muted);
-    background: #f5f7fa;
-  }
-  .home-intro .rs-container {
+  .home-hero-layout {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 1.5rem 3rem;
-    width: var(--crystal-wide);
-    padding-block: clamp(1.5rem, 4vw, 4rem);
-    line-height: 1.65;
-  }
-  .intro-label {
-    margin-block: 0.35rem;
-    color: var(--crystal-ink);
-    font-weight: 650;
-  }
-  .home-intro ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.5rem;
-    margin-top: 0.6rem;
-  }
-  @media (max-width: 767px) {
-    .home-opening {
-      max-width: none;
-    }
-    .home-opening .showcase-display {
-      font-size: clamp(30px, 8.4vw, 52px);
-    }
-    .home-intro .rs-container {
-      grid-template-columns: 1fr;
-    }
-  }
-  .home-services > .rs-container {
-    width: min(92%, 100rem);
-  }
-  .rs-link :global(svg) {
-    width: 17px;
-    height: 17px;
-  }
-  .service-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 46px;
-  }
-  .home-service {
-    padding: 32px 0 24px;
-    border-top: 1px solid var(--rs-line);
-  }
-  .service-icon {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    background: #edf3ff;
-    border-radius: 8px;
-    color: var(--rs-blue);
-    margin-bottom: 21px;
-  }
-  .service-icon :global(svg) {
-    width: 25px;
-    height: 25px;
-    stroke-width: 1.5;
-  }
-  .home-service h3 {
-    font-size: 19px;
-    font-weight: 650;
-    line-height: 1.6;
-  }
-  .home-service h3 a {
-    display: flex;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.3fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
+    gap: clamp(16px, 2vw, 30px);
+    padding-block: clamp(28px, 3.4vw, 58px);
   }
-  .home-service h3 a :global(svg) {
-    width: 17px;
-    height: 17px;
-    flex-shrink: 0;
-    color: var(--rs-blue);
-  }
-  .home-service h3 a:hover {
-    color: var(--rs-blue);
-  }
-  .home-service p {
-    color: var(--rs-muted);
-    font-size: 14px;
-    line-height: 1.9;
-    margin-top: 12px;
-    min-height: 54px;
-  }
-  .home-service .rs-link {
-    font-size: 12px;
-    margin-top: 6px;
-  }
-  .home-solutions .rs-section-heading > .rs-link,
-  .home-solutions .rs-link {
-    color: var(--crystal-blue-dark);
-  }
-  .home-solutions {
-    background: var(--crystal-paper);
-  }
-  .solution-layout {
-    display: grid;
-    grid-template-columns: 1.16fr 1fr;
-    gap: 60px;
-  }
-  .featured-solution {
-    padding: 28px 28px 12px;
-    border-radius: 20px;
-    background: var(--crystal-surface);
-    border: 1px solid var(--crystal-line);
-  }
-  .solution-label {
-    font-size: 11px;
-    color: var(--crystal-blue-dark);
-  }
-  .featured-solution h3 {
-    font-size: 23px;
-    font-weight: 600;
-    line-height: 1.5;
-    margin-top: 12px;
-  }
-  .featured-solution > p {
-    font-size: 13px;
-    color: var(--crystal-muted);
-    margin: 12px 0 22px;
-  }
-  .featured-solution :global(.system-preview) {
-    padding: 0;
-    background: none;
-  }
-  .featured-solution :global(figcaption) {
-    color: var(--crystal-muted);
-  }
-  .featured-solution > .rs-link {
-    margin-top: 7px;
-  }
-  .solution-list {
-    display: grid;
-  }
-  .solution-list article {
-    display: flex;
-    align-items: flex-start;
-    gap: 22px;
-    padding-block: 24px;
-    border-bottom: 1px solid var(--crystal-line);
-  }
-  .solution-list article:first-child {
-    padding-top: 12px;
-  }
-  .solution-list article:last-child {
-    border-bottom: 0;
-  }
-  .solution-symbol {
-    margin-top: 3px;
-    width: 35px;
-    flex-shrink: 0;
-    color: var(--crystal-blue);
-  }
-  .solution-symbol :global(svg) {
-    width: 30px;
-    height: 30px;
-    stroke-width: 1.3;
-  }
-  .solution-list h3 {
-    font-size: 20px;
-    line-height: 1.55;
-    font-weight: 600;
-  }
-  .solution-list h3 a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-  }
-  .solution-list h3 a :global(svg) {
-    width: 17px;
-    height: 17px;
-    flex-shrink: 0;
-    color: var(--crystal-blue-dark);
-  }
-  .solution-list h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-  .solution-list p {
-    color: var(--crystal-muted);
-    font-size: 14px;
-    margin-top: 10px;
-    line-height: 1.85;
-  }
-  .solution-list .rs-link {
-    font-size: 12px;
-    margin-top: 5px;
-  }
-  .solution-disclaimer {
-    color: var(--crystal-muted);
-    font-size: 11px;
-    margin-top: 24px;
-  }
-  .case-grid {
-    gap: 42px 32px;
-  }
-  .home-case {
-    min-width: 0;
-  }
-  .case-visual {
-    display: block;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #e3eaf3;
-    transition: border-color 0.2s;
-  }
-  .case-visual:hover {
-    border-color: #749cf1;
-  }
-  .case-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    font-size: 11px;
-    color: var(--rs-muted);
-  }
-  .case-demo {
-    color: #4b6484;
-    background: #eef3f8;
-    border-radius: 3px;
-    padding: 3px 8px;
-  }
-  .home-case h3 {
-    font-size: 22px;
-    font-weight: 650;
-    margin-top: 8px;
-    line-height: 1.5;
-  }
-  .home-case h3 a:hover {
-    color: var(--rs-blue);
-  }
-  .home-case > p {
-    font-size: 14px;
-    line-height: 1.85;
-    margin-top: 11px;
-    color: var(--rs-muted);
-  }
-  .case-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 18px;
-  }
-  .case-detail {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    color: var(--rs-blue);
-    flex-shrink: 0;
-    border: 1px solid var(--rs-line);
-    border-radius: 50%;
-  }
-  .case-detail:hover {
-    background: #edf3ff;
-  }
-  .case-detail :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
-  .about-layout {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 80px;
-  }
-  .about-brand {
-    color: var(--rs-blue);
-    font-size: 13px;
-    margin-bottom: 20px;
-  }
-  .about-layout h2 {
-    font-size: clamp(27px, 2.7vw, 37px);
-    font-weight: 650;
-    line-height: 1.7;
-    letter-spacing: -0.03em;
-  }
-  .about-layout > div:last-child > p {
-    color: var(--rs-muted);
-    font-size: 16px;
-    line-height: 2;
-  }
-  .about-method {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 22px;
-    border-top: 1px solid var(--rs-line);
-    padding-top: 23px;
-    margin-top: 23px;
-    font-size: 12px;
-  }
-  .about-layout .rs-link {
-    margin-top: 20px;
-  }
-  .home-articles :global(.blog-grid) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
-  }
-  @media (max-width: 1199px) {
-    .solution-layout {
-      gap: 32px;
-    }
-    .service-grid {
-      column-gap: 28px;
-    }
-    .home-service h3 {
-      font-size: 18px;
-    }
-  }
-  @media (max-width: 1023px) {
-    .service-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .solution-layout {
-      grid-template-columns: 1fr;
-    }
-    .solution-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px;
-    }
-    .solution-list article {
-      padding: 20px 0 0;
-      border-top: 1px solid var(--crystal-line);
-      border-bottom: 0;
-      display: block;
-    }
-    .solution-list article:first-child {
-      padding-top: 20px;
-    }
-    .solution-symbol {
-      display: block;
-      margin-bottom: 14px;
-    }
-    .solution-list h3 {
-      font-size: 18px;
-    }
-    .solution-list p {
-      font-size: 13px;
-    }
-    .featured-solution :global(.system-preview) {
-      max-width: 580px;
-      margin-inline: auto;
-    }
-    .about-layout {
-      gap: 40px;
-    }
-    .home-articles :global(.blog-grid) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 767px) {
-    .service-grid {
-      gap: 0 24px;
-    }
-    .home-service {
-      padding-block: 18px 16px;
-    }
-    .home-services,
-    .home-cases,
-    .home-about,
-    .home-articles {
-      padding-block: 40px;
-    }
-    .home-solutions {
-      padding-block: 44px;
-    }
-    .home-services .rs-section-heading,
-    .home-cases .rs-section-heading,
-    .home-articles .rs-section-heading {
-      margin-bottom: 20px;
-    }
-    .home-services .rs-section-heading > .rs-link,
-    .home-cases .rs-section-heading > .rs-link,
-    .home-articles .rs-section-heading > .rs-link {
-      min-height: 44px;
-    }
-    .home-service h3 a {
-      min-height: 44px;
-    }
-    .home-service h3 {
-      font-size: 17px;
-    }
-    .home-service p {
-      font-size: 14px;
-      line-height: 1.85;
-      min-height: 0;
-    }
-    .service-icon {
-      width: 38px;
-      height: 38px;
-      margin-bottom: 15px;
-    }
-    .solution-list {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .solution-list article {
-      padding-block: 19px;
-      display: flex;
-      gap: 17px;
-    }
-    .solution-list article:last-child {
-      padding-bottom: 0;
-    }
-    .featured-solution {
-      padding: 22px 16px 10px;
-    }
-    .featured-solution h3 {
-      font-size: 21px;
-    }
-    .case-grid {
-      gap: 28px;
-    }
-    .home-case h3 {
-      font-size: 21px;
-    }
-    .about-layout {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-    .about-layout > div:last-child > p {
-      font-size: 14px;
-    }
-    .about-method {
-      gap: 10px 18px;
-      font-size: 11px;
-    }
-    .home-articles :global(.blog-grid) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-  }
-  @media (max-width: 479px) {
-    .service-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .home-service:not(.with-crystal) {
-      display: grid;
-      grid-template-columns: 38px minmax(0, 1fr);
-      gap: 0 15px;
-    }
-    .service-icon {
-      grid-row: 1 / 3;
-      margin: 0;
-    }
-    .home-service p {
-      margin-top: 8px;
-    }
-    .home-service .rs-link {
-      grid-column: 2;
-      margin-top: 4px;
-    }
-  }
-  .home-services {
-    padding-block: 0 clamp(40px, 5vw, 75px);
-    background: var(--crystal-surface);
-  }
-  .home-services > .rs-container {
-    padding: clamp(22px, 2vw, 34px) 0 0;
-  }
-  .home-services .rs-section-heading {
-    margin-bottom: 14px;
-  }
-  .service-context {
-    padding-top: 1.25rem;
-    color: var(--crystal-muted);
-  }
-  .service-context h2 {
-    font-size: clamp(15px, 1.25vw, 19px);
-    text-wrap: pretty;
-    font-weight: 680;
-    color: var(--crystal-ink);
-  }
-  .service-context p {
-    margin-top: 4px;
-  }
-  .home-services .rs-section-heading .home-services-label {
-    font-size: clamp(26px, 2.65vw, 41px);
-    font-weight: 700;
-    margin: 0 0 2px;
-    line-height: 1.25;
-    color: var(--crystal-ink);
-  }
-  .home-service.with-crystal {
-    display: grid;
-    grid-template-columns: clamp(94px, 12.9vw, 204px) minmax(0, 1fr);
-    align-content: center;
-    column-gap: clamp(8px, 0.7vw, 13px);
-    padding-block: 16px 20px;
-  }
-  .with-crystal .service-icon {
-    grid-row: 1 / 3;
-    align-self: center;
-    width: 100%;
-    height: auto;
-    margin: 0;
-    background: none;
-  }
-  .with-crystal .service-icon :global(img) {
-    display: block;
-    max-width: 100%;
-    height: auto;
-  }
-  .service-title-group {
-    white-space: nowrap;
-  }
-  .home-service h3 a > span {
+  .home-copy h1 {
+    font-size: clamp(38px, 5.2vw, 76px);
+    line-height: 1.16;
+    letter-spacing: -0.045em;
+    max-inline-size: 7em;
     text-wrap: balance;
   }
-  @media (min-width: 1024px) {
-    .service-grid {
-      column-gap: clamp(1rem, 1.9vw, 2rem);
-    }
-    .home-service.with-crystal {
-      border-top: 0;
-      padding-block: 4px 15px;
-    }
-    .home-service.with-crystal + .with-crystal {
-      padding-left: 1.25rem;
-      border-left: 1px solid var(--crystal-line);
+  .home-copy p {
+    margin-top: 15px;
+    font-size: clamp(16px, 1.6vw, 23px);
+  }
+  .home-copy .corp-actions {
+    margin-top: 23px;
+  }
+  .home-hero .home-visual {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+    align-self: center;
+    animation: enter 500ms ease-out both;
+  }
+  .home-factory {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.8;
+    object-fit: cover;
+    object-position: 58% center;
+    border-radius: 16px;
+  }
+  .home-console {
+    position: absolute;
+    inset: auto 4% 11% auto;
+    width: 51%;
+    border: 1px solid #bdcce0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px #14294a30;
+  }
+  .home-console img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .home-visual figcaption {
+    position: absolute;
+    inset: auto 4% 3% auto;
+    border-radius: 4px;
+    padding: 2px 6px;
+    background: #fff;
+    color: #344054;
+    font-size: 12px;
+  }
+  .home-section-heading {
+    margin-bottom: clamp(12px, 2vw, 24px);
+  }
+  @media (min-width: 721px) {
+    #services {
+      padding-block: clamp(32px, 3.3vw, 54px);
     }
   }
-  @media (max-width: 767px) {
-    .home-services .rs-section-heading {
-      flex-direction: row;
-      flex-wrap: wrap;
+  .home-services-grid article {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 1px solid var(--corp-line);
+    border-radius: 14px;
+    padding: 14px 20px 20px;
+    min-width: 0;
+  }
+  .home-services-grid article > :global(img) {
+    width: min(100%, 200px);
+    height: 116px;
+    object-fit: contain;
+    align-self: center;
+  }
+  .home-services-grid h3 a {
+    color: var(--corp-ink);
+  }
+  .home-project {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(16px, 4vw, 60px);
+    background: white;
+    border: 1px solid var(--corp-line);
+    border-radius: 16px;
+    padding: clamp(12px, 2vw, 22px);
+  }
+  .home-project h3 {
+    font-size: clamp(20px, 2.4vw, 32px);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0.85;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero .home-visual {
+      animation: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .home-hero-layout,
+    .home-project {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-hero-layout {
+      gap: 24px;
+    }
+    .home-factory {
+      aspect-ratio: 1.68;
+      object-position: 66% center;
+    }
+    .home-console {
+      width: 58%;
+    }
+    .home-visual figcaption {
+      position: static;
+      padding-inline: 0;
+      margin-top: 4px;
+      text-align: end;
+    }
+    .home-services-grid article {
+      display: grid;
+      grid-template-columns: minmax(64px, 96px) minmax(0, 1fr);
       align-items: center;
-      gap: 0 0.75rem;
-      margin-bottom: 8px;
+      padding: 9px 13px;
     }
-    .home-opening .showcase-link {
-      padding-inline: 0.6rem;
-    }
-  }
-  @media (max-width: 600px) {
-    .service-grid {
-      grid-template-columns: 1fr;
+    .home-services-grid article > :global(img) {
+      height: 78px;
     }
   }
 </style>

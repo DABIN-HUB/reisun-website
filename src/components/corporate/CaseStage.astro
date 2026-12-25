@@ -1,0 +1,101 @@
+---
+import CaseVisual from './CaseVisual.astro';
+import type { CaseStudy } from '~/data/cases';
+
+interface Props {
+  project: CaseStudy;
+}
+const { project } = Astro.props;
+const label = `${project.title}概念图`;
+---
+
+<reisun-case-stage>
+  <figure class="corp-stage">
+    <CaseVisual variant={project.variant} priority />
+    <figcaption class="corp-spread">
+      <span>概念示意 · 页面状态与读数均为模拟数据</span>
+      <button type="button" class="corp-link" data-enlarge aria-haspopup="dialog" hidden
+        >放大查看 <span aria-hidden="true">↗</span></button
+      >
+    </figcaption>
+  </figure>
+  <dialog aria-labelledby="case-image-title">
+    <div class="corp-spread">
+      <h2 id="case-image-title">{label}</h2><form method="dialog">
+        <button type="submit" class="corp-button">关闭</button>
+      </form>
+    </div>
+    <div class="corp-enlarged" tabindex="0" role="region" aria-label="可滚动的概念图">
+      <CaseVisual variant={project.variant} />
+    </div>
+  </dialog>
+</reisun-case-stage>
+
+<script>
+  class CaseStage extends HTMLElement {
+    private controller?: AbortController;
+    connectedCallback() {
+      this.controller?.abort();
+      const opener = this.querySelector<HTMLButtonElement>('[data-enlarge]');
+      const dialog = this.querySelector('dialog');
+      if (!opener || !dialog || typeof dialog.showModal !== 'function') return;
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      opener.addEventListener('click', () => dialog.showModal(), { signal });
+      dialog.addEventListener('close', () => opener.focus(), { signal });
+      dialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target !== dialog) return;
+          const bounds = dialog.getBoundingClientRect();
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          )
+            dialog.close();
+        },
+        { signal }
+      );
+      opener.hidden = false;
+    }
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('reisun-case-stage')) customElements.define('reisun-case-stage', CaseStage);
+</script>
+
+<style>
+  reisun-case-stage {
+    display: block;
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(96vw, 1480px);
+    max-height: 92vh;
+    border: 1px solid #dce3ee;
+    border-radius: 16px;
+    background: white;
+    color: #101828;
+    padding: clamp(12px, 3vw, 28px);
+  }
+  dialog::backdrop {
+    background: rgb(16 24 40 / 72%);
+  }
+  dialog h2 {
+    font-size: clamp(18px, 3vw, 26px);
+  }
+  .corp-enlarged {
+    overflow: auto;
+    max-height: min(74vh, calc(92vh - 105px));
+    margin-top: 16px;
+    padding: 4px;
+  }
+  .corp-enlarged :global(.corp-case-picture) {
+    min-width: min(840px, 170vw);
+  }
+</style>

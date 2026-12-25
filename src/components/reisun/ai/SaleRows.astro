@@ -1,0 +1,167 @@
+---
+import ShopPurchase from './ShopPurchase.astro';
+import { shanghai } from '~/utils/catalog/prices';
+import { salePrice, type SaleItem } from '~/utils/catalog/sales';
+
+interface Props {
+  items: readonly SaleItem[];
+  caption: string;
+  estimates?: boolean;
+  assistant?: boolean;
+  linkDetail?: boolean;
+}
+const { items, caption, estimates = false, assistant = false, linkDetail = true } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div
+      class:list={['v4-scroller', 'sale-results', { 'assistant-results': assistant }]}
+      role="region"
+      aria-label={caption}
+      tabindex="0"
+    >
+      <table class="v4-table" role="table">
+        <caption>
+          {caption} · <time datetime={items[0].observedAt}>{shanghai(items[0].observedAt)}</time>
+          （北京时间）。地区与规格在店内选择。
+        </caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              套餐
+            </th>
+            <th scope="col" role="columnheader">
+              地区、规格与条件
+            </th>
+            <th scope="col" role="columnheader">
+              店铺标价
+            </th>
+            {estimates && (
+              <th scope="col" role="columnheader">
+                同价续订年估算
+              </th>
+            )}
+            <th scope="col" role="columnheader">
+              {assistant ? '选择理由与入口' : '选购'}
+            </th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {items.map((item) => (
+            <tr
+              role="row"
+              data-shop-option
+              data-item-id={item.id}
+              data-tier={item.tier}
+              data-region={item.region}
+              data-eligibility={item.eligibility}
+              data-price={item.priceMinor}
+              data-stock={item.availability}
+              data-month={item.months ?? 0}
+            >
+              <th scope="row" role="rowheader">
+                {linkDetail ? <a href={item.detailHref}>{item.title}</a> : item.title}
+              </th>
+              <td role="cell" class="sale-terms">
+                <strong>
+                  {item.region} · {item.points !== null ? `${item.points} 点` : `${item.months} 个月`}
+                </strong>
+                <p class="v4-muted">
+                  {item.delivery}。{item.condition}
+                </p>
+              </td>
+              <td role="cell" class="sale-amount">
+                <strong>{salePrice(item.priceMinor)}</strong> 元
+              </td>
+              {estimates && (
+                <td role="cell" class="sale-amount">
+                  {item.months === 1 && item.eligibility === 'standard' ? `${salePrice(item.priceMinor * 12)} 元` : '—'}
+                </td>
+              )}
+              <td role="cell" class="sale-next">
+                {assistant && (
+                  <p class="sale-fit" data-fit>
+                    核对地区、账号条件与用途
+                  </p>
+                )}
+                <ShopPurchase {item} compact />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+<style>
+  .sale-results {
+    margin-block: 14px 24px;
+  }
+  table {
+    min-width: 37rem;
+  }
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+  tbody th {
+    min-width: 8.5rem;
+  }
+  td:last-child {
+    width: 11rem;
+  }
+  .sale-amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .sale-amount strong {
+    font-size: 1.25rem;
+  }
+  .sale-fit {
+    margin: 0 0 6px;
+    font-size: 0.875rem;
+  }
+  tr[hidden] {
+    display: none;
+  }
+  .sale-next :global(a[data-purchase][hidden]) {
+    display: none;
+  }
+  @media (max-width: 42rem) {
+    .assistant-results table,
+    .assistant-results tbody {
+      display: block;
+      min-width: 0;
+    }
+    .assistant-results caption {
+      display: block;
+    }
+    .assistant-results thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .assistant-results tbody tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding: 12px;
+      border-top: 1px solid var(--v4-edge);
+    }
+    .assistant-results tbody :where(th, td) {
+      padding: 3px 0;
+      border: 0;
+    }
+    .assistant-results tbody th,
+    .assistant-results .sale-terms {
+      grid-column: 1 / -1;
+    }
+    .assistant-results .sale-next {
+      width: auto;
+      text-align: right;
+    }
+  }
+</style>

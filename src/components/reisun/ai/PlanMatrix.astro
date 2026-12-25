@@ -1,11 +1,21 @@
 ---
 import { providerSources } from '~/utils/catalog/shop-landings';
+import ShopPurchase from './ShopPurchase.astro';
+import { lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
+
+const { items } = Astro.props as { items: readonly SaleItem[] };
 
 const plans = [
-  { id: 'go', label: 'ChatGPT Go' },
-  { id: 'plus', label: 'ChatGPT Plus' },
-  { id: 'pro', label: 'ChatGPT Pro' },
-];
+  { id: 'go', label: 'ChatGPT Go', tier: 'go' },
+  { id: 'plus', label: 'ChatGPT Plus', tier: 'plus' },
+  { id: 'pro', label: 'ChatGPT Pro 100', tier: 'pro100' },
+  { id: 'pro200', label: 'ChatGPT Pro 200', tier: 'pro200' },
+  { id: 'pro500', label: 'ChatGPT Pro 500', tier: 'pro500' },
+] as const;
+const selected = plans.map(({ tier }) => {
+  const monthly = items.filter((item) => item.tier === tier && item.months === 1 && item.eligibility === 'standard');
+  return { item: lowestSale(monthly), multiple: monthly.length > 1 };
+});
 
 const rows = [
   { label: '更适合', values: ['问答、翻译和轻量写作', '经常用文件、推理或编码', '长期、频繁受用量限制的工作'] },
@@ -18,25 +28,35 @@ const rows = [
     label: '如何查看限制',
     values: ['在账号内查看当前功能和用量', '在账号内查看当前功能和用量', '按模型和具体档位核对用量，不等于无限使用'],
   },
+  {
+    label: '周用量与速度',
+    values: [
+      '按账号查看用量',
+      '按账号查看用量',
+      '三档 Pro 中周用量最低，不含 Ultrafast',
+      '周用量高于 Pro 100，特定模型支持 Ultrafast',
+      '三档中周用量最高，Ultrafast 支持范围更广',
+    ],
+  },
   { label: '管理订阅', values: ['回原付款渠道', '回原付款渠道', '回原付款渠道'] },
 ];
 ---
 
-<stellar-plan-matrix class="block stellar-prose mt-6" id="plan-matrix">
+<stellar-plan-matrix class="block" id="plan-matrix">
   <h2>把月费、功能和管理方式放在一起看</h2>
   <p>
     ChatGPT 套餐对比先看能否完成常用任务，再核对实际结账总额。默认比较 Go 和 Plus；如果要从 Plus
     升级，重点看哪些任务确实因为用量上限而中断。
   </p>
-  <fieldset hidden data-matrix-controls class="stellar-actions items-center">
+  <fieldset hidden data-matrix-controls>
     <legend>要比较的两档</legend>
     <label
-      >第一档 <select aria-controls="plan-matrix-table" data-left
+      >第一档 <select class="v4-control" aria-controls="plan-matrix-table" data-left
         >{plans.map((p) => <option value={p.id}>{p.label}</option>)}</select
       ></label
     >
     <label
-      >第二档 <select aria-controls="plan-matrix-table" data-right
+      >第二档 <select class="v4-control" aria-controls="plan-matrix-table" data-right
         >{
           plans.map((p) => (
             <option value={p.id} selected={p.id === 'plus'}>
@@ -49,28 +69,73 @@ const rows = [
     <label><input type="checkbox" aria-controls="plan-matrix-table" data-differences /> 仅看差异</label>
   </fieldset>
   <p class="mt-2" data-matrix-summary role="status" hidden></p>
-  <div class="stellar-table-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
-    <table id="plan-matrix-table">
+  <div class="v4-scroller matrix-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
+    <table id="plan-matrix-table" class="v4-table">
       <caption>对照购买前要查的条件。用量和地区资格以你的账号为准。</caption>
       <thead
         ><tr
           ><th scope="col">比较项目</th>{
-            plans.map((p) => (
-              <th scope="col" data-plan={p.id} hidden={p.id === 'pro'}>
-                {p.label}
+            plans.map((p, i) => (
+              <th scope="col" data-plan={p.id} hidden={i > 1}>
+                <span class="matrix-model">{p.label}</span>
+                {selected[i].item ? (
+                  <ShopPurchase item={selected[i].item} compact />
+                ) : (
+                  <a href="/ai/products">查看其他套餐</a>
+                )}
               </th>
             ))
           }</tr
         ></thead
       >
       <tbody>
+        <tr>
+          <th scope="row">店铺月价</th>
+          {
+            plans.map((p, i) => {
+              const { item, multiple } = selected[i];
+              return (
+                <td data-plan={p.id} hidden={i > 1}>
+                  {item ? (
+                    <>
+                      {multiple && '最低 '}
+                      <strong class="matrix-price">{salePrice(item.priceMinor)}</strong> 元{' '}
+                      <small>／1 个月 · {item.region}</small>
+                    </>
+                  ) : (
+                    <a href="#comparison-reference">查看其余规格</a>
+                  )}
+                </td>
+              );
+            })
+          }
+        </tr>
+        <tr>
+          <th scope="row">购买条件</th>
+          {
+            plans.map((p, i) => {
+              const { item } = selected[i];
+              return (
+                <td data-plan={p.id} hidden={i > 1}>
+                  {item ? (
+                    <>
+                      {item.delivery}。{item.condition}
+                    </>
+                  ) : (
+                    '查看账号内的订阅条件。'
+                  )}
+                </td>
+              );
+            })
+          }
+        </tr>
         {
           rows.map((row) => (
             <tr>
               <th scope="row">{row.label}</th>
               {plans.map((p, i) => (
-                <td data-plan={p.id} hidden={p.id === 'pro'}>
-                  {row.values[i]}
+                <td data-plan={p.id} hidden={i > 1}>
+                  {row.values[i] ?? row.values[2]}
                 </td>
               ))}
             </tr>
@@ -79,7 +144,7 @@ const rows = [
       </tbody>
     </table>
   </div>
-  <section id="plan-upgrade" class="mt-6">
+  <section id="plan-upgrade" class="v4-section v4-body">
     <h2>从 Go 到 Plus，从 Plus 到 Pro，各看什么？</h2>
     <p>
       Go 和 Plus 的区别，先看上传、推理和编码是否是日常必需。轻量问答能做完就不用升档；如果必须使用 Codex Cloud，Go
@@ -148,5 +213,60 @@ const rows = [
     display: flex;
     gap: 0.5rem;
     align-items: center;
+  }
+  [data-matrix-controls] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 10px 0;
+    margin-top: 12px;
+  }
+  [data-matrix-controls] select {
+    width: auto;
+  }
+  .matrix-model {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .matrix-price {
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix-scroll {
+    margin-top: 8px;
+  }
+  table {
+    table-layout: fixed;
+  }
+  thead th:first-child {
+    width: 18%;
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 48rem) {
+    .matrix-scroll {
+      max-height: 34rem;
+      overflow: auto;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--v4-cloud);
+      box-shadow: 0 1px var(--v4-edge);
+    }
+  }
+  @media (max-width: 35rem) {
+    thead th:first-child {
+      width: 24%;
+    }
+    th :global(.v4-purchase) {
+      padding-inline: 6px;
+      font-size: 0.875rem;
+    }
+    .matrix-price {
+      font-size: 1.1rem;
+    }
   }
 </style>

@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import SystemPreview from '~/components/reisun/SystemPreview.astro';
+import industrial from '~/assets/commercial/case-industrial.webp';
+import type { CaseVariant } from '~/data/cases';
+
+interface Props {
+  variant: CaseVariant;
+  compact?: boolean;
+  priority?: boolean;
+}
+const { variant, compact = false, priority = false } = Astro.props;
+---
+
+<div class="corp-case-picture">
+  {
+    variant === 'industrial' ? (
+      <Image
+        src={industrial}
+        widths={[400, 640, 900, 1248]}
+        sizes={compact ? '(max-width: 720px) 100vw, 50vw' : '(max-width: 1288px) 100vw, 1248px'}
+        alt="工业设备采集与监控工作台概念图"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+      />
+    ) : (
+      <SystemPreview {variant} {compact} />
+    )
+  }
+</div>

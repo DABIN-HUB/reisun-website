@@ -4,6 +4,7 @@ import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 import merge from 'lodash.merge';
 import type { ImageMetadata } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
+import Frame from '~/components/corporate/Frame.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
 import ToBlogLink from '~/components/blog/ToBlogLink.astro';
 import PostNavigation from '~/components/blog/PostNavigation.astro';
@@ -88,11 +89,13 @@ const breadcrumbs = [
 
 <Layout metadata={metadata}>
   <StructuredData slot="head" schema={articleSchema} />
-  <Breadcrumbs bar hideCurrent items={breadcrumbs} />
-  <SinglePost post={{ ...post, image: image }} url={url}>
-    {post.Content && <post.Content />}
-  </SinglePost>
-  <PostNavigation post={post} />
-  <ToBlogLink />
-  <RelatedPosts post={post} />
+  <Frame>
+    <Breadcrumbs class="corp-width corp-breadcrumb" hideCurrent items={breadcrumbs} />
+    <SinglePost post={{ ...post, image }} url={url}>
+      {post.Content && <post.Content />}
+    </SinglePost>
+    <PostNavigation post={post} />
+    <ToBlogLink />
+    <RelatedPosts post={post} />
+  </Frame>
 </Layout>

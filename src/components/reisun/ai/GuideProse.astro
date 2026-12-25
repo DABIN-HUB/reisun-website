@@ -1,0 +1,20 @@
+---
+const { slug } = Astro.props as { slug: string };
+const prose = await Astro.slots.render('default');
+// This slot contains only the repository's rendered, reviewed Markdown. Keep its exact HTML anchors
+// and links; clarify the two legacy paragraphs on the guide that now includes shop prices.
+const content =
+  slug === 'philippines-vs-us'
+    ? prose
+        .replace(
+          '上表来自星核 AI 商城同一次快照。差额按「美国区月卡标价减去菲律宾区月卡标价」计算，只使用期限明确为一个月、核对时未标缺货、无已知限定资格的条目。资格未核实不等于普通账号一定能买。半价资格另列；缺货记录可供参考，不进入差额。',
+          '以同一次店铺观测的价格为基础，用美国区月卡标价减去菲律宾区月卡标价，只比较明确为一个月、普通购买资格的在售规格。半价资格单列，过往库存和报价不参与差额；开通条件以具体商品为准。'
+        )
+        .replace(
+          '资格不清楚，或交付要求提供登录凭据，应先停止。',
+          '先确认本人账号符合条件；无法确认，或对方要求提供登录凭据，就停止交易。'
+        )
+    : prose;
+---
+
+<Fragment set:html={content} />

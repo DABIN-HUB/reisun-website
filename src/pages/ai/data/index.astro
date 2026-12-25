@@ -1,29 +1,127 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import { datasetSchema, publicDataPaths } from '~/utils/catalog/public-data';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { datasetSchema, publicCatalog, publicDataPaths, publicDataVersion } from '~/utils/catalog/public-data';
+import { shanghai } from '~/utils/catalog/prices';
+
 const title = '公开商品数据接口';
 const description = '星核AI商城公开订阅目录的格式、数据来源、参考价格和历史记录接口。';
 const schema = datasetSchema('/ai/data', title, description, [publicDataPaths.catalog, publicDataPaths.prices]);
+const observations = publicCatalog(new Date(BUILD_AT)).items.map(({ verifiedAt }) => verifiedAt);
+const latest = observations.reduce<string | undefined>(
+  (result, at) => (!result || Date.parse(at) > Date.parse(result) ? at : result),
+  undefined
+);
+const datasets = [
+  {
+    title: '商品目录',
+    description: '商品标识、规格、地区、库存状态和交付方式。',
+    path: publicDataPaths.catalog,
+    action: '商品目录 JSON',
+  },
+  {
+    title: '参考报价',
+    description: '带观测时间和条件的第三方人民币记录，不是结算报价。',
+    path: publicDataPaths.prices,
+    action: '参考报价 JSON',
+  },
+  {
+    title: '价格观测历史',
+    description: '同一商品的逐次观测，保留原始时间，不填补缺失日期。',
+    path: publicDataPaths.history,
+    action: '历史报价 JSON',
+  },
+];
 ---
 
 <AiLayout {title} {description} index>
   <StructuredData slot="head" {schema} />
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '公开数据' }]} />
-    <h1>{title}</h1>
-    <p class="stellar-lead">
-      下载与商城页面同源的商品和价格数据。价格是已记录的第三方人民币参考价，不是官方定价或实时结算报价。
-    </p>
-    <nav aria-label="公开数据入口" class="stellar-actions">
-      <a class="stellar-button" href={publicDataPaths.catalog}>商品目录 JSON</a>
-      <a class="stellar-button secondary" href={publicDataPaths.prices}>参考报价 JSON</a>
-      <a class="stellar-button secondary" href="/ai/data/history">价格观测历史</a>
-    </nav>
-    <p>数据格式：<a href={publicDataPaths.schema}>JSON Schema</a>。金额为整数最小货币单位，CNY 以分计。</p>
-    <p>
-      按 <code>verifiedAt</code> 核对观测时间，按 <code>priceValidUntil</code> 判断已知有效期。有效期为空代表未知；未知库存不是有货。
-    </p>
-  </section>
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '公开数据' }]} />
+      <h1>{title}</h1>
+      <p class="v4-lead">下载可追溯的商品目录、第三方参考报价与原始观测。接口数据不是官方定价，也不代表当前可买。</p>
+      <p class="v4-muted">
+        格式 v{publicDataVersion}{
+          latest && (
+            <>
+              {' '}
+              · 最近目录观测：<time datetime={latest}>{shanghai(latest)}</time>（北京时间）
+            </>
+          )
+        }
+      </p>
+    </header>
+    <section>
+      <h2>数据集与下载</h2>
+      <ul class="dataset-list" role="list">
+        {
+          datasets.map(({ title: label, description: text, path, action }) => (
+            <li>
+              <>
+                <div>
+                  <>
+                    <h3>{label}</h3>
+                    <p>{text}</p>
+                    <code>{path}</code>
+                  </>
+                </div>
+                <a class="v4-action secondary" href={path} data-astro-reload>
+                  {action}
+                </a>
+              </>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="v4-actions">
+        <a href="/ai/data/history">价格观测历史与字段</a><a href={publicDataPaths.schema} data-astro-reload
+          >查看 JSON Schema</a
+        >
+      </div>
+    </section>
+    <section class="v4-section v4-body">
+      <h2>常用字段</h2>
+      <div class="v4-scroller" role="region" tabindex="0" aria-label="数据字段说明">
+        <table class="v4-table">
+          <thead><tr><th scope="col">字段</th><th scope="col">含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>id</code></th><td>商品稳定标识，用于目录与历史关联。</td></tr>
+            <tr><th scope="row"><code>price</code></th><td>金额用整数最小货币单位表示，CNY 以分计。</td></tr>
+            <tr><th scope="row"><code>verifiedAt</code></th><td>实际观测时间，不等于今天刷新或成交的时间。</td></tr>
+            <tr><th scope="row"><code>priceValidUntil</code></th><td>已知的报价有效期；为空代表未知。</td></tr>
+            <tr><th scope="row"><code>stockStatus</code></th><td>观测时的库存状态；未知库存不是有货。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </AncillaryFrame>
 </AiLayout>
+
+<style>
+  .dataset-list {
+    padding: 0;
+    margin-top: 16px;
+    list-style: none;
+    border-top: 1px solid var(--v4-edge);
+  }
+  .dataset-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--v4-edge);
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+  .dataset-list code {
+    color: var(--v4-muted);
+    font-size: 0.875rem;
+  }
+</style>

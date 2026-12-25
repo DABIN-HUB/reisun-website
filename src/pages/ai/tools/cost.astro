@@ -1,13 +1,14 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
-import { shopItems, priceText, unrestrictedMonth } from '~/utils/catalog/shop-view';
+import { saleCatalog, salePrice } from '~/utils/catalog/sales';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
-const now = new Date(BUILD_AT);
-const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verifiedShopLink(item, now));
+const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' }).filter(
+  (item) => item.months === 1 && item.eligibility === 'standard'
+);
 ---
 
 <AiLayout
@@ -15,56 +16,111 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verif
   description="选择 ChatGPT 与 AI 月卡参考价或输入人民币价格，计算月度、季度、半年、年度成本及两档差价。"
   index
 >
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
-    <section id="cost-formula" class="stellar-prose">
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
+      <p class="v4-lead">用同一币种比较订阅月费、周期总额和两档差价。点数或其他额外费用另计。</p>
+    </header>
+    <stellar-cost>
+      <form class="cost-grid" hidden novalidate>
+        <div class="cost-inputs">
+          <h2>费用与周期</h2>
+          <div class="cost-fields">
+            <label class="cost-preset"
+              >套餐 A 月费<select class="v4-control" name="preset"
+                ><option value="">手动输入</option>{
+                  monthly.map((item) => (
+                    <option value={item.priceMinor}>
+                      {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)} 元／月）
+                    </option>
+                  ))
+                }</select
+              ></label
+            >
+            <label
+              >每月费用（元）<input
+                class="v4-control"
+                name="price"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                required
+              /></label
+            >
+            <label
+              >每月额外支出（元，可空）<input
+                class="v4-control"
+                name="extra"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+              /></label
+            >
+            <label
+              >一次性费用（元，可空）<input
+                class="v4-control"
+                name="once"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+              /></label
+            >
+            <label
+              >套餐 B 月价（元，可空）<input
+                class="v4-control"
+                name="second"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+              /></label
+            >
+            <label
+              >自定订阅月数<input
+                class="v4-control"
+                name="months"
+                type="number"
+                value="12"
+                min="1"
+                max="60"
+                step="1"
+                autocomplete="off"
+                required
+              /></label
+            >
+            <label
+              >付费席位数（可空）<input
+                class="v4-control"
+                name="seats"
+                type="number"
+                min="1"
+                max="10000"
+                step="1"
+              /></label
+            >
+          </div>
+          <button class="v4-action" type="submit">计算总费用</button>
+        </div>
+        <section class="cost-estimate" aria-labelledby="estimate-heading">
+          <h2 id="estimate-heading">费用估算</h2>
+          <p class="v4-muted">按输入金额计算，不是购买报价或实际扣款账单。</p>
+          <output aria-live="polite">输入金额和周期，再计算总费用。</output>
+        </section>
+      </form>
+    </stellar-cost>
+    <p class="v4-actions">
+      <a class="v4-action secondary" href="/ai/embed/calculator" data-astro-reload>打开独立计算器</a><span
+        >比较多档订阅与 API 用量，生成分享链接或嵌入代码。</span
+      >
+    </p>
+    <section id="cost-formula" class="v4-section v4-body">
       <h2>ChatGPT 月费加上 Codex 支出，总预算是多少？</h2>
       <p>
         订阅总成本＝（固定月费＋预计每月额外支出）×付费月数＋一次性费用。假设月费 100 元、每月另买 20 元积分、连续付费
         12 个月且没有一次性费用，年预算是 1440 元。这是算例，不是套餐报价。
       </p>
     </section>
-    <p>
-      <a href="/ai/embed/calculator" data-astro-reload>打开独立计算器</a>：比较多档订阅与 API
-      用量，生成分享链接或嵌入代码。
-    </p>
-    <stellar-cost>
-      {!monthly.length && <p>暂无可预填的已核实月价，可输入你在结算页看到的金额。</p>}
-      <form class="stellar-panel stellar-form" hidden novalidate>
-        <label
-          >套餐 A 参考价<select name="preset"
-            ><option value="">手动输入</option>{
-              monthly.map((item) => (
-                <option value={item.priceMinor}>
-                  {item.displayName}（{priceText(item.priceMinor)}）
-                </option>
-              ))
-            }</select
-          ></label
-        >
-        <label>每月费用（元）<input name="price" type="text" inputmode="decimal" autocomplete="off" required /></label>
-        <label>每月额外支出（元，可空）<input name="extra" type="text" inputmode="decimal" autocomplete="off" /></label>
-        <label>一次性费用（元，可空）<input name="once" type="text" inputmode="decimal" autocomplete="off" /></label>
-        <label>套餐 B 月价（可空）<input name="second" type="text" inputmode="decimal" autocomplete="off" /></label>
-        <label
-          >自定订阅月数<input
-            name="months"
-            type="number"
-            value="12"
-            min="1"
-            max="60"
-            step="1"
-            autocomplete="off"
-            required
-          /></label
-        >
-        <label>付费席位数（可空）<input name="seats" type="number" min="1" max="10000" step="1" /></label>
-        <button class="stellar-button" type="submit">计算总费用</button>
-        <output class="stellar-filter-status" aria-live="polite">计算结果会显示在这里。</output>
-      </form>
-    </stellar-cost>
-    <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="无脚本计算参考">
-      <table>
+    <div class="v4-scroller v4-body mt-4" role="region" tabindex="0" aria-label="无脚本计算参考">
+      <table class="v4-table">
         <caption>自行计算：月度合计乘以月数，最后加一次性费用</caption><thead
           ><tr><th scope="col">周期</th><th scope="col">算法</th></tr></thead
         ><tbody
@@ -74,7 +130,7 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verif
         >
       </table>
     </div>
-    <section id="cost-tradeoff" class="stellar-prose mt-8">
+    <section id="cost-tradeoff" class="v4-section v4-body">
       <h2>买 Codex 积分、升级 Pro，还是按 API 用量付费？</h2>
       <p>
         把近一个月为同一类任务实际加购的积分费用，与从 Plus 升到 Pro
@@ -83,7 +139,7 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verif
       </p>
       <p><a href="/ai/codex-credits#codex-usage">查看 Codex 用量和重置规则</a></p>
     </section>
-    <section id="cost-per-seat" class="stellar-prose mt-8">
+    <section id="cost-per-seat" class="v4-section v4-body">
       <h2>ChatGPT Business 按月和按年，每人差多少钱？</h2>
       <p>
         比较同一币种、同一席位数、同一服务范围的两份含费报价。团队 12
@@ -94,8 +150,8 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verif
         报价是整年预付，先折成同币种的等效月费，不把一次性预付款重复加入。
       </p>
     </section>
-    <ShopTopicLinks /><ToolNav />
-  </section>
+    <div class="v4-section"><ShopTopicLinks /><ToolNav /></div>
+  </AncillaryFrame>
 </AiLayout>
 <script>
   import { estimateMinor, formatPrice } from '~/utils/catalog/prices';
@@ -172,3 +228,58 @@ const monthly = shopItems.filter((item) => unrestrictedMonth(item, now) && verif
   }
   if (!customElements.get('stellar-cost')) customElements.define('stellar-cost', StellarCost);
 </script>
+
+<style>
+  .cost-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(16px, 3vw, 32px);
+    align-items: start;
+  }
+  .cost-grid[hidden] {
+    display: none;
+  }
+  .cost-inputs,
+  .cost-estimate {
+    border: 1px solid var(--v4-edge);
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 28px);
+  }
+  .cost-estimate {
+    background: var(--v4-cloud);
+  }
+  .cost-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin-block: 16px;
+  }
+  .cost-fields label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .cost-preset {
+    grid-column: 1 / -1;
+  }
+  .cost-estimate output {
+    display: block;
+    border-top: 1px solid var(--v4-edge);
+    padding-top: 16px;
+    margin-top: 16px;
+    font-size: 1.12rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 48rem) {
+    .cost-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 32rem) {
+    .cost-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

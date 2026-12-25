@@ -31,7 +31,6 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <Breadcrumbs bar items={breadcrumbs} />
   <Archive
     title={category.title}
     description={`围绕${category.title}整理的实用技术笔记：先说清问题，再讨论方案、取舍与实施边界。`}
@@ -42,5 +41,7 @@ const metadata = {
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
     {category}
-  />
+  >
+    <Breadcrumbs slot="breadcrumbs" class="corp-width corp-breadcrumb" items={breadcrumbs} />
+  </Archive>
 </Layout>

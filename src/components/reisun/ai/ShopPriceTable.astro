@@ -1,45 +1,66 @@
 ---
-import ShopPurchase from './ShopPurchase.astro';
-import ShopTierMark from './ShopTierMark.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
-import { observedAt, observedDay, priceText, type PublicShopItem } from '~/utils/catalog/shop-view';
-import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
+import ShopPurchase from './ShopPurchase.astro';
+import { saleCatalog, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import type { PublicShopItem } from '~/utils/catalog/shop-view';
+
 interface Props {
-  items: readonly PublicShopItem[];
+  /** Legacy callers resolve by exact legacy ID and never show a withdrawn amount. Pass SaleItem[] on new routes. */
+  items: readonly (SaleItem | PublicShopItem)[];
   caption: string;
   landing?: boolean;
   estimates?: boolean;
   assistant?: boolean;
+  credits?: boolean;
+  legacyAnchors?: readonly string[];
 }
-const { items, caption, landing = false, estimates = false, assistant = false } = Astro.props;
-const now = new Date(BUILD_AT);
-const { status, label } = priceFreshness(observedAt, now);
-const quoteExpired = (item: PublicShopItem) => shopQuoteExpired(item.priceValidUntil, now);
-const confirmed = (item: PublicShopItem) => Boolean(verifiedShopLink(item, now));
-const canEstimate = (item: PublicShopItem) => item.monthly && confirmed(item);
+const {
+  items,
+  caption,
+  landing = false,
+  estimates = false,
+  assistant = false,
+  credits = false,
+  legacyAnchors,
+} = Astro.props;
+const at = new Date(BUILD_AT);
+const realItems = estimates ? new Map(saleCatalog(at).map((item) => [item.id, item.priceMinor])) : undefined;
+const legacy = items.some((item) => !('title' in item));
+const current = legacy
+  ? saleCatalog(at, {
+      preview:
+        import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
+    })
+  : [];
+const selected = items.flatMap((item) =>
+  'title' in item ? [item] : current.filter((row) => row.legacyIds.includes(item.id))
+);
+const rows = [...new Map(selected.map((item) => [item.id, item])).values()];
+const allowedAliases = legacyAnchors && new Set(legacyAnchors);
+const eligibleProjection = (item: SaleItem) =>
+  item.months === 1 && item.eligibility === 'standard' && realItems?.get(item.id) === item.priceMinor;
 ---
 
-<div
-  class="stellar-table-scroll stellar-price-table stellar-panel"
-  role="region"
-  tabindex="0"
-  aria-label={caption}
-  data-price-age={status}
->
-  <table role="table">
-    <caption
-      >{caption} · {label} · 核对日期 <time datetime={observedAt}>{observedDay}</time
-      >（北京时间）。不是实时报价，价格和库存以购买页为准。</caption
-    >
-    <thead role="rowgroup"
-      ><tr role="row"
-        ><th role="columnheader" scope="col">套餐与地区</th><th role="columnheader" scope="col">期限与条件</th><th
-          role="columnheader"
-          scope="col">交付方式</th
-        ><th role="columnheader" scope="col">参考价格</th>{
-          estimates && (
-            <>
+{
+  rows.length ? (
+    <div class:list={['sales-table', { 'credits-table': credits }]}>
+      <table role="table">
+        <caption>{caption}。点击购买前往店铺，地区与规格在店内选择。</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              {credits ? '点数规格' : '套餐与规格'}
+            </th>
+            <th role="columnheader" scope="col">
+              地区与交付
+            </th>
+            <th role="columnheader" scope="col">
+              购买条件
+            </th>
+            <th role="columnheader" scope="col" class="price-cell">
+              {credits ? '总价' : '价格'}
+            </th>
+            {estimates && (
               <>
                 <th role="columnheader" scope="col">
                   月度费用
@@ -48,94 +69,234 @@ const canEstimate = (item: PublicShopItem) => item.monthly && confirmed(item);
                   恒价年估算
                 </th>
               </>
-            </>
-          )
-        }<th role="columnheader" scope="col">{assistant ? '条件判断' : '选购'}</th></tr
-      ></thead
-    >
-    <tbody role="rowgroup">
-      {
-        items.map((item) => (
-          <tr
-            role="row"
-            id={landing ? `item-${item.id}` : undefined}
-            data-shop-option
-            data-tier={item.tier}
-            data-region={item.region ?? ''}
-            data-item-id={item.id}
-            data-eligibility={item.eligibility}
-            data-price={item.priceMinor}
-            data-stock={item.stockStatus}
-            data-month={canEstimate(item) ? '1' : '0'}
-          >
-            <th role="rowheader" scope="row">
-              <span class="stellar-item-title">
-                <>
-                  <ShopTierMark tier={item.tier} />
-                  <span>{landing ? item.displayName : <a href={item.detailHref}>{item.displayName}</a>}</span>
-                </>
-              </span>
-            </th>
-            <td role="cell">
-              <span class="stellar-cell-label" aria-hidden="true">
-                期限与条件
-              </span>
-              {item.duration ?? (item.credits ? '非月卡' : '订阅期限请在购买页确认')}；{item.condition}
-              {!item.region && <p>适用地区请在购买页确认。</p>}
-              {item.note && <p>{item.note}</p>}
-            </td>
-            <td role="cell">
-              <span class="stellar-cell-label" aria-hidden="true">
-                交付方式
-              </span>
-              {item.delivery ?? '请在购买页确认'}
-            </td>
-            <td role="cell">
-              <>
-                <span class="stellar-cell-label" aria-hidden="true">
-                  参考价格
-                </span>
-                <strong class="stellar-price-number">{priceText(item.priceMinor)}</strong>
-                {quoteExpired(item) && <p>报价已过期，仅供历史参考。</p>}
-                {!quoteExpired(item) && !confirmed(item) && <p>历史参考价 · 当前报价未核实</p>}
-              </>
-            </td>
-            {estimates && (
-              <>
-                <td role="cell">
-                  <span class="stellar-cell-label" aria-hidden="true">
-                    月度费用
-                  </span>
-                  <span class="stellar-price-number">{canEstimate(item) ? priceText(item.priceMinor) : '不估算'}</span>
-                </td>
-                <td role="cell">
-                  <span class="stellar-cell-label" aria-hidden="true">
-                    恒价年估算
-                  </span>
-                  <span class="stellar-price-number">
-                    {canEstimate(item) ? priceText(item.priceMinor * 12) : '不估算'}
-                  </span>
-                </td>
-              </>
             )}
-            <td role="cell">
-              {assistant ? (
-                <span data-fit>
-                  {item.stockStatus === 'DISCONTINUED'
-                    ? '不符合：已下架'
-                    : item.soldOut
-                      ? '不符合：上次查询时缺货'
-                      : confirmed(item)
-                        ? '已核实店铺报价与库存，以结算页为准'
-                        : '历史记录：当前库存待核验'}
-                </span>
-              ) : (
-                <ShopPurchase item={item} />
-              )}
-            </td>
+            <th role="columnheader" scope="col">
+              选购
+            </th>
           </tr>
-        ))
-      }
-    </tbody>
-  </table>
-</div>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((item) => {
+            const spec = item.points === null ? `${item.months} 个月` : `${item.points} 点`;
+            return (
+              <tr
+                role="row"
+                id={landing ? `sale-${item.id}` : undefined}
+                data-v4-sale
+                data-sale-id={item.id}
+                data-shop-option
+                data-tier={item.tier}
+                data-region={item.region}
+                data-item-id={item.id}
+                data-eligibility={item.eligibility}
+                data-price={item.priceMinor}
+                data-stock="IN_STOCK"
+                data-month={item.months === 1 ? '1' : '0'}
+              >
+                <th role="rowheader" scope="row" class="item-cell">
+                  {landing &&
+                    item.legacyIds
+                      .filter((id) => !allowedAliases || allowedAliases.has(id))
+                      .map((id) => <span class="item-alias" id={`item-${id}`} aria-hidden="true" />)}
+                  {credits ? (
+                    <strong>{spec}</strong>
+                  ) : (
+                    <>
+                      {landing ? <strong>{item.title}</strong> : <a href={item.detailHref}>{item.title}</a>}
+                      <small>{spec}</small>
+                    </>
+                  )}
+                </th>
+                <td role="cell" class="region-cell">
+                  <span>{item.region}</span>
+                  <small>{item.delivery}</small>
+                </td>
+                <td role="cell" class="condition-cell">
+                  {item.condition}
+                </td>
+                <td role="cell" class="price-cell">
+                  <strong>{salePrice(item.priceMinor)}</strong> 元
+                </td>
+                {estimates && (
+                  <>
+                    <td role="cell" class="estimate-cell">
+                      <span aria-hidden="true">月度费用</span>
+                      {eligibleProjection(item) ? `${salePrice(item.priceMinor)} 元` : '—'}
+                    </td>
+                    <td role="cell" class="estimate-cell">
+                      <span aria-hidden="true">恒价年估算</span>
+                      {eligibleProjection(item) ? `${salePrice(item.priceMinor * 12)} 元` : '—'}
+                    </td>
+                  </>
+                )}
+                <td role="cell" class="purchase-cell">
+                  {assistant && <small data-fit>{item.condition}</small>}
+                  <ShopPurchase {item} compact />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <p class="sales-empty">
+      本组选购条件下没有可购买的商品。<a href="/ai/products">查看其他套餐</a>
+    </p>
+  )
+}
+
+<style>
+  .sales-table {
+    border: 1px solid #e1e7f0;
+    border-radius: 14px;
+    background: #fff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    line-height: 1.48;
+  }
+  caption {
+    padding: 0.55rem 0.95rem;
+    text-align: start;
+    color: #475467;
+    font-size: 0.9rem;
+  }
+  thead {
+    background: #f1f5fa;
+    color: #475467;
+  }
+  th,
+  td {
+    padding: 0.75rem 0.95rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+  thead th {
+    font-size: 0.84rem;
+    font-weight: 680;
+  }
+  tbody tr + tr {
+    border-top: 1px solid #e4e9f2;
+  }
+  tbody :is(th, td) {
+    font-size: 0.91rem;
+  }
+  tbody th {
+    position: relative;
+    min-width: 8rem;
+  }
+  tr,
+  .item-alias {
+    scroll-margin-top: 5.75rem;
+  }
+  .item-alias {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+  tr:target,
+  tr:has(.item-alias:target) {
+    background: #edf3ff;
+  }
+  small {
+    display: block;
+    color: #475467;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-block-start: 0.15rem;
+  }
+  .region-cell {
+    min-width: 7.5rem;
+  }
+  .condition-cell {
+    width: 35%;
+    color: #475467;
+  }
+  .item-cell a,
+  .sales-empty a {
+    color: #0050c9;
+    text-decoration: underline;
+  }
+  .price-cell {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: end;
+  }
+  .price-cell strong,
+  .credits-table .item-cell strong {
+    font-size: 1.3rem;
+    font-weight: 790;
+  }
+  .purchase-cell {
+    text-align: end;
+  }
+  .estimate-cell > span {
+    display: none;
+  }
+  .sales-empty {
+    color: #475467;
+    margin-block: 0.6rem;
+  }
+  @media (max-width: 780px) {
+    .sales-table table {
+      min-width: 0;
+    }
+    caption,
+    table,
+    tbody {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      overflow: hidden;
+      white-space: nowrap;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.3rem 0.6rem;
+      padding: 0.65rem;
+    }
+    tbody :is(th, td) {
+      padding: 0;
+      width: auto;
+      min-width: 0;
+      font-size: 0.85rem;
+    }
+    .item-cell {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .region-cell {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .condition-cell {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .price-cell {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .purchase-cell {
+      grid-column: 2;
+      grid-row: 2 / 4;
+    }
+    .estimate-cell {
+      grid-column: 1 / -1;
+    }
+    .estimate-cell > span {
+      display: inline-block;
+      margin-inline-end: 0.65rem;
+      color: #475467;
+    }
+  }
+</style>

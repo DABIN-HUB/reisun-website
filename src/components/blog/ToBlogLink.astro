@@ -2,28 +2,15 @@
 import { getBlogPermalink } from '~/utils/permalinks';
 ---
 
-<div class="rs-container blog-back">
-  <div class="blog-back-inner"><a href={getBlogPermalink()}>返回全部文章</a></div>
+<div class="corp-width blog-back">
+  <div class="corp-reading"><a class="corp-link" href={getBlogPermalink()}>返回全部文章</a></div>
 </div>
+
 <style>
   .blog-back {
-    padding-bottom: 48px;
+    padding-bottom: 24px;
   }
-  .blog-back-inner {
-    max-width: 760px;
+  .blog-back > div {
     margin-inline: auto;
-  }
-  .blog-back a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    color: #245eea;
-    font-size: 0.9375rem;
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-  .blog-back a:focus-visible {
-    outline: 2px solid #245eea;
-    outline-offset: 4px;
   }
 </style>

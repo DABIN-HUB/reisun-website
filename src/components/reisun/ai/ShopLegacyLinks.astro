@@ -1,0 +1,101 @@
+---
+import { BUILD_AT } from 'virtual:stellar-build';
+import { shopHistory } from '~/utils/catalog/shop-history';
+import { calendarDay } from '~/utils/catalog/prices';
+import type { PublicShopItem } from '~/utils/catalog/shop-view';
+
+interface Props {
+  items: readonly PublicShopItem[];
+}
+const now = new Date(BUILD_AT);
+const archives = Astro.props.items.map((item) => ({ item, latest: shopHistory(item, now).latest }));
+---
+
+{
+  archives.length > 0 && (
+    <shop-legacy-links>
+      <details>
+        <summary>查找旧商品记录</summary>
+        <ul>
+          {archives.map(({ item, latest }) => (
+            <li id={`item-${item.id}`}>
+              <a href={latest ? `/ai/archive#record-${item.id}` : '/ai/archive'}>
+                {item.displayName}：历史档案{' '}
+                {latest && <time datetime={latest.observedAt}>{calendarDay(new Date(latest.observedAt))}</time>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </shop-legacy-links>
+  )
+}
+
+<script>
+  class ShopLegacyLinks extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const reveal = () => {
+        const id = location.hash.slice(1);
+        if (!id.startsWith('item-') && !id.startsWith('shop-')) return;
+        const target = document.getElementById(id);
+        if (!this.contains(target)) return;
+        const details = this.querySelector('details');
+        if (!details) return;
+        details.open = true;
+        target?.scrollIntoView({ block: 'start' });
+      };
+      reveal();
+      window.addEventListener('hashchange', reveal, { signal: this.controller.signal });
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('shop-legacy-links')) customElements.define('shop-legacy-links', ShopLegacyLinks);
+</script>
+
+<style>
+  shop-legacy-links {
+    display: block;
+    margin-block: 0.5rem;
+    color: #475467;
+    font-size: 0.9rem;
+  }
+  summary {
+    display: list-item;
+    width: fit-content;
+    padding: 0.65rem 0;
+    min-height: 44px;
+    cursor: pointer;
+    color: #0050c9;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    scroll-margin-top: 5.75rem;
+    border-top: 1px solid #e4e9f2;
+  }
+  li:target {
+    background: #edf3ff;
+  }
+  li a {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    min-height: 44px;
+    padding-block: 0.65rem;
+    color: #0050c9;
+    text-decoration: underline;
+  }
+  time {
+    color: #475467;
+  }
+</style>

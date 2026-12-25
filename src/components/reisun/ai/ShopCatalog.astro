@@ -1,357 +1,367 @@
 ---
 import ShopCard from './ShopCard.astro';
-import ShopCrystal from './ShopCrystal.astro';
-import ShopLink from './ShopLink.astro';
-import ShopControls from './ShopControls.astro';
-import ShopPriceNotice from './ShopPriceNotice.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
-import { currentShopRange, verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
-import {
-  featuredItems as featuredCandidates,
-  preferredShopItems,
-  rangeText,
-  shopCategories as categories,
-  shopItems as items,
-  tierLabels,
-} from '~/utils/catalog/shop-view';
+import ShopDirectoryControls from './ShopDirectoryControls.astro';
+import ShopLegacyLinks from './ShopLegacyLinks.astro';
+import type { SaleItem } from '~/utils/catalog/sales';
+import { shopCategories, shopItems, tierLabels, type PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
-  featured?: boolean;
+  items: readonly SaleItem[];
+  /** All former directory records, or a route-specific subset. */
+  legacyItems?: readonly PublicShopItem[];
+  directory?: boolean;
 }
-const { featured = false } = Astro.props;
-const now = new Date(BUILD_AT);
-const featuredItems = preferredShopItems(
-  featuredCandidates.filter((item) => verifiedShopLink(item, now)),
-  now,
-  verifiedShopLink
-);
-const archivedFeatured = featured
-  ? featuredCandidates.filter((item) => !featuredItems.some(({ id }) => id === item.id))
-  : [];
-const quickTiers = (['plus', 'pro100', 'pro200', 'pro500'] as const).filter((tier) =>
-  items.some((item) => item.tier === tier)
-);
-const archiveLeaders = quickTiers
-  .slice(0, 3)
-  .flatMap((tier) => archivedFeatured.find((item) => item.tier === tier) ?? []);
-const archiveLinks = [...archiveLeaders, ...archivedFeatured.filter((item) => !archiveLeaders.includes(item))];
-const summaries = Object.entries(tierLabels).flatMap(([tier, label]) => {
-  const range = currentShopRange(
-    items.filter((item) => item.tier === tier),
-    now
-  );
-  return range ? [{ label, range }] : [];
-});
+const { items, legacyItems = [], directory = false } = Astro.props;
+const legacySet = new Set(legacyItems.map(({ id }) => id));
+const categoriesById = new Map(shopItems.map(({ id, categoryId }) => [id, categoryId]));
+const platform = ({ tier }: SaleItem) =>
+  tier.startsWith('gemini-') ? 'Gemini' : tier.startsWith('gro-') ? '其他平台' : 'ChatGPT / Codex';
+const period = (item: SaleItem) => (item.points === null ? `${item.months} 个月` : '点数（非月卡）');
+const rows = items.map((item) => ({
+  item,
+  aliases: item.legacyIds.filter((id) => legacySet.has(id)),
+  oldCategories: [...new Set(item.legacyIds.flatMap((id) => categoriesById.get(id) ?? []))],
+}));
+const mapped = new Set(rows.flatMap(({ aliases }) => aliases));
+const options = (values: string[]) => [...new Set(values)].map((value) => ({ value, label: value }));
+const labels = {
+  standard: '一般开通',
+  new: '首次开通',
+  expired: '到期后续费',
+  active: '未到期续费',
+  discount: '优惠资格',
+  paid: '付费会员',
+} as const;
+const fields = [
+  {
+    name: 'tier',
+    label: '套餐',
+    prompt: '全部套餐',
+    options: options(items.map(({ tier }) => tier)).map(({ value }) => ({
+      value,
+      label: tierLabels[value as keyof typeof tierLabels],
+    })),
+  },
+  { name: 'region', label: '地区', prompt: '全部地区', options: options(items.map(({ region }) => region)) },
+  {
+    name: 'period',
+    label: '规格',
+    prompt: '全部规格',
+    options: options([
+      ...items.map(period),
+      ...items.flatMap(({ points }) => (points === null ? [] : [`${points} 点`])),
+    ]),
+  },
+  { name: 'platform', label: '平台', prompt: '全部平台', options: options(items.map(platform)) },
+  {
+    name: 'eligibility',
+    label: '购买资格',
+    prompt: '全部资格',
+    options: options(items.map(({ eligibility }) => eligibility)).map(({ value }) => ({
+      value,
+      label: labels[value as keyof typeof labels],
+    })),
+  },
+  { name: 'delivery', label: '交付方式', prompt: '全部方式', options: options(items.map(({ delivery }) => delivery)) },
+  {
+    name: 'sort',
+    label: '排序',
+    prompt: '默认顺序',
+    options: [
+      { value: 'asc', label: '总价从低到高' },
+      { value: 'desc', label: '总价从高到低' },
+    ],
+  },
+];
 ---
 
-<stellar-shop-browser
-  id={featured ? undefined : 'catalog-filters'}
-  class:list={['shop-catalog', { 'featured-catalog': featured }]}
->
+<shop-sale-directory id={directory ? 'catalog-filters' : undefined}>
+  {items.length > 0 && <ShopDirectoryControls {fields} count={items.length} />}
   {
-    featured && (
-      <nav class="shop-quick-links" aria-label="前往完整目录筛选套餐">
-        <div>
-          <a class="quick-all" href="/ai/products">
-            全部
-          </a>
-          {quickTiers.map((tier) => (
-            <a href={`/ai/products?tier=${tier}`} data-astro-prefetch="hover">
-              {tierLabels[tier].replace(/^ChatGPT /, '')}
-            </a>
-          ))}
-          <a class="quick-filters" href="/ai/products">
-            地区、价格等筛选 →
-          </a>
-        </div>
-      </nav>
-    )
-  }
-  <div class="shop-pricing-context">
-    <p class="shop-caption">
-      {items.length} 条商品记录 · {categories.length} 个分类
-    </p>
-    <ShopPriceNotice conditions />
-  </div>
-  {
-    featured && !featuredItems.length ? (
-      <p class="shop-featured-empty" data-price-age="historical">
-        暂无同时核实价格、库存和单品链接的首页推荐。可查阅商品历史记录，或直接到外部店铺核对当前列表。
-      </p>
-    ) : featured ? (
-      <ul class="shop-grid" aria-label="首批商品">
-        {featuredItems.map((item) => (
-          <ShopCard item={item} showCategory />
-        ))}
-      </ul>
-    ) : (
+    items.length ? (
       <>
-        <ShopControls />
-        <nav id="shop-categories" aria-label="商品分类" class="shop-category-nav">
-          {categories.map((category) => (
-            <a href={`#shop-${category.id}`}>
-              {category.label} <span>{category.items.length}</span>
-            </a>
-          ))}
-        </nav>
-        {categories.map(({ id, label, items: products }) => (
-          <section class="shop-category" id={`shop-${id}`} aria-labelledby={`shop-label-${id}`} data-shop-category>
-            <div class="shop-category-heading">
-              <h2 id={`shop-label-${id}`}>{label}</h2>
-              <span>{products.length} 款</span>
-            </div>
-            <ul class="shop-grid">
-              {products.map((item) => (
-                <ShopCard item={item} />
-              ))}
-            </ul>
-          </section>
-        ))}
-        <details class="stellar-panel mt-4">
-          <summary>按套餐查看月卡参考价区间</summary>
-          <p>只汇总核实价格、库存和单品链接的月卡，优惠和限定续费另列。</p>
-          {!summaries.length && <p>暂无满足上述条件的月卡报价。下列历史记录不计入当前区间。</p>}
-          <ul>
-            {summaries.map(({ label, range }) => (
-              <li>
-                {label}：{rangeText(range)}
-              </li>
-            ))}
-          </ul>
-        </details>
-      </>
-    )
-  }
-
-  {
-    archiveLinks.length > 0 && (
-      <div class="shop-archive">
-        <p>原首页商品的历史记录：</p>
-        <ul class="shop-grid shop-archive-links">
-          {archiveLinks.map((item, index) => (
-            <li id={`item-${item.id}`} data-tier={item.tier}>
-              <a href={item.detailHref} data-astro-prefetch="hover">
-                <span>
-                  <span class="shop-archive-status">历史记录</span>
-                  <strong>{item.displayName}</strong>
-                  <span class="shop-archive-detail">
-                    查看记录 <span aria-hidden="true">→</span>
-                  </span>
-                </span>
-                <div data-showcase-step={index % 3}>
-                  <ShopCrystal tier={item.tier} />
-                </div>
-              </a>
-            </li>
+        <ul class="shop-grid" data-shop-grid aria-label="可选商品">
+          {rows.map(({ item, aliases, oldCategories }) => (
+            <ShopCard
+              {item}
+              {aliases}
+              platform={platform(item)}
+              period={period(item)}
+              category={oldCategories.join(' ')}
+            />
           ))}
         </ul>
-      </div>
+        <div class="directory-empty" data-shop-empty hidden>
+          <p>没有符合这些条件的商品。</p>
+          <button type="button" data-shop-clear>
+            清除筛选
+          </button>
+        </div>
+      </>
+    ) : (
+      <p class="directory-empty">
+        此目录目前没有可购买的商品。<a href="/ai/guides">查看选购指南</a>
+      </p>
     )
   }
+</shop-sale-directory>
 
-  <div class="stellar-actions">
-    {
-      featured ? (
-        <a class="stellar-button secondary" href="/ai/products">
-          查看本站全部 {items.length} 款商品
-        </a>
-      ) : (
-        <a class="stellar-button secondary" href="#shop-categories">
-          返回分类
-        </a>
-      )
+{
+  directory && (
+    <shop-legacy-links class="legacy-category-wrapper">
+      <details id="shop-categories" class="former-categories">
+        <summary>查找旧商品分类</summary>
+        <ul>
+          {shopCategories.map(({ id, label, items: [archived] }) => {
+            const available = rows.some(({ oldCategories }) => oldCategories.includes(id));
+            return (
+              <li id={`shop-${id}`}>
+                <a
+                  id={`shop-label-${id}`}
+                  href={
+                    available
+                      ? `/ai/products?category=${id}#catalog-filters`
+                      : archived
+                        ? `/ai/products#item-${archived.id}`
+                        : '/ai/archive'
+                  }
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    </shop-legacy-links>
+  )
+}
+<ShopLegacyLinks items={legacyItems.filter(({ id }) => !mapped.has(id))} />
+
+<script>
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+  class ShopSaleDirectory extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const form = this.querySelector<HTMLFormElement>('[data-shop-controls]');
+      const grid = this.querySelector<HTMLElement>('[data-shop-grid]');
+      if (!form || !grid) return;
+      const empty = this.querySelector<HTMLElement>('[data-shop-empty]');
+      const output = form.querySelector('output');
+      const search = form.querySelector<HTMLInputElement>('input[name="q"]');
+      const selects = [...form.querySelectorAll('select')];
+      const cards = [...grid.querySelectorAll<HTMLElement>('[data-shop-card]')];
+      const scoped = ['stock', 'category'] as const;
+      let scope = new URLSearchParams();
+      const missingOptions = new Map<string, string>();
+      let typingEntry = false;
+      if (!search) return;
+
+      const restore = () => {
+        typingEntry = false;
+        missingOptions.clear();
+        const params = new URL(location.href).searchParams;
+        scope = new URLSearchParams(scoped.flatMap((key) => (params.has(key) ? [[key, params.get(key) ?? '']] : [])));
+        search.value = (params.get('q') ?? '').slice(0, search.maxLength);
+        for (const field of selects) {
+          const value = params.get(field.name);
+          const recognized = value && [...field.options].some((option) => option.value === value);
+          field.value = recognized ? (value ?? '') : '';
+          if (value && !recognized && field.name !== 'sort') missingOptions.set(field.name, value);
+        }
+      };
+
+      const paint = (showHash = false) => {
+        const tokens = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+        const sort = selects.find((field) => field.name === 'sort')?.value;
+        const active = selects.filter((field) => field.name !== 'sort' && field.value);
+        const target = showHash ? document.getElementById(location.hash.slice(1))?.closest('[data-shop-card]') : null;
+        const oldCategory = scope.get('category');
+        const stock = scope.get('stock');
+        const sorted = sort
+          ? [...cards].sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * (sort === 'asc' ? 1 : -1))
+          : cards;
+        if (sorted.some((card, index) => card !== grid.children[index])) grid.append(...sorted);
+        let count = 0;
+        for (const card of cards) {
+          const hasCategory = !oldCategory || card.dataset.category?.split(' ').includes(oldCategory);
+          const matches =
+            missingOptions.size === 0 &&
+            (!stock || stock === 'IN_STOCK' || stock === 'in_stock') &&
+            hasCategory &&
+            tokens.every((token) => normalize(card.dataset.query ?? '').includes(token)) &&
+            active.every(
+              (field) =>
+                card.dataset[field.name] === field.value ||
+                (field.name === 'period' && card.dataset.specification === field.value)
+            );
+          card.hidden = !matches && card !== target;
+          if (!card.hidden) count += 1;
+        }
+        if (empty) empty.hidden = count > 0;
+        grid.hidden = count === 0;
+        if (output) output.value = `${count} 款商品`;
+        if (target instanceof HTMLElement && grid.contains(target)) target.scrollIntoView({ block: 'start' });
+      };
+
+      const save = (replace = false) => {
+        const url = new URL(location.href);
+        for (const [key, value] of [
+          ['q', search.value.trim()],
+          ...selects.map((field) => [field.name, field.value || missingOptions.get(field.name) || '']),
+          ...scoped.map((key) => [key, scope.get(key) ?? '']),
+        ]) {
+          if (value) url.searchParams.set(key, value);
+          else url.searchParams.delete(key);
+        }
+        if (/^#(?:item|sale)-/.test(url.hash)) url.hash = '';
+        const changed = url.href !== location.href;
+        if (changed) {
+          if (replace) history.replaceState(history.state, '', url);
+          else history.pushState(history.state, '', url);
+        }
+        paint();
+        return changed;
+      };
+      const restoreAndPaint = () => {
+        restore();
+        paint(true);
+      };
+      form.hidden = false;
+      restoreAndPaint();
+      search.addEventListener(
+        'input',
+        () => {
+          if (save(typingEntry)) typingEntry = true;
+        },
+        { signal }
+      );
+      search.addEventListener(
+        'blur',
+        () => {
+          typingEntry = false;
+        },
+        { signal }
+      );
+      form.addEventListener(
+        'change',
+        (event) => {
+          if (event.target instanceof HTMLSelectElement) missingOptions.delete(event.target.name);
+          save();
+        },
+        { signal }
+      );
+      form.addEventListener(
+        'submit',
+        (event) => {
+          event.preventDefault();
+          save();
+        },
+        { signal }
+      );
+      form.addEventListener(
+        'reset',
+        (event) => {
+          event.preventDefault();
+          scope = new URLSearchParams();
+          missingOptions.clear();
+          typingEntry = false;
+          search.value = '';
+          for (const field of selects) field.value = '';
+          save();
+          search.focus();
+        },
+        { signal }
+      );
+      empty?.querySelector('[data-shop-clear]')?.addEventListener('click', () => form.reset(), { signal });
+      window.addEventListener('popstate', restoreAndPaint, { signal });
+      window.addEventListener('hashchange', () => paint(true), { signal });
     }
-    <ShopLink />
-  </div>
-</stellar-shop-browser>
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+
+  if (!customElements.get('shop-sale-directory')) customElements.define('shop-sale-directory', ShopSaleDirectory);
+</script>
 
 <style>
-  #catalog-filters {
-    scroll-margin-top: 5rem;
+  .legacy-category-wrapper {
+    display: block;
   }
-  .shop-catalog {
+  shop-sale-directory {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.65rem;
-  }
-  .shop-caption {
-    color: var(--stellar-muted);
-    font-size: 0.92rem;
+    gap: 0.95rem;
+    scroll-margin-top: 5.75rem;
   }
   .shop-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
     gap: 0.75rem;
-    margin-block: 0.25rem 0.65rem;
   }
-  .shop-quick-links > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .shop-quick-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    white-space: nowrap;
-    border-radius: 10px;
-    padding-inline: 0.75rem;
-    color: var(--crystal-blue-dark);
-    border: 1px solid var(--crystal-line);
-    background: var(--crystal-surface);
-    font-size: 0.87rem;
-  }
-  .shop-quick-links .quick-all {
-    background: #eaf0fe;
-    border-color: #d9e3fa;
-    color: var(--crystal-blue-dark);
-    font-weight: 650;
-  }
-  .shop-quick-links .quick-filters {
-    margin-inline-start: auto;
-  }
-  .shop-quick-links a:hover,
-  .shop-archive-links a:hover .shop-archive-detail {
-    text-decoration: underline;
-  }
-  .shop-featured-empty,
-  .shop-archive > p {
-    color: var(--stellar-muted);
-    font-size: 0.87rem;
-  }
-  .shop-archive-links a {
-    display: grid;
-    height: 100%;
-    grid-template-columns: minmax(0, 1fr) clamp(64px, 9vw, 144px);
-    align-items: center;
-    gap: 0.4rem;
-    padding: clamp(12px, 1.4vw, 22px);
-    border: 1px solid var(--crystal-line);
-    border-radius: 20px;
-    color: var(--stellar-ink);
-    background: var(--crystal-surface);
-    box-shadow: var(--crystal-shadow);
-  }
-  .shop-archive-links strong {
-    display: block;
-    margin-block: 0.35rem 0.4rem;
-    font-size: clamp(15px, 1.35vw, 21px);
-    line-height: 1.35;
-    font-weight: 690;
-    overflow-wrap: anywhere;
-  }
-  .shop-archive-status {
-    border-radius: 6px;
-    padding: 3px 7px;
-    font-size: 0.75rem;
-    font-weight: 650;
-    background: #f8ede2;
-    color: #754a2a;
-  }
-  .shop-archive-detail {
-    color: var(--crystal-blue-dark);
-    font-size: 0.86rem;
-  }
-  .featured-catalog :global(.shop-price-notice) {
-    margin: 0;
-    padding: 0.35rem 0.7rem;
-  }
-  @media (min-width: 1024px) {
-    .featured-catalog .shop-pricing-context {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-    .featured-catalog .shop-caption {
-      flex: none;
-    }
-  }
-  @media (max-width: 767px) {
-    .featured-catalog {
-      gap: 0.45rem;
-    }
-    .shop-quick-links > div {
-      gap: 0.3rem;
-    }
-    .shop-quick-links a {
-      padding-inline: 0.5rem;
-    }
-    .shop-quick-links .quick-filters {
-      margin-inline-start: 0;
-    }
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .shop-archive-links a,
-    .shop-archive-links a :global(.shop-crystal) {
-      transition:
-        transform 200ms ease,
-        box-shadow 200ms ease;
-    }
-    .shop-archive-links a:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 32px #44342719;
-    }
-    .shop-archive-links a:hover :global(.shop-crystal) {
-      transform: rotate(-4deg);
-    }
-  }
-  .shop-category-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding-block: 0.45rem;
-    scroll-margin-top: 5.5rem;
-  }
-  .shop-category-nav a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--stellar-rule);
+  .directory-empty {
+    padding: 1rem;
+    border: 1px solid #e4e9f2;
+    border-radius: 14px;
     background: white;
-    border-radius: 0.45rem;
-    color: var(--stellar-link);
-    font-size: 0.88rem;
   }
-  .shop-category-nav a:hover {
+  .directory-empty a,
+  .directory-empty button,
+  .former-categories a {
+    color: #0050c9;
     text-decoration: underline;
   }
-  .shop-category-nav a[hidden] {
-    display: none;
+  .directory-empty button {
+    cursor: pointer;
+    min-height: 44px;
   }
-  .shop-category-nav span {
-    color: var(--stellar-muted);
-    font-variant-numeric: tabular-nums;
+  .former-categories {
+    font-size: 0.9rem;
   }
-  .shop-category {
-    scroll-margin-top: 5.5rem;
-    border-top: 1px solid var(--stellar-rule);
-    padding-top: 0.8rem;
+  .former-categories :is(summary, li) {
+    scroll-margin-top: 5.75rem;
   }
-  .shop-category-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin-bottom: 0.55rem;
+  .former-categories summary {
+    min-height: 44px;
+    width: fit-content;
+    padding-block: 0.65rem;
+    color: #0050c9;
+    cursor: pointer;
   }
-  .shop-category-heading h2 {
-    font-size: clamp(1.07rem, 2.2vw, 1.45rem);
+  .former-categories ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.25rem 0.75rem;
   }
-  .shop-category-heading span {
-    font-size: 0.84rem;
-    color: var(--stellar-muted);
+  .former-categories a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
   }
-  @media (min-width: 600px) {
+  .former-categories li:target {
+    background: #edf3ff;
+  }
+  @media (max-width: 1050px) {
+    .shop-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 800px) {
     .shop-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (min-width: 1024px) {
+  @media (max-width: 640px) {
     .shop-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
     }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import {
   readStatusSnapshot,
   statusIncidentUrl,
@@ -35,24 +36,26 @@ const displayTime = (value: string) => format.format(new Date(value));
   description="查看 ChatGPT、Codex、Gemini 和 Claude 的官方状态快照、已知故障和更新时间。来源不可用时显示未知。"
   index
 >
-  <div class="stellar-wrap stellar-section status-wrap">
+  <AncillaryFrame as="div">
     <AiBreadcrumb items={[{ text: 'AI 服务状态' }]} />
     <header class="status-intro">
       <h1>AI 服务状态</h1>
-      <p class="stellar-lead">查看四项服务在官方面板上的最近观测。这里不是实时监控；确认当前情况请打开官方状态页。</p>
+      <p class="v4-lead">
+        查看 ChatGPT、Codex、Gemini 和 Claude 的官方状态观测。确认当前情况，请打开各服务的官方状态页。
+      </p>
       <p class="status-note">
         未报告故障不等于服务正常，官方汇总也不能判断个人账号、地区、订阅或本地网络是否可用。页面时间均为北京时间。
       </p>
     </header>
 
-    <div class="status-list">
+    <div class="status-list" role="list" aria-label="服务状态观测">
       {
         statusServiceIds.map((id) => {
           const source = statusServices[id];
           const row = observations[id];
           const expiration = row.observedAt ? new Date(Date.parse(row.observedAt) + statusMaxAge).toISOString() : null;
           return (
-            <ai-status-row class="status-row" data-expires={expiration}>
+            <ai-status-row role="listitem" class="status-row" data-expires={expiration}>
               <section aria-labelledby={`status-${id}`}>
                 <div class="status-ident">
                   <h2 id={`status-${id}`}>{source.name}</h2>
@@ -140,7 +143,7 @@ const displayTime = (value: string) => format.format(new Date(value));
         })
       }
     </div>
-  </div>
+  </AncillaryFrame>
 </AiLayout>
 
 <script>
@@ -177,11 +180,11 @@ const displayTime = (value: string) => format.format(new Date(value));
   .status-intro h1 {
     margin-top: 0.65rem;
   }
-  .status-intro .stellar-lead {
+  .status-intro .v4-lead {
     margin-block: 0.8rem 0.5rem;
   }
   .status-list {
-    border-top: 2px solid var(--stellar-night);
+    border-top: 1px solid var(--v4-edge);
     background: #fff;
   }
   .status-row {
@@ -189,7 +192,7 @@ const displayTime = (value: string) => format.format(new Date(value));
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 1.25rem 2.5rem;
     padding: clamp(1rem, 3vw, 1.8rem);
-    border-bottom: 1px solid var(--stellar-rule);
+    border-bottom: 1px solid var(--v4-edge);
   }
   .status-ident {
     display: flex;
@@ -205,16 +208,26 @@ const displayTime = (value: string) => format.format(new Date(value));
     margin-bottom: 0.6rem;
   }
   .status-note {
-    color: var(--stellar-muted);
+    color: var(--v4-muted);
     font-size: 0.875rem;
   }
   .status-pill {
-    padding: 0.15rem 0.6rem;
-    border-radius: 0.3rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.18rem 0.65rem;
+    border-radius: 1.2rem;
     background: #edf1f7;
     color: #48556e;
     font-size: 0.875rem;
     font-weight: 700;
+  }
+  .status-pill::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
   }
   .status-pill[data-state='operational'] {
     background: #dff4eb;
@@ -230,7 +243,7 @@ const displayTime = (value: string) => format.format(new Date(value));
     color: #9b211b;
   }
   .status-row a {
-    color: var(--stellar-link);
+    color: var(--v4-blue);
     text-decoration: underline;
     overflow-wrap: anywhere;
   }
@@ -252,16 +265,20 @@ const displayTime = (value: string) => format.format(new Date(value));
     gap: 0.4rem;
   }
   .status-details dt {
-    color: var(--stellar-muted);
+    color: var(--v4-muted);
   }
   .status-details time {
     font-variant-numeric: tabular-nums;
   }
   .status-events {
     overflow-wrap: anywhere;
+    background: var(--v4-cloud);
+    border-radius: 10px;
+    padding: 12px 16px;
+    align-self: start;
   }
   .status-events li {
-    border-top: 1px solid var(--stellar-rule);
+    border-top: 1px solid var(--v4-edge);
     padding: 0.35rem 0;
   }
   .status-events > div > .status-note {
@@ -270,10 +287,6 @@ const displayTime = (value: string) => format.format(new Date(value));
   @media (max-width: 42rem) {
     .status-row {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .status-events {
-      border-top: 1px solid var(--stellar-rule);
-      padding-top: 0.75rem;
     }
   }
 </style>

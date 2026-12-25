@@ -1,11 +1,11 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
-import ShopPriceNotice from '~/components/reisun/ai/ShopPriceNotice.astro';
-import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { stellarBrand } from '~/data/stellar-brand';
+import { SHOP_URL } from '~/utils/catalog/links';
 const title = '关于星核AI商城｜AI会员订阅与价格查询服务';
 const description = '了解星核AI商城的 AI 会员套餐查询、参考价格来源、核对时间、选购步骤、外部交易售后与客服反馈渠道。';
 const schema = {
@@ -20,64 +20,97 @@ const schema = {
 
 <AiLayout title={title} description={description} exactTitle index>
   <StructuredData slot="head" schema={schema} />
-  <article class="stellar-wrap stellar-section stellar-article">
-    <AiBreadcrumb items={[{ text: '关于商城' }]} />
-    <h1>关于星核AI商城</h1>
-    <p class="stellar-lead">
-      {stellarBrand.shopName}是{stellarBrand.name}的 AI
-      会员订阅与价格查询服务，帮助你比较套餐、适用地区、账号开通条件及续费方式。
-    </p>
-    <section class="stellar-prose">
-      <h2>我们提供什么</h2>
-      <p>
-        本站提供商品目录、价格记录、套餐对比、订阅成本估算和选购指南。我们不是产品厂商的官方网站，不在本站收款或处理订单。
+  <AncillaryFrame as="article">
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '关于商城' }]} />
+      <h1>关于星核AI商城</h1>
+      <p class="v4-lead">
+        {stellarBrand.shopName}是{stellarBrand.name}的 AI
+        会员订阅与价格查询服务，帮助你比较套餐、适用地区、账号开通条件及续费方式。
       </p>
-      <h2 id="pricing-origin">谁在维护报价，多久核对一次？</h2>
-      <p>
-        商品、地区及人民币参考价来自外部购买页的公开信息记录；官方订阅权益另按对应服务提供方的公开资料说明，两者不混为一谈。
-      </p>
-      <p>
-        星核 AI
-        商城维护带日期的核价记录。每条报价旁的时间是实际观测日，不是自动更新日。记录过期后只用于回看，不能证明当前库存、成交价或账号资格。
-      </p>
-      <p>
-        “上次查询时缺货”只描述那次记录；“库存待核验”不表示有货。<a href="/ai/price-history">价格档案</a
-        >保留两类历史记录，不把它们计入当前报价。
-      </p>
-      <ShopPriceNotice conditions />
-      <h2>怎么选购</h2>
-      <ol>
-        <li>打开<a href="/ai/products">全部商品</a>，按套餐、地区和预算缩小范围。</li>
-        <li>使用<a href="/ai/tools/compare">套餐对比</a>，核对期限、开通资格、首购或续费及交付方式。</li>
-        <li>前往外部购买页确认实付金额、库存、售后条件，再决定是否下单。</li>
-      </ol>
-      <div class="stellar-actions">
-        <ShopLink /><a class="stellar-button secondary" href="/ai/guides">查看购买指南</a>
+    </header>
+    <div class="about-grid">
+      <div>
+        <section class="v4-body">
+          <h2>我们提供什么</h2>
+          <p>
+            本站提供商品目录、价格记录、套餐对比、订阅成本估算和选购指南。我们不是产品厂商的官方网站，不在本站收款或处理订单。
+          </p>
+        </section>
+        <section class="v4-section v4-body" aria-labelledby="pricing-origin">
+          <h2 id="pricing-origin">谁在维护报价，多久核对一次？</h2>
+          <p>
+            商品、地区及人民币标价来自外部购买页的公开信息；官方权益另按各服务提供方的公开资料说明，两者不混为一谈。
+          </p>
+          <p>
+            星核 AI 商城维护带日期的核价记录。日期是实际观测时间，不是自动更新日。过期标价和库存记录只在<a
+              href="/ai/price-history">价格档案</a
+            >回看，不能证明当前库存、成交价或账号资格。
+          </p>
+        </section>
+        <section class="v4-section v4-body">
+          <h2>怎么选购</h2>
+          <ol>
+            <li>打开<a href="/ai/products">全部商品</a>，按套餐、地区和预算缩小范围。</li>
+            <li>用<a href="/ai/tools/compare">套餐对比</a>核对期限、开通或续费资格及交付方式。</li>
+            <li>在店铺确认实付金额、库存和售后条件，再决定是否下单。</li>
+          </ol>
+          <div class="v4-actions">
+            <a class="v4-action secondary" href={SHOP_URL} rel="nofollow noreferrer" data-astro-reload
+              >浏览店铺 <span aria-hidden="true">↗</span></a
+            ><a href="/ai/guides">查看购买指南</a>
+          </div>
+        </section>
+        <section class="v4-section v4-body" aria-labelledby="sales-responsibility">
+          <h2 id="sales-responsibility">哪些问题找本站，订单问题找谁？</h2>
+          <p>店铺入口只到店铺首页，不会预选单品。本站可以核对页面信息，但不代收款、不代查订单或办理退款。</p>
+          <p>
+            已付款订单、退款和交易纠纷优先通过原购买渠道处理，留存订单与沟通凭证。<a
+              href="/ai/guides/arrival-support#original-order">按实际付款渠道找售后</a
+            >。
+          </p>
+        </section>
+        <section class="v4-section v4-body">
+          <h2>保护你的账号</h2>
+          <p>
+            不要共享密码、验证码、Cookie、Session 或其他登录凭据。如有人要求共享完整登录信息或远程控制，请停止交易。详见<a
+              href="/ai/guides/account-safety">账号安全指南</a
+            >。
+          </p>
+        </section>
       </div>
-      <h2 id="sales-responsibility">哪些问题找本站，订单问题找谁？</h2>
-      <p>
-        已付款订单、退款和交易纠纷，请优先通过原购买渠道申请售后，留存订单与沟通凭证。不要把支付信息或登录凭据发送给本站客服。
-      </p>
-      <p>
-        标注“外部店铺”的入口只到目录，不是已核实到该商品的直达链接。本站可以核对页面信息，不是在本站成交，也不能代查订单或办理退款。<a
-          href="/ai/guides/arrival-support#original-order">按实际付款渠道找售后</a
-        >。
-      </p>
-    </section>
-    <section id="support" class="stellar-panel mt-8" aria-labelledby="stellar-about-support">
-      <h2 id="stellar-about-support">客服与信息反馈</h2>
-      <p>
-        欢迎询问商品购买、套餐选择、订阅续费和网站使用问题，也可反馈商品信息或价格错误。纠错时请提供本站页面链接和需更正的内容，不必提供账号或付款信息。
-      </p>
-      <ShopSupport />
-    </section>
-    <section class="stellar-prose mt-8">
-      <h2>保护你的账号</h2>
-      <p>
-        不要共享密码、验证码、Cookie、Session 或其他登录凭据。如有人要求共享完整登录信息或远程控制，请停止交易。详见<a
-          href="/ai/guides/account-safety">账号安全指南</a
-        >。
-      </p>
-    </section>
-  </article>
+      <aside id="support" class="support-box" aria-labelledby="stellar-about-support">
+        <h2 id="stellar-about-support">客服与信息反馈</h2>
+        <p>可以询问选购、续费、网站使用或反馈价格及页面错误。纠错请提供本站页面链接，不要发送账号或付款信息。</p>
+        <ShopSupport />
+        <p><a href="/ai/guides/arrival-support#payment-cases">已付款？先排查原订单</a></p>
+      </aside>
+    </div>
+  </AncillaryFrame>
 </AiLayout>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+    align-items: start;
+    gap: clamp(24px, 6vw, 72px);
+  }
+  .about-grid ol {
+    padding-inline-start: 1.45em;
+    list-style: decimal;
+  }
+  .support-box {
+    padding: clamp(16px, 3vw, 28px);
+    background: var(--v4-cloud);
+    border-radius: 14px;
+  }
+  .support-box p {
+    margin-block: 8px 16px;
+  }
+  @media (max-width: 48rem) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

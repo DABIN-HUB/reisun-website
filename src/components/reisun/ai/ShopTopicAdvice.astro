@@ -1,0 +1,106 @@
+---
+import { topicDecisions } from '~/data/catalog/topic-decisions';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const copy: Record<string, string> = {
+  'ph-plus-month':
+    '菲区账单币种与商城人民币售价不是一回事。下单前确认结算币种、一个月是否从兑换日起算，以及账号能否使用所选交付方式。',
+  'us-plus-invoice':
+    '美区 Plus 订阅先看付款确认页的美元标价，再核对是否另计销售税和最终扣款币种。美国区 iOS 商品不能用来推断网页或 Google Play 的价格。',
+  'pro100-spec':
+    '官方 Pro 100 美元标价与外部商品人民币价格各自结算，不能直接按汇率换算。商家所称 Pro 10X、卡密规格和官方 ChatGPT Pro 100 权益也需要分别看。',
+  'pro200-spec': '官方月费看当前账号的订阅结算页。外部商品写的 20X 不是官方权益保证，也不能从 20X 换算固定消息次数。',
+  'pro500-budget':
+    '官方 Pro 500 月费和外部月卡是两种交易，分别看实际结算价。商家的旧称 50X 不能用来推断固定消息数或所有模型的额度。',
+  'codex-credit-spec':
+    '先看套餐额度何时恢复，再在本人账号的用量设置查看可买规格、结算金额和期限。外部点数不是 API 余额；如果交付的是其他账号，不算给本人账号加点数。',
+  'gemini-pro-terms':
+    '三个月可能是体验、预付或按月扣款，先看是否一次付清、由谁续订、何时恢复原价。不能把单月价乘三当作三个月套餐价格。',
+  'go-start':
+    '先确认实际所在地与账号能使用 Go，再从账号的升级方案查看月费、结算币种和下次扣款。第三方月卡和官方连续订阅需要分别比较。',
+  'ultra-price':
+    'Google AI Ultra 的官方权益和结算价看当前地区和账号的购买页。外部商品名里的倍数只用于区分店铺规格，不代表所有模型或功能的额度。',
+};
+const sections = topicDecisions[slug] ?? [];
+---
+
+{
+  sections.map(({ id, title, answer, table, next }) => (
+    <section id={id} class="topic-advice" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>{title}</h3>
+      <p>{copy[id] ?? answer}</p>
+      {table && (
+        <div class="advice-tables" role="region" aria-label={title} tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th scope="col">{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map(([label, ...cells]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map((cell) => (
+                    <td>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {next && (
+        <a href={next.href} rel={next.href.startsWith('https://') ? 'noreferrer' : undefined}>
+          {next.label}
+        </a>
+      )}
+    </section>
+  ))
+}
+
+<style>
+  .topic-advice {
+    padding-block: 0.95rem;
+    border-top: 1px solid #e4e9f2;
+    scroll-margin-top: 5.75rem;
+  }
+  .topic-advice h3 {
+    font-size: 1.06rem;
+  }
+  p {
+    margin-block-start: 0.35rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #0050c9;
+    text-decoration: underline;
+  }
+  .advice-tables {
+    overflow-x: auto;
+    margin-block-start: 0.6rem;
+  }
+  table {
+    text-align: start;
+    width: 100%;
+    min-width: 22rem;
+    font-size: 0.9rem;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.5rem;
+    border-bottom: 1px solid #e4e9f2;
+    text-align: start;
+  }
+  thead {
+    background: #f1f5fa;
+  }
+</style>

@@ -1,0 +1,223 @@
+---
+import { BUILD_AT } from 'virtual:stellar-build';
+import { shopQuoteExpired, priceFreshness } from '~/utils/catalog/shop-freshness';
+import { shopHistory } from '~/utils/catalog/shop-history';
+import { shopItems, priceText } from '~/utils/catalog/shop-view';
+import { calendarDay } from '~/utils/catalog/prices';
+
+const { archive = false, dataPage = false } = Astro.props as { archive?: boolean; dataPage?: boolean };
+const now = new Date(BUILD_AT);
+const stockLabels = {
+  IN_STOCK: '上次观测有货',
+  OUT_OF_STOCK: '上次观测缺货',
+  UNKNOWN: '上次库存未确认',
+  DISCONTINUED: '已下架',
+};
+const series = shopItems.flatMap((item) => {
+  const history = shopHistory(item, now);
+  if (!history.latest) return [];
+  const freshness = shopQuoteExpired(item.priceValidUntil, now)
+    ? '报价已过期'
+    : priceFreshness(item.observedAt, now).label;
+  return [{ item, history, latest: history.latest, freshness }];
+});
+const records = series
+  .flatMap(({ item, history, latest, freshness }) =>
+    (archive ? [latest] : [...history.all].reverse()).map((row) => ({
+      item,
+      row,
+      latest: row.observedAt === latest.observedAt && row.priceMinor === latest.priceMinor,
+      day: calendarDay(new Date(row.observedAt)),
+      freshness,
+    }))
+  )
+  .sort((a, b) => Date.parse(b.row.observedAt) - Date.parse(a.row.observedAt));
+const dates = [...new Set(records.map(({ day }) => day))];
+const tiers = [...new Set(records.map(({ item }) => item.tierName))];
+const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地区'))];
+---
+
+{
+  !records.length ? (
+    <p>暂无可以展示的历史观测。</p>
+  ) : (
+    <stellar-v4-history>
+      <form hidden class="archive-controls" aria-label="筛选历史观测">
+        <label>
+          套餐
+          <select class="v4-control" name="tier">
+            <option value="">全部套餐</option>
+            {tiers.map((value) => (
+              <option>{value}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          地区
+          <select class="v4-control" name="region">
+            <option value="">全部地区</option>
+            {regions.map((value) => (
+              <option>{value}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          观测日期
+          <select class="v4-control" name="date">
+            <option value="">全部日期</option>
+            {dates.map((value) => (
+              <option>{value}</option>
+            ))}
+          </select>
+        </label>
+        <button class="v4-action secondary" type="reset">
+          清除筛选
+        </button>
+        <output aria-live="polite" />
+      </form>
+      {!archive && series.every(({ history }) => history.all.length < 2) && (
+        <p class="v4-note">每件商品目前只有一次同口径观测，不能计算涨跌趋势。</p>
+      )}
+      <div class="v4-scroller archive-scroll" role="region" aria-label="历史报价表" tabindex="0">
+        <table class="v4-table">
+          <caption>{archive ? '每件商品的最近一次观测' : '全部实际观测，按日期从近到远排序'}（北京时间）</caption>
+          <thead>
+            <tr>
+              <>
+                <th scope="col">套餐与商品标识</th>
+                <th scope="col">资格条件</th>
+                <th scope="col">观测日期</th>
+                <th scope="col">历史标价</th>
+                <th scope="col">{archive ? '库存记录与资料' : '商品资料'}</th>
+              </>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map(({ item, row, day, latest, freshness }) => (
+              <tr
+                id={latest ? `record-${item.id}` : undefined}
+                data-archive-row
+                data-tier={item.tierName}
+                data-date={day}
+                data-region={item.region ?? '未标地区'}
+              >
+                <th scope="row">
+                  {item.displayName}
+                  <small>
+                    <code>{item.id}</code>
+                  </small>
+                </th>
+                <td>{item.condition}</td>
+                <td class="number">
+                  <time datetime={row.observedAt}>{day}</time>
+                </td>
+                <td class="number">
+                  <strong>{priceText(row.priceMinor)}</strong>
+                </td>
+                <td>
+                  {archive && (
+                    <small>
+                      {stockLabels[item.stockStatus]} · {freshness}
+                    </small>
+                  )}
+                  <a href={`/ai/products#item-${item.id}`}>商品资料</a>
+                  {' · '}
+                  <a href={`${archive || dataPage ? '/ai/price-history' : '/ai/archive'}#record-${item.id}`}>
+                    {archive || dataPage ? '价格观测' : '商品档案'}
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </stellar-v4-history>
+  )
+}
+
+<script>
+  class StellarV4History extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      this.cleanup?.abort();
+      this.cleanup = new AbortController();
+      const { signal } = this.cleanup;
+      const form = this.querySelector('form');
+      const output = form?.querySelector('output');
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-archive-row]')];
+      if (!form || !output) return;
+      const update = () => {
+        const fields = new FormData(form);
+        let count = 0;
+        for (const row of rows) {
+          row.hidden = ['tier', 'date', 'region'].some(
+            (key) => fields.get(key) && fields.get(key) !== row.dataset[key]
+          );
+          if (!row.hidden) count++;
+        }
+        output.value = count ? `显示 ${count} 条历史记录` : '没有匹配记录；可清除筛选。';
+      };
+      form.addEventListener('change', update, { signal });
+      form.addEventListener('reset', () => queueMicrotask(update), { signal });
+      form.addEventListener('submit', (event) => event.preventDefault(), { signal });
+      form.hidden = false;
+      update();
+    }
+    disconnectedCallback() {
+      this.cleanup?.abort();
+    }
+  }
+  if (!customElements.get('stellar-v4-history')) customElements.define('stellar-v4-history', StellarV4History);
+</script>
+
+<style>
+  stellar-v4-history {
+    display: block;
+  }
+  .archive-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-block: 12px 20px;
+  }
+  .archive-controls label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+  }
+  .archive-controls output {
+    align-self: end;
+    padding-bottom: 8px;
+    color: var(--v4-muted);
+  }
+  .archive-controls[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .archive-scroll {
+    margin-top: 16px;
+  }
+  table {
+    min-width: 41rem;
+  }
+  tbody th {
+    min-width: 13rem;
+  }
+  td:last-child {
+    min-width: 10rem;
+  }
+  .number {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  small {
+    display: block;
+    margin-block: 4px;
+    color: var(--v4-muted);
+    font-weight: 400;
+  }
+  tr:target {
+    background-color: #edf4ff;
+  }
+</style>

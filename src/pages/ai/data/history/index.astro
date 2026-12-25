@@ -1,6 +1,8 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
+import HistoryTable from '~/components/reisun/ai/HistoryTable.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { datasetSchema, publicDataPaths } from '~/utils/catalog/public-data';
 const title = '公开价格观测历史接口';
@@ -10,14 +12,25 @@ const schema = datasetSchema('/ai/data/history', title, description, [publicData
 
 <AiLayout {title} {description} index>
   <StructuredData slot="head" {schema} />
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '公开数据', href: '/ai/data' }, { text: '观测历史' }]} />
-    <h1>{title}</h1>
-    <p class="stellar-lead">每条记录保留原始观测时间，只有一条观测时不能推断趋势。</p>
-    <div class="stellar-actions">
-      <a href={publicDataPaths.history} class="stellar-button">下载价格观测 JSON</a>
-      <a href="/ai/price-history" class="stellar-button secondary">查看价格观测</a>
-      <a href="/ai/data" class="stellar-button secondary">返回公开数据说明</a>
-    </div>
-  </section>
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '公开数据', href: '/ai/data' }, { text: '观测历史' }]} />
+      <h1>{title}</h1>
+      <p class="v4-lead">每条记录保留原始观测时间，只有一条观测时不能推断趋势。</p>
+      <div class="v4-actions">
+        <a href={publicDataPaths.history} class="v4-action" data-astro-reload>下载价格观测 JSON</a>
+        <a href="/ai/price-history">查看价格观测</a>
+        <a href="/ai/data">返回公开数据说明</a>
+      </div>
+    </header>
+    <HistoryTable dataPage />
+    <section class="v4-section v4-body">
+      <h2>历史数据如何读取</h2>
+      <p>
+        用 <code>id</code> 与目录关联；<code>observations</code> 只包含实测 <code>verifiedAt</code> 和以分计的 <code
+          >price</code
+        >。<code>change</code> 仅在历史中存在不同价格的观测时提供。没有观测时，相关价格和日期字段不补值。
+      </p>
+    </section>
+  </AncillaryFrame>
 </AiLayout>

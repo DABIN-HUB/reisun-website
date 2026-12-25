@@ -1,0 +1,256 @@
+---
+import { salePrice, type SaleItem } from '~/utils/catalog/sales';
+import ShopPurchase from './ShopPurchase.astro';
+import ShopSaleArt from './ShopSaleArt.astro';
+
+interface Props {
+  label: string;
+  title: string;
+  description: string;
+  item?: SaleItem;
+  tier?: SaleItem['tier'];
+  count: number;
+  minimum?: boolean;
+  credits?: boolean;
+}
+const { item, tier, title, label, description, count, minimum = false, credits = false } = Astro.props;
+---
+
+<header class:list={['topic-opening', { 'with-art': tier && !credits }]}>
+  {
+    tier && !credits && (
+      <div class="topic-art">
+        <ShopSaleArt {tier} size="hero" />
+      </div>
+    )
+  }
+  <div class="decision">
+    {label !== title && <p class="model-name">{label}</p>}
+    <h1>{title}</h1>
+    <p class="intro">{description}</p>
+    {
+      item ? (
+        <div class="decision-buy" data-sale-primary>
+          <div>
+            <p class="decision-price">
+              {minimum && <span>最低 </span>}
+              <strong>{salePrice(item.priceMinor)}</strong> 元
+            </p>
+            <p class="decision-spec">
+              {item.region} · {item.months} 个月 · {item.delivery}
+            </p>
+          </div>
+          <div class="decision-actions">
+            <ShopPurchase {item} />
+            <a href="#topic-prices">地区与购买条件</a>
+          </div>
+        </div>
+      ) : count ? (
+        <a class="topic-next" href="#topic-prices">
+          {credits ? '查看点数规格与价格' : '查看各规格和价格'}
+        </a>
+      ) : (
+        <p class="topic-next">
+          此条件下没有可购买的商品。<a href="/ai/products">查看其他套餐</a>
+        </p>
+      )
+    }
+  </div>
+</header>
+
+{
+  item && (
+    <shop-mobile-purchase hidden>
+      <div>
+        <p class="dock-title">
+          {item.title} · {item.region}
+        </p>
+        <p class="dock-price">
+          {minimum && <span>最低 </span>}
+          <strong>{salePrice(item.priceMinor)}</strong> 元
+        </p>
+      </div>
+      <ShopPurchase {item} compact />
+    </shop-mobile-purchase>
+  )
+}
+
+<script>
+  class ShopMobilePurchase extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const scope = this.parentElement;
+      const lead = scope?.querySelector('[data-sale-primary]');
+      const end = scope?.querySelector('[data-sale-end]');
+      if (!lead || !end) return;
+      const narrow = matchMedia('(max-width: 640px)');
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const active = document.activeElement;
+        const outsideKeyFocus = active?.matches(':focus-visible') && !this.contains(active) && active !== document.body;
+        const visible =
+          narrow.matches &&
+          lead.getBoundingClientRect().bottom <= 70 &&
+          end.getBoundingClientRect().top >= window.innerHeight - 75 &&
+          !outsideKeyFocus;
+        if (!visible && this.contains(active)) end.querySelector('a')?.focus({ preventScroll: true });
+        this.hidden = !visible;
+      };
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+      for (const event of ['scroll', 'resize', 'focusin', 'focusout'])
+        window.addEventListener(event, schedule, { passive: true, signal });
+      signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
+      schedule();
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+  if (!customElements.get('shop-mobile-purchase')) customElements.define('shop-mobile-purchase', ShopMobilePurchase);
+</script>
+
+<style>
+  .topic-opening {
+    display: grid;
+    align-items: center;
+    margin-block: 0.8rem 1.6rem;
+    min-width: 0;
+  }
+  .topic-opening.with-art {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: clamp(1.35rem, 5vw, 4rem);
+  }
+  .topic-art {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border-radius: 22px;
+    background: #f0f4fb;
+  }
+  .decision {
+    padding-block: 0.85rem;
+  }
+  .model-name {
+    color: #0050c9;
+    font-size: 1rem;
+    font-weight: 690;
+    margin-bottom: 0.4rem;
+  }
+  .decision h1 {
+    font-size: clamp(2rem, 3.4vw, 3.2rem);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .intro {
+    max-width: 43rem;
+    margin-top: 0.75rem;
+    color: #475467;
+    line-height: 1.7;
+  }
+  .decision-buy {
+    display: grid;
+    gap: 0.6rem;
+    margin-block-start: 1.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e1e7f0;
+  }
+  .decision-price,
+  .dock-price {
+    color: #101828;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .decision-price strong {
+    font-size: clamp(1.9rem, 3.5vw, 3.1rem);
+    font-weight: 790;
+  }
+  .decision-spec {
+    margin-top: 0.25rem;
+    color: #475467;
+    font-size: 0.9rem;
+  }
+  .decision-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 1rem;
+  }
+  .decision-actions > a:not([data-purchase]),
+  .topic-next,
+  .topic-next a {
+    color: #0050c9;
+  }
+  .decision-actions > a:not([data-purchase]),
+  a.topic-next,
+  .topic-next a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+  }
+  .topic-next {
+    margin-top: 0.55rem;
+  }
+  p.topic-next {
+    color: #475467;
+  }
+  shop-mobile-purchase {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .topic-opening {
+      margin-bottom: 0.95rem;
+    }
+    .topic-opening.with-art {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+    .topic-art {
+      height: 9rem;
+      border-radius: 14px;
+    }
+    .topic-art :global(.sale-art) {
+      width: 8.65rem;
+    }
+    .decision h1 {
+      font-size: clamp(1.66rem, 6.75vw, 2.4rem);
+    }
+    .decision-buy {
+      margin-top: 0.8rem;
+      padding-top: 0.65rem;
+    }
+    shop-mobile-purchase {
+      position: fixed;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      inset: auto 0 0;
+      z-index: 30;
+      color: #101828;
+      background: #fff;
+      border-top: 1px solid #d5deeb;
+      padding: 0.45rem 1.125rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    }
+    .dock-title {
+      color: #475467;
+      font-size: 0.75rem;
+      line-height: 1.3;
+    }
+    .dock-price {
+      font-size: 0.76rem;
+    }
+    .dock-price strong {
+      font-size: 1.22rem;
+    }
+  }
+</style>

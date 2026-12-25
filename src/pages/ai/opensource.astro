@@ -1,6 +1,7 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 
 const projects = [
   {
@@ -40,25 +41,29 @@ const projects = [
 ---
 
 <AiLayout title="开源项目中心" description="查看星核AI商城的价格数据库、可嵌入计算器和只读 MCP 开发项目。" index>
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '开源项目中心' }]} />
-    <h1>开源项目中心</h1>
-    <p class="stellar-lead">从核对报价，到比较成本，再到把选购信息带入自己的工具。</p>
-    <p>以下项目均处于开发阶段，尚未正式发布。报价不是实时成交价，工具不代办购买。</p>
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '开源项目中心' }]} />
+      <h1>开源项目中心</h1>
+      <p class="v4-lead">从核对报价，到比较成本，再到把选购信息带入自己的工具。</p>
+      <p class="v4-muted">以下项目均处于开发阶段，尚未正式发布。报价不是实时成交价，工具不代办购买。</p>
+    </header>
     <ol class="project-list">
       {
         projects.map((project) => {
           const repository = `https://github.com/DABIN-HUB/${project.repo}`;
           return (
-            <li class="stellar-panel project">
-              <h2>{project.name}</h2>
-              <p>{project.description}</p>
-              <p>
-                <strong>示例：</strong>
-                {project.example}
-              </p>
-              <nav class="stellar-actions" aria-label={project.name}>
-                <a class="stellar-button" href={project.href}>
+            <li class="project">
+              <div>
+                <h2>{project.name}</h2>
+                <p>{project.description}</p>
+                <p class="project-example">
+                  <strong>示例：</strong>
+                  {project.example}
+                </p>
+              </div>
+              <nav aria-label={project.name}>
+                <a class="v4-action secondary" href={project.href}>
                   {project.action}
                 </a>
                 <a href={`${repository}/blob/${project.revision}/${project.docs}`}>固定版本文档</a>
@@ -76,19 +81,23 @@ const projects = [
         })
       }
     </ol>
-  </section>
+  </AncillaryFrame>
 </AiLayout>
 
 <style>
   .project-list {
     display: grid;
-    gap: 1rem;
     list-style: none;
     padding: 0;
-    margin-block: 1.5rem;
+    border-top: 1px solid var(--v4-edge);
   }
   .project {
-    padding: clamp(1rem, 3vw, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(13rem, 1fr);
+    gap: 8px 32px;
+    align-items: start;
+    padding-block: clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--v4-edge);
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
@@ -96,6 +105,26 @@ const projects = [
     margin-block-start: 0;
   }
   .project nav {
-    align-items: center;
+    display: grid;
+    justify-items: start;
+  }
+  .project nav a {
+    min-height: 44px;
+    align-content: center;
+  }
+  .project-example {
+    color: var(--v4-muted);
+    max-width: 42rem;
+  }
+  @media (max-width: 42rem) {
+    .project {
+      grid-template-columns: 1fr;
+    }
+    .project nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 15px;
+      align-items: center;
+    }
   }
 </style>

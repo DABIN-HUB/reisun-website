@@ -6,6 +6,9 @@ import { shopSnapshot } from '../src/utils/catalog/shop-snapshot.ts';
 import { featuredItems, referenceRange, shopCategories, shopItems } from '../src/utils/catalog/shop-view.ts';
 import { landingIndexEntries, landingItems, landings } from '../src/utils/catalog/shop-landings.ts';
 import { shopHistory } from '../src/utils/catalog/shop-history.ts';
+import storefront from '../src/data/catalog/storefront-sales.json' with { type: 'json' };
+import { SHOP_URL, checkDetailLink } from '../src/utils/catalog/links.ts';
+import { lowestSale, saleCatalog, salePrice, selectSales, topicSales } from '../src/utils/catalog/sales.ts';
 
 const now = new Date('2026-12-22T03:30:00.000Z');
 
@@ -67,4 +70,70 @@ test('single snapshot observations preserve independent history and Beijing date
     assert.equal(history.recent7.length, 1);
     assert.equal(shopHistory(item, new Date('2027-01-21T00:00:00Z')).recent30.length, 0);
   }
+});
+
+test('public store quotes keep exact cents, scoped minima and the item-link trust boundary', () => {
+  const sales = saleCatalog(new Date(storefront.observedAt), { preview: true });
+  for (const item of sales) {
+    const observed = storefront.items.find((row) => item.id === row.id);
+    assert.equal(item.priceMinor, observed?.priceMinor); // Node is not Astro preview mode.
+    assert.equal(item.source, SHOP_URL);
+  }
+  const region = sales.filter(
+    (item) => item.tier === 'plus' && item.region === '美国' && item.eligibility !== 'active'
+  );
+  assert.deepEqual(topicSales('chatgpt-plus-us', sales), region);
+  assert.ok(topicSales('chatgpt-plus-renew', sales).every((item) => ['expired', 'active'].includes(item.eligibility)));
+  assert.equal(salePrice(12340), '123.40');
+  assert.equal(salePrice(68900), '689');
+  assert.equal(checkDetailLink(SHOP_URL, SHOP_URL, 'plus-ph-account'), false);
+  assert.deepEqual(saleCatalog(new Date(storefront.validUntil)), []);
+});
+
+test('sales exclude unavailable, missing-price and incomparable rows without inventing a fallback', () => {
+  const observedAt = '2026-12-25T07:00:00Z';
+  const at = new Date(observedAt);
+  const row = {
+    id: 'regular-test',
+    tier: 'plus',
+    region: '菲律宾',
+    months: 1,
+    points: null,
+    availability: 'IN_STOCK',
+    priceMinor: 12000,
+    legacyIds: [],
+    delivery: '个人账号代充',
+    condition: '仅个人账号',
+    eligibility: 'standard',
+  };
+  const observation = { source: SHOP_URL, observedAt, validUntil: '2026-12-26T07:00:00Z' };
+  const restricted = { ...row, id: 'active-test', eligibility: 'active', priceMinor: 5000 };
+  const quarter = { ...row, id: 'quarter-test', months: 3, priceMinor: 19999 };
+  const other = { ...row, id: 'same-region-test', priceMinor: 10100 };
+  const invalid = [
+    { ...row, id: 'empty-price-test', priceMinor: null },
+    { ...row, id: 'fraction-test', priceMinor: 10.5 },
+    { ...row, id: 'out-test', availability: 'OUT_OF_STOCK' },
+    { ...row, id: 'retired-test', availability: 'DISCONTINUED' },
+    { ...row, id: 'no-stock-test', availability: 'UNKNOWN' },
+    { ...row, id: 'mixed-unit-test', points: 250 },
+  ];
+  assert.deepEqual(selectSales(invalid, observation, at), []);
+  assert.deepEqual(selectSales([row], observation, new Date(+at - 1)), []);
+  assert.deepEqual(selectSales([row], observation, new Date('invalid')), []);
+  assert.deepEqual(selectSales([row], { ...observation, source: 'https://example.org/' }, at), []);
+  const selected = selectSales([...invalid, restricted, quarter, row, other], observation, at);
+  assert.deepEqual(
+    selected.map((item) => item.id),
+    [restricted.id, quarter.id, row.id, other.id]
+  );
+  assert.equal(lowestSale(selected), undefined);
+  assert.equal(
+    lowestSale(selected.filter((item) => item.eligibility === 'standard' && item.months === 1))?.id,
+    other.id
+  );
+  assert.deepEqual(
+    topicSales('chatgpt-plus-renew', selected).map((item) => item.id),
+    [restricted.id]
+  );
 });

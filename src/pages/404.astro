@@ -1,6 +1,8 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import PageIntro from '~/components/reisun/PageIntro.astro';
+import Frame from '~/components/corporate/Frame.astro';
+
+Astro.response.status = 404;
 ---
 
 <Layout
@@ -10,10 +12,43 @@ import PageIntro from '~/components/reisun/PageIntro.astro';
     robots: { index: false },
   }}
 >
-  <PageIntro
-    label="404 · 页面未找到"
-    title="这里暂时没有你要找的内容"
-    description="链接可能已变更，也可能是地址输入有误。你可以返回首页，或从导航继续了解开发服务与演示案例。"
-  />
-  <div class="rs-container rs-section"><a class="rs-button" href="/">返回首页</a></div>
+  <Frame>
+    <section class="corp-width not-found" aria-labelledby="not-found-title">
+      <svg viewBox="0 0 176 100" aria-hidden="true" width="176" height="100" fill="none">
+        <rect x="2" y="2" width="172" height="96" rx="16" fill="#edf3fd" stroke="#d4e0f1"></rect>
+        <path
+          d="M22 64h20l15-29 17 42 18-53 16 40h39"
+          stroke="#0057df"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+        <circle cx="147" cy="64" r="7" fill="white" stroke="#0057df" stroke-width="3"></circle>
+      </svg>
+      <p class="corp-label">404</p><h1 id="not-found-title">页面未找到</h1>
+      <p>链接可能已变更，或地址输入有误。</p>
+      <div class="corp-actions">
+        <a class="corp-button" href="/">返回首页</a><a class="corp-link" href="/services"
+          >浏览开发服务 <span aria-hidden="true">→</span></a
+        >
+      </div>
+    </section>
+  </Frame>
 </Layout>
+
+<style>
+  .not-found {
+    min-height: clamp(460px, 65vh, 700px);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding-block: var(--corp-gap);
+    text-align: center;
+  }
+  .not-found svg {
+    margin-bottom: 20px;
+  }
+  .not-found .corp-actions {
+    margin-top: 18px;
+    justify-content: center;
+  }
+</style>

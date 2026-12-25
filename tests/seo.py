@@ -1,9 +1,11 @@
 import argparse
 import json
+import os
 import re
 import struct
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from datetime import datetime, timezone
 from runpy import run_path
 from html.parser import HTMLParser
 from pathlib import Path
@@ -34,6 +36,9 @@ DATA_DOWNLOADS = {
 }
 PUBLIC_FILES = set().union(*DATA_DOWNLOADS.values(), {'/ai/data/schema.json'})
 STORE_ABOUT_TITLE = '关于星核AI商城｜AI会员订阅与价格查询服务'
+STORE_HREF = 'https://www.16688.com.cn/shop/S777854'
+OPERATIONS_COPY = re.compile(r'暂无已核实报价|未核实|不清楚|核实中|待核验|请自行核对|暂无同时核实|参考价待定')
+HISTORICAL_PAGES = {'/ai/archive', '/ai/price-history', '/ai/data/history'}
 
 
 class Page(HTMLParser):
@@ -64,6 +69,9 @@ class Page(HTMLParser):
         self.card_text = {}
         self.card = None
         self.ignored_text = None
+        self.sale_links = []
+        self.aria_copy = []
+        self.sale_ids = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -73,15 +81,19 @@ class Page(HTMLParser):
             self.prices[a['data-item-id']] = int(a['data-price'])
         if 'data-shop-card' in a:
             self.card_count += 1
-            self.prices[a['id'].removeprefix('item-')] = int(a['data-price'])
-            self.card = a['id'].removeprefix('item-')
+            self.card = a.get('data-sale-id') or a['id'].removeprefix('item-')
+            self.prices[self.card] = int(a['data-price'])
             self.card_text[self.card] = []
+        if 'data-v4-sale' in a and 'data-sale-id' in a:
+            self.sale_ids.append(a['data-sale-id'])
+        self.aria_copy.extend(v for k, v in a.items() if k in {'aria-label', 'title', 'placeholder', 'alt'} and v)
         self.category_count += 'data-shop-category' in a
         self.sold_out += 'data-shop-soldout' in a
         if 'data-shop-soldout' in a and self.card is not None:
             self.sold_out_cards.add(self.card)
         if 'data-purchase' in a:
             self.card_purchases.append((a['data-purchase'], a['href']))
+            self.sale_links.append((tag, a))
             if self.card is not None:
                 self.purchasable_cards.add(self.card)
         if a.get('data-shop-link-status') == 'pending' and self.card is not None:
@@ -178,7 +190,7 @@ def check_social(root, pages):
         assert not any('/images/stellar-og/' in value for values in pages[route].social.values() for value in values), route
 
 
-def check_consumer_copy(pages, observed_at, source_items, mapping):
+def check_consumer_copy(pages, source_items):
     for route, page in pages.items():
         if route == '/ai' or route.startswith('/ai/'):
             text = ' '.join([page.title, page.meta['description'], *page.text])
@@ -189,23 +201,6 @@ def check_consumer_copy(pages, observed_at, source_items, mapping):
     directory = pages['/ai/products']
     directory_text = ' '.join(directory.text)
     assert all(name not in directory_text for _, name in source_items), '/ai/products'
-    for item in mapping:
-        item_id = item['id']
-        text = ' '.join(directory.card_text[item_id])
-        assert '参考价' in text, (item_id, text)
-        sold_out = source_items[item['categoryId'], item['originalName']]['soldOut']
-        assert (item_id in directory.sold_out_cards) == sold_out, item_id
-        if sold_out:
-            assert '上次查询时缺货' in text and item_id not in directory.purchasable_cards, (item_id, text)
-        if item['categoryId'] == 'ph-plus-eligible':
-            assert '半价' in text and '资格' in text, (item_id, text)
-        if item['categoryId'] == 'ph-pro200-renewal':
-            assert '未到期' in text and '续费' in text, (item_id, text)
-
-    for route in ('/ai/products', '/ai/about'):
-        page = pages[route]
-        assert page.price_ages and observed_at in page.times, (route, page.price_ages, page.times)
-        assert '北京时间' in ' '.join(page.text), route
 
     about = pages['/ai/about']
     text = ' '.join(about.text)
@@ -218,6 +213,54 @@ def check_consumer_copy(pages, observed_at, source_items, mapping):
     assert schema.get('AboutPage', {}).get('url') == ORIGIN + '/ai/about', '/ai/about'
     breadcrumbs = schema.get('BreadcrumbList', {}).get('itemListElement', [])
     assert breadcrumbs and breadcrumbs[0].get('item') == ORIGIN + '/ai', '/ai/about'
+
+
+def check_current_sales(pages, production):
+    snapshot = json.loads((DATA / 'storefront-sales.json').read_bytes())
+    assert snapshot['source'] == STORE_HREF
+    at = datetime.fromisoformat(os.environ['CATALOG_BUILD_TIME']) if os.environ.get('CATALOG_BUILD_TIME') else datetime.now(timezone.utc)
+    within_window = datetime.fromisoformat(snapshot['observedAt']) <= at < datetime.fromisoformat(snapshot['validUntil'])
+    valid = {
+        row['id']: row for row in snapshot['items']
+        if within_window and row['availability'] == 'IN_STOCK' and type(row['priceMinor']) is int and row['priceMinor'] > 0
+        and (row['months'] is None) != (row['points'] is None)
+        and (row['tier'] == 'codex') == (row['points'] is not None) == (row['eligibility'] == 'paid')
+    }
+    expected = {key: row['priceMinor'] for key, row in valid.items()}
+    if not production and os.environ.get('SITE_ENV') != 'production' and 'plus-ph-account' in expected:
+        expected['plus-ph-account'] = 11000
+
+    directory = pages['/ai/products']
+    assert directory.prices == expected, (directory.prices, expected)
+    assert directory.card_count == len(expected) and directory.purchasable_cards == set(expected)
+    assert not directory.pending_purchase_cards and not directory.sold_out_cards
+    assert STORE_HREF in directory.links or not valid
+    assert not pages['/ai'].card_count, 'Old catalogue cards must not appear on the new storefront'
+    home_ids = []
+    for tier in ('plus', 'pro100', 'pro200', 'pro500'):
+        candidates = [row for row in valid.values() if row['tier'] == tier and row['months'] == 1 and row['eligibility'] == 'standard']
+        if candidates and len({row.get('variant') for row in candidates}) == 1:
+            home_ids.append(min(candidates, key=lambda row: expected[row['id']])['id'])
+    assert pages['/ai'].sale_ids == home_ids, (pages['/ai'].sale_ids, home_ids)
+
+    seen = defaultdict(set)
+    for route, page in pages.items():
+        if page.sale_links or route == '/ai/products' or route in {'/ai', '/ai/tools/choose', '/ai/tools/compare'}:
+            found = OPERATIONS_COPY.search(' '.join([*page.text, *page.aria_copy, json.dumps(page.data, ensure_ascii=False)]))
+            assert not found, (route, found.group() if found else '')
+        for tag, attrs in page.sale_links:
+            assert tag == 'a' and 'data-astro-reload' in attrs and not attrs.get('target'), (route, attrs)
+            assert attrs['data-purchase'] == 'store' and attrs['href'] == STORE_HREF, (route, attrs)
+            assert not any(key.startswith('on') for key in attrs), (route, attrs)
+            key = attrs['data-sale-id']
+            assert key in expected and int(attrs['data-sale-minor']) == expected[key], (route, key, attrs)
+            seen[route].add(key)
+        assert {key: expected[key] for key in page.prices} == page.prices, (route, page.prices)
+
+    for route in ('/ai/products', '/ai/tools/choose', '/ai/tools/compare'):
+        assert seen[route] == set(expected), (route, seen[route], set(expected))
+    assert set(home_ids) <= seen['/ai'], (home_ids, seen['/ai'])
+    assert not any(seen[route] for route in HISTORICAL_PAGES)
 
 
 def check(root, production):
@@ -268,28 +311,15 @@ def check(root, production):
     assert '/ai/chatgpt-plus-renew' not in indexable
     check_social(root, pages)
     directory = pages['/ai/products']
-    assert (directory.card_count, directory.category_count, directory.sold_out) == (40, 13, 5)
-    home = pages['/ai']
-    if home.price_ages & {'historical', 'lowerPriority'}:
-        assert home.card_count == 0, (home.price_ages, home.card_count)
-    else:
-        assert 8 <= home.card_count <= 12, (home.price_ages, home.card_count)
-    direct = [url for kind, url in directory.card_purchases if kind == 'detail']
-    fallback = [url for kind, url in directory.card_purchases if kind == 'store']
-    # Previous snapshot URL candidates are not verified checkout links. Revisit this gate
-    # only when a matching, current evidence record is added for a stable catalog ID.
+    # Storefront navigation is not verified per-item checkout evidence.
     assert json.loads((DATA / 'shop-link-evidence.json').read_bytes()) == []
-    assert direct == []
-    assert fallback == []
-    assert directory.purchasable_cards == set()
-    assert directory.pending_purchase_cards == directory.prices.keys() - directory.sold_out_cards
-    assert 'https://www.16688.com.cn/shop/S777854' in directory.links
     raw = json.loads((DATA / 'shop-snapshot.json').read_text(encoding='utf-8'))
     source_items = {(category['id'], item['name']): item for category in raw['categories'] for item in category['products']}
     mapping = json.loads((DATA / 'shop-presentation.json').read_text(encoding='utf-8'))
-    check_consumer_copy(pages, raw['observedAt'], source_items, mapping)
+    assert (len(mapping), len(raw['categories']), sum(row['soldOut'] for row in source_items.values())) == (40, 13, 5)
+    check_consumer_copy(pages, source_items)
+    check_current_sales(pages, production)
     expected_amounts = {item['id']: source_items[item['categoryId'], item['originalName']]['priceMinor'] for item in mapping}
-    assert directory.prices == expected_amounts
     for route, downloads in DATA_DOWNLOADS.items():
         page = pages[route]
         datasets = [item for item in page.data if isinstance(item, dict) and item.get('@type') == 'Dataset']
@@ -318,11 +348,6 @@ def check(root, production):
     assert len(history['items']) == len(expected_amounts)
     assert {item['id']: item['latestPrice'] for item in history['items']} == expected_amounts
     assert all('change' not in item for item in history['items'] if len(item['observations']) < 2)
-    for tool in ('/ai/tools/choose', '/ai/tools/compare'):
-        assert pages[tool].prices == expected_amounts, tool
-    for route, page in pages.items():
-        for key, value in page.prices.items():
-            assert expected_amounts[key] == value, (route, key)
     for intent in json.loads((DATA / 'search-intents.json').read_text(encoding='utf-8')):
         assert intent['path'] in pages
     assert {'/', '/services', '/solutions', '/blog', '/cases', '/contact', '/about'} <= pages.keys()

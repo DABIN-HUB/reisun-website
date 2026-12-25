@@ -31,9 +31,8 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <Breadcrumbs bar items={breadcrumbs} />
   <Archive
-    title={`${tag.title}，从不同角度展开`}
+    title={tag.title}
     description={`汇集与${tag.title}有关的文章，把设备接入、架构设计和实际业务中的问题串起来阅读。`}
     posts={page.data}
     {currentPage}
@@ -42,5 +41,7 @@ const metadata = {
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
     {tag}
-  />
+  >
+    <Breadcrumbs slot="breadcrumbs" class="corp-width corp-breadcrumb" items={breadcrumbs} />
+  </Archive>
 </Layout>

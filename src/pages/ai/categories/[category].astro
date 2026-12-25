@@ -1,20 +1,70 @@
 ---
+import { BUILD_AT } from 'virtual:stellar-build';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
-import PlanRows from '~/components/reisun/ai/PlanRows.astro';
-import { categories, products } from '~/utils/catalog/site';
+import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
+import { categories } from '~/utils/catalog/site';
+import { saleCatalog } from '~/utils/catalog/sales';
+import { shopItems, tierLabels } from '~/utils/catalog/shop-view';
 import type { Category } from '~/utils/catalog/schema';
+
 export function getStaticPaths() {
   return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
 }
 const { category } = Astro.props as { category: Category };
+const region = category.value === 'US' ? '美国' : category.value === 'PH' ? '菲律宾' : category.value;
+const inCategory = (item: { region?: string; tier: keyof typeof tierLabels }) =>
+  category.dimension === 'region'
+    ? item.region === region
+    : item.tier === category.value || tierLabels[item.tier] === category.value;
+const items = saleCatalog(new Date(BUILD_AT), {
+  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
+}).filter(inCategory);
+const legacyItems = shopItems.filter(inCategory);
 ---
 
 <AiLayout title={`${category.label}订阅选购`} description={category.description} index>
-  <section class="stellar-wrap stellar-section">
+  <section class="v4-wrap category-page">
     <AiBreadcrumb items={[{ text: '商品目录', href: '/ai/products' }, { text: category.label }]} />
-    <h1>{category.label}订阅选购</h1>
-    <p class="stellar-lead">{category.description}</p>
-    <PlanRows category={category} products={products.filter((product) => product.categoryIds.includes(category.id))} />
+    <header>
+      <h1>{category.label}订阅选购</h1>
+      <p>{category.description}</p>
+    </header>
+    <ShopCatalog {items} {legacyItems} />
+    <nav aria-label="继续选购">
+      <a href="/ai/products">查看全部商品</a>
+      <a href="/ai/tools/compare">对比套餐</a>
+      <a href="/ai/guides">阅读选购指南</a>
+    </nav>
   </section>
 </AiLayout>
+
+<style>
+  .category-page {
+    padding-block: 1rem 3rem;
+  }
+  header {
+    margin-block: 0.75rem 1.2rem;
+  }
+  .category-page h1 {
+    font-size: clamp(2rem, 3.4vw, 3.05rem);
+    letter-spacing: -0.035em;
+  }
+  header p {
+    margin-top: 0.4rem;
+    color: var(--v4-muted);
+  }
+  nav {
+    display: flex;
+    gap: 0 0.8rem;
+    flex-wrap: wrap;
+    margin-block-start: 0.75rem;
+  }
+  nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--v4-action-hover);
+    text-decoration: underline;
+  }
+</style>

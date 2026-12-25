@@ -1,41 +1,36 @@
 ---
-import ShopPriceTable from './ShopPriceTable.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
-import { shopItems, rangeText, priceText } from '~/utils/catalog/shop-view';
-import { currentShopRange } from '~/utils/catalog/shop-link-evidence';
-const all = shopItems.filter((item) => item.tier === 'plus');
-const now = new Date(BUILD_AT);
-const ph = currentShopRange(
-  all.filter((item) => item.region === '菲律宾'),
-  now
+import ShopPriceTable from './ShopPriceTable.astro';
+import { saleCatalog, topicSales, type SaleItem } from '~/utils/catalog/sales';
+
+interface Props {
+  items?: readonly SaleItem[];
+}
+const {
+  items = saleCatalog(new Date(BUILD_AT), {
+    preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
+  }),
+} = Astro.props;
+const regions = [...topicSales('chatgpt-plus-ph', items), ...topicSales('chatgpt-plus-us', items)].filter(
+  ({ months }) => months === 1
 );
-const us = currentShopRange(
-  all.filter((item) => item.region === '美国'),
-  now
-);
-const min = ph && us ? us.min - ph.max : null;
-const max = ph && us ? us.max - ph.min : null;
-const diff = (a: number, b: number) => (a === b ? priceText(a) : `${priceText(a)}–${priceText(b)}`);
 ---
 
-<section class="stellar-section" aria-label="地区参考价格对比">
-  <h2>菲律宾区和美国区的月卡标价对比</h2>
-  {(!ph || !us) && <p>暂无两地区同口径、同时核实价格与库存的月卡报价；不计算当前差价。</p>}
-  {
-    ph && us && min !== null && max !== null && (
-      <p>
-        菲律宾区 {rangeText(ph)}，美国区 {rangeText(us)}。按核对日记录的月卡标价，美国区减菲律宾区的差额为每月{' '}
-        {diff(min, max)}；固定标价乘以 12，年差额估算为 {diff(min * 12, max * 12)}
-        。这不是含税结算价、同渠道报价或年卡价格。
-      </p>
-    )
-  }
-  <p class="my-4">请在购买页确认首购和续费条件。交付与售后也可能不同，不要只按差价决定。</p>
-  <ShopPriceTable
-    items={all.filter((x) => x.eligibility !== 'discount')}
-    caption="未列明半价限制的条目（含已标缺货记录）"
-    estimates
-  />
-  <h3 class="mt-6">半价资格单列</h3>
-  <ShopPriceTable items={all.filter((x) => x.eligibility === 'discount')} caption="仅限半价优惠账号，不纳入地区差价" />
+<section class="region-comparison" aria-labelledby="plus-region-comparison">
+  <h2 id="plus-region-comparison">菲律宾区和美国区的 Plus 月卡</h2>
+  <p>先看账号地区、账期和交付。iOS 与个人账号充值是不同渠道，不能只按差价决定。优惠资格和续费不能拿来替代普通开通。</p>
+  <ShopPriceTable items={regions} caption="在售 Plus 一个月规格" />
 </section>
+
+<style>
+  .region-comparison {
+    margin-block: 1.55rem;
+  }
+  h2 {
+    margin-bottom: 0.5rem;
+  }
+  p {
+    margin-bottom: 0.7rem;
+    color: var(--v4-muted);
+  }
+</style>

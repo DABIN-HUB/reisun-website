@@ -1,9 +1,26 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import { publicGuides } from '~/utils/catalog/guides';
 import { shanghai } from '~/utils/catalog/prices';
 const entries = await publicGuides();
+const groups = [
+  {
+    id: 'buy',
+    title: '选购与开通',
+    text: '比较套餐、地区和交付方式，再确认需要哪种订阅。',
+    slugs: ['compare-pro-tiers', 'philippines-vs-us', 'price-differences', 'account-safety'],
+  },
+  {
+    id: 'renew',
+    title: '开通与续费',
+    text: '先查原账期和账号状态，不为切换渠道重复订阅。',
+    slugs: ['first-purchase-renewal'],
+  },
+  { id: 'help', title: '支付与售后', text: '从原订单和购买账号排查，不再次付款测试。', slugs: ['arrival-support'] },
+];
+const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
 ---
 
 <AiLayout
@@ -11,28 +28,106 @@ const entries = await publicGuides();
   description="了解菲律宾与美国地区、首次开通和续费、套餐选择、价差、到账及账号安全。"
   index
 >
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '选购指南' }]} />
-    <h1>AI 会员购买指南</h1>
-    <section id="purchase-steps" class="stellar-prose">
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '选购指南' }]} />
+      <h1>AI 会员购买指南</h1>
+      <p class="v4-lead">首次购买、开通续费或已付未到账，从你现在遇到的情况开始。</p>
+    </header>
+    <nav aria-label="按订阅阶段找指南" class="guide-entrances">
+      {
+        groups.map(({ id, title, text }) => (
+          <a href={`#guides-${id}`}>
+            <>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </>
+          </a>
+        ))
+      }
+    </nav>
+    <stellar-guide-search>
+      <form class="guide-search" hidden>
+        <label
+          >搜索站内指南<input class="v4-control" name="q" type="search" placeholder="续费、到账、卡密、价差" /></label
+        >
+        <output aria-live="polite"></output>
+      </form>
+      {
+        groups.map(({ id, title, slugs }) => (
+          <section id={`guides-${id}`} data-group class="guide-group" aria-labelledby={`guides-${id}-title`}>
+            <h2 id={`guides-${id}-title`}>{title}</h2>
+            <ul role="list">
+              {entries
+                .filter(({ data }) => slugs.includes(data.slug))
+                .map(({ data }) => (
+                  <li data-guide>
+                    <h3>
+                      <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
+                    </h3>
+                    <p>{data.summary}</p>
+                    <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))
+      }
+      {
+        entries.some(({ data }) => !groupedSlugs.has(data.slug)) && (
+          <section data-group class="guide-group">
+            <h2>更多指南</h2>
+            <ul role="list">
+              {entries
+                .filter(({ data }) => !groupedSlugs.has(data.slug))
+                .map(({ data }) => (
+                  <li data-guide>
+                    <h3>
+                      <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
+                    </h3>
+                    <p>{data.summary}</p>
+                    <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )
+      }
+    </stellar-guide-search>
+    {!entries.length && <p>暂无已审核的指南。</p>}
+    <section id="purchase-steps" class="v4-section v4-body">
       <h2>买之前、已付钱、要续费：先做哪一步？</h2>
-      <p>
-        首次买会员先核对地区、账号资格和收款方；准备续费先找原订阅的下次扣款日；已付款但还是免费版，先核对原订单和登录账号，不要重复付款。
-      </p>
-      <ul>
-        <li>还没付：<a href="/ai/guides/account-safety#recharge-password">确认交付不需要交出凭据</a>。</li>
-        <li>准备续：<a href="/ai/guides/first-purchase-renewal#renewal-status">按四种订阅状态找续费办法</a>。</li>
-        <li>已经付：<a href="/ai/guides/arrival-support#payment-cases">区分扣款、发码、兑换和到账</a>。</li>
-      </ul>
+      <ol>
+        <li>
+          还没付：核对地区、账号资格和收款方，<a href="/ai/guides/account-safety#recharge-password"
+            >确认交付不需要交出凭据</a
+          >。
+        </li>
+        <li>
+          准备续：找原订阅的下次扣款日，<a href="/ai/guides/first-purchase-renewal#renewal-status"
+            >按订阅状态找续费办法</a
+          >。
+        </li>
+        <li>
+          已经付：先核对原订单和登录账号，<a href="/ai/guides/arrival-support#payment-cases"
+            >区分扣款、发码、兑换和到账</a
+          >。
+        </li>
+      </ol>
+      <div class="v4-actions">
+        <a class="v4-action secondary" href="/ai/troubleshoot">按症状排查</a><a
+          href="/ai/guides/arrival-support#original-order">查订单和退款渠道</a
+        >
+      </div>
     </section>
-    <section id="purchase-documentation" class="stellar-prose mt-8">
+    <section id="purchase-documentation" class="v4-section v4-body">
       <h2>发票报销、对公付款和批量采购怎么核对？</h2>
       <p>
         先问财务接受哪种凭证，再请实际收款方书面确认能否对公收款、开具何种发票或收据，以及开具主体与账期。付款凭证、海外收据与国内发票不是同一回事；商城不代收款或代开发票。
       </p>
       <p><a href="/ai/about#sales-responsibility">核对商城与交易方的责任</a>。</p>
     </section>
-    <section id="purchase-gift-cards" class="stellar-prose mt-8">
+    <section id="purchase-gift-cards" class="v4-section v4-body">
       <h2>买礼品卡能直接开通 ChatGPT Plus 吗？</h2>
       <p>
         先看发行方和兑换范围：应用商店礼品卡可能只增加商店余额，不是开通 ChatGPT
@@ -45,30 +140,9 @@ const entries = await publicGuides();
         >。
       </p>
     </section>
-    <stellar-guide-search>
-      <form class="stellar-form my-6" hidden>
-        <label>查找指南<input name="q" type="search" placeholder="续费、到账、卡密、价差" /></label>
-        <output aria-live="polite"></output>
-      </form>
-      <ul class="stellar-list">
-        {
-          entries.map(({ data }) => (
-            <li class="stellar-panel" data-guide>
-              <>
-                <h2>
-                  <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
-                </h2>
-                <p>{data.summary}</p>
-                <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
-              </>
-            </li>
-          ))
-        }
-      </ul>
-    </stellar-guide-search>
-    {entries.length === 0 && <p class="stellar-empty">暂无已审核的指南。</p>}
-  </section>
+  </AncillaryFrame>
 </AiLayout>
+
 <script>
   class StellarGuideSearch extends HTMLElement {
     controller?: AbortController;
@@ -80,6 +154,7 @@ const entries = await publicGuides();
       const output = form?.querySelector('output');
       if (!form || !input || !output) return;
       const guides = [...this.querySelectorAll<HTMLElement>('[data-guide]')];
+      const groups = [...this.querySelectorAll<HTMLElement>('[data-group]')];
       const normalize = (s: string) => s.normalize('NFKC').toLowerCase().trim();
       const render = () => {
         const terms = normalize(input.value).split(/\s+/).filter(Boolean);
@@ -89,6 +164,7 @@ const entries = await publicGuides();
           guide.hidden = !terms.every((term) => text.includes(term));
           if (!guide.hidden) matches++;
         }
+        for (const group of groups) group.hidden = !group.querySelector('[data-guide]:not([hidden])');
         output.value = matches ? `显示 ${matches} 篇指南` : '没有匹配指南；换个词或清空搜索。';
       };
       const { signal } = this.controller;
@@ -110,8 +186,75 @@ const entries = await publicGuides();
   }
   if (!customElements.get('stellar-guide-search')) customElements.define('stellar-guide-search', StellarGuideSearch);
 </script>
+
 <style>
+  .guide-entrances {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .guide-entrances a {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    min-height: 44px;
+    padding: 16px 20px;
+    border: 1px solid var(--v4-edge);
+    border-radius: 12px;
+    background: var(--v4-cloud);
+    text-decoration: none;
+  }
+  .guide-entrances strong {
+    font-size: 1.17rem;
+    color: var(--v4-blue);
+  }
+  .guide-entrances span,
+  time {
+    color: var(--v4-muted);
+  }
+  .guide-search {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 30px;
+  }
+  .guide-search label {
+    display: grid;
+    gap: 4px;
+    width: min(100%, 24rem);
+    font-weight: 600;
+  }
+  .guide-group {
+    padding-block: 20px;
+    border-top: 1px solid var(--v4-edge);
+  }
+  .guide-group ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 32px;
+    padding: 0;
+    list-style: none;
+  }
+  .guide-group li {
+    border-bottom: 1px solid var(--v4-edge);
+    padding-block: 12px;
+  }
+  .guide-group time {
+    font-size: 0.875rem;
+  }
+  #purchase-steps ol {
+    padding-inline-start: 1.4em;
+    list-style: decimal;
+  }
   stellar-guide-search [hidden] {
     display: none;
+  }
+  @media (max-width: 48rem) {
+    .guide-entrances,
+    .guide-group ul {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

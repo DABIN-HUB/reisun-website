@@ -2,15 +2,19 @@
 import { render } from 'astro:content';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
+import GuideProse from '~/components/reisun/ai/GuideProse.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { publicGuides } from '~/utils/catalog/guides';
 import { products } from '~/utils/catalog/site';
 import { shanghai } from '~/utils/catalog/prices';
-import RegionComparison from '~/components/reisun/ai/RegionComparison.astro';
-import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
+import SaleRows from '~/components/reisun/ai/SaleRows.astro';
+import PlusRegionSales from '~/components/reisun/ai/PlusRegionSales.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
-import { shopItems } from '~/utils/catalog/shop-view';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { saleCatalog } from '~/utils/catalog/sales';
+import { troubleshootingSources } from '~/data/catalog/troubleshooting';
 
 export async function getStaticPaths() {
   const entries = await publicGuides();
@@ -18,16 +22,24 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const { data } = entry;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// The guide corpus also has literal HTML headings with public deep links. Keep their exact IDs.
+const sourceHeadings = [...(entry.body ?? '').matchAll(/^<h([23]) id="([^"]+)">([^<]+)<\/h\1>\s*$|^(#{2,3}) (.+)$/gm)];
+const toc = sourceHeadings.flatMap(([, , id, title, , markdown]) => {
+  const heading = headings.find(({ text }) => text === markdown?.trim());
+  return id ? [{ slug: id, text: title }] : heading ? [heading] : [];
+});
 const related = products.filter((product) => data.relatedProductIds.includes(product.id));
-const comparison =
-  data.slug === 'compare-pro-tiers'
-    ? shopItems.filter(
-        (item) =>
-          ['plus', 'pro100', 'pro200', 'pro500'].includes(item.tier) &&
-          !['discount', 'active'].includes(item.eligibility)
-      )
-    : [];
+const regional = ['philippines-vs-us', 'price-differences'].includes(data.slug);
+const compares = data.slug === 'compare-pro-tiers';
+const sales =
+  regional || compares ? saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' }) : [];
+const comparison = sales.filter(
+  (item) =>
+    ['plus', 'pro100', 'pro200', 'pro500'].includes(item.tier) && !['discount', 'active'].includes(item.eligibility)
+);
+const restricted = sales.filter((item) => item.tier === 'plus' && item.eligibility !== 'standard');
+const isHelp = data.slug === 'arrival-support';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -42,53 +54,245 @@ const schema = {
 
 <AiLayout title={data.title} description={data.summary} index article>
   <StructuredData slot="head" schema={schema} />
-  <article class="stellar-wrap stellar-section stellar-article">
-    <AiBreadcrumb items={[{ text: '选购指南', href: '/ai/guides' }, { text: data.title }]} />
-    <h1>{data.title}</h1>
-    <p class="stellar-lead">{data.summary}</p>
-    <p><time datetime={data.updatedAt}>{shanghai(data.updatedAt)}</time>（北京时间更新）</p>
-    {['philippines-vs-us', 'price-differences'].includes(data.slug) && <RegionComparison />}
-    {
-      comparison.length > 0 && (
-        <ShopPriceTable items={comparison} caption="ChatGPT Plus 与 Pro 原始参考价；资格限定条目不参与" estimates />
-      )
-    }
-    <div class="stellar-prose mt-8"><Content /></div>
-    <section class="stellar-panel mt-8" aria-label="来源和核对日期">
-      <h2>来源和核对日期</h2>
-      <ul>
-        {
-          data.sources.map((source) => (
-            <li>
-              <a href={source.url} rel="noopener noreferrer">
-                {source.title}
-              </a>{' '}
-              · <time datetime={source.checkedAt}>{shanghai(source.checkedAt)}</time>（北京时间）
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-    <section class="stellar-section">
-      <h2>继续核对</h2>
-      <ShopTopicLinks
-        slugs={data.slug === 'compare-pro-tiers'
-          ? ['chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500']
-          : ['chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-plus-renew']}
-      />
+  <AncillaryFrame as="article">
+    <header class="v4-intro v4-body">
+      <AiBreadcrumb items={[{ text: '选购指南', href: '/ai/guides' }, { text: data.title }]} />
+      <h1>{data.title}</h1>
+      <p class="v4-lead">{data.summary}</p>
+      <p class="date-line"><time datetime={data.updatedAt}>{shanghai(data.updatedAt)}</time>（北京时间更新）</p>
       {
-        related.length > 0 && (
-          <ul>
-            {related.map((product) => (
-              <li>
-                <a href={`/ai/products/${product.slug}`}>{product.name}</a>
-              </li>
-            ))}
-          </ul>
+        regional && (
+          <p class="date-line">
+            文中的样本与标题描述历史观察，不代表当前售价或在售规格。请区分下列店铺标价和
+            <a href="/ai/price-history">历史记录</a>。
+          </p>
         )
       }
-      <p><a href="/ai/products">查看订阅目录</a> · <a href="/ai/guides">查看其他指南</a></p>
-    </section>
-    <aside class="stellar-panel" aria-label="选购咨询和反馈"><ShopSupport compact /></aside>
-  </article>
+      {
+        isHelp && (
+          <nav class="v4-actions" aria-label="订单帮助快捷入口">
+            <a class="v4-action" href="#payment-cases">
+              按付款状态排查
+            </a>
+            <a class="v4-action secondary" href="#original-order">
+              查找原付款渠道
+            </a>
+          </nav>
+        )
+      }
+    </header>
+    <div class="guide-reading">
+      <aside class="reading-rail">
+        <details open={!isHelp}>
+          <summary>本页目录</summary>
+          <nav aria-label="本页目录">
+            <ul role="list">
+              {
+                (regional || compares) && (
+                  <li>
+                    <a href="#guide-current-prices">查看店铺标价</a>
+                  </li>
+                )
+              }
+              {
+                toc.map(({ slug, text }) => (
+                  <li>
+                    <a href={`#${slug}`}>{text}</a>
+                  </li>
+                ))
+              }
+              <li><a href="#guide-sources">来源和核对日期</a></li>
+            </ul>
+          </nav>
+        </details>
+      </aside>
+      <div class="guide-main">
+        {
+          regional && (
+            <section id="guide-current-prices">
+              <h2>地区与交付方式</h2>
+              <PlusRegionSales items={sales} />
+              {restricted.length > 0 && <SaleRows items={restricted} caption="Plus 限定资格，不计入地区差价" />}
+            </section>
+          )
+        }
+        {
+          compares && (
+            <section id="guide-current-prices">
+              <h2>Plus 与 Pro 店铺标价</h2>
+              {comparison.length ? (
+                <SaleRows items={comparison} caption="人民币店铺标价；限定优惠和未到期续费不参与" estimates />
+              ) : (
+                <p>
+                  <a href="/ai/products">查看其他套餐</a>
+                </p>
+              )}
+            </section>
+          )
+        }
+        <div class="stellar-prose guide-prose"><GuideProse slug={data.slug}><Content /></GuideProse></div>
+        {
+          isHelp && (
+            <section class="help-channels" aria-labelledby="guide-help-channels">
+              <h2 id="guide-help-channels">联系原付款渠道</h2>
+              <p>外部交易从原订单的售后入口联系卖家；本站没有外部订单查询权限。</p>
+              <ul role="list">
+                <li>
+                  <a href={troubleshootingSources.support.url}>OpenAI 支持</a>
+                </li>
+                <li>
+                  <a href={troubleshootingSources.appleRefund.url}>Apple 账单与退款</a>
+                </li>
+                <li>
+                  <a href={troubleshootingSources.playRenewal.url}>Google Play 订阅付款帮助</a>
+                </li>
+                <li>
+                  <a href="/ai/troubleshoot">继续故障诊断</a>
+                </li>
+              </ul>
+            </section>
+          )
+        }
+        <section id="guide-sources" class="v4-section guide-sources" aria-label="来源和核对日期">
+          <h2>来源和核对日期</h2>
+          <ul role="list">
+            {
+              data.sources.map((source) => (
+                <li>
+                  <a href={source.url} rel="noopener noreferrer">
+                    {source.title}
+                  </a>{' '}
+                  <time datetime={source.checkedAt}>{shanghai(source.checkedAt)}（北京时间）</time>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+        <section class="v4-section">
+          <h2>继续核对</h2>
+          <ShopTopicLinks
+            slugs={compares
+              ? ['chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500']
+              : ['chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-plus-renew']}
+          />
+          {
+            related.length > 0 && (
+              <ul>
+                {related.map((product) => (
+                  <li>
+                    <a href={`/ai/products/${product.slug}`}>{product.name}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <p><a href="/ai/products">查看订阅目录</a> · <a href="/ai/guides">查看其他指南</a></p>
+        </section>
+        <aside class="v4-note mt-8" aria-label="选购咨询和反馈"><ShopSupport compact /></aside>
+      </div>
+    </div>
+  </AncillaryFrame>
 </AiLayout>
+
+<style>
+  .guide-reading {
+    display: grid;
+    grid-template-columns: minmax(12rem, 17rem) minmax(0, 51rem);
+    align-items: start;
+    gap: clamp(24px, 5vw, 64px);
+  }
+  .reading-rail {
+    position: sticky;
+    top: 86px;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    padding: 8px 16px 8px 0;
+    border-inline-end: 1px solid var(--v4-edge);
+  }
+  .reading-rail summary {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 44px;
+    align-content: center;
+  }
+  .reading-rail ul,
+  .guide-sources ul,
+  .help-channels ul {
+    padding: 0;
+    list-style: none;
+  }
+  .reading-rail a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 5px;
+    text-decoration: none;
+  }
+  .reading-rail a:hover {
+    text-decoration: underline;
+  }
+  .date-line,
+  .guide-sources time {
+    color: var(--v4-muted);
+    font-size: 0.875rem;
+  }
+  .guide-main {
+    min-width: 0;
+  }
+  .guide-main .guide-prose {
+    max-width: 48rem;
+    margin: 0;
+  }
+  .guide-prose :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .guide-prose :global([id]) {
+    scroll-margin-top: 5rem;
+  }
+  .guide-prose :global(h2:not(:first-child)) {
+    margin-top: 32px;
+  }
+  .guide-sources li {
+    border-top: 1px solid var(--v4-edge);
+    padding-block: 8px;
+  }
+  .guide-sources time {
+    display: block;
+  }
+  .help-channels {
+    padding: clamp(14px, 3vw, 24px);
+    background: var(--v4-cloud);
+    margin-top: 32px;
+    border-radius: 12px;
+  }
+  .help-channels ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .help-channels a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  @media (max-width: 52rem) {
+    .guide-reading {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .reading-rail {
+      position: static;
+      overflow: visible;
+      border: 1px solid var(--v4-edge);
+      padding: 0 14px;
+      border-radius: 10px;
+      max-height: none;
+    }
+    .reading-rail ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 14px;
+    }
+  }
+</style>

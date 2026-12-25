@@ -4,196 +4,305 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
-import ShopHistory from '~/components/reisun/ai/ShopHistory.astro';
+import ShopTopicHero from '~/components/reisun/ai/ShopTopicHero.astro';
+import ShopTopicAdvice from '~/components/reisun/ai/ShopTopicAdvice.astro';
+import ShopLegacyLinks from '~/components/reisun/ai/ShopLegacyLinks.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
-import ShopLink from '~/components/reisun/ai/ShopLink.astro';
-import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
-import ShopPriceNotice from '~/components/reisun/ai/ShopPriceNotice.astro';
-import PlusPurchaseChecks from '~/components/reisun/ai/PlusPurchaseChecks.astro';
 import MonthlyPriceOverview from '~/components/reisun/ai/MonthlyPriceOverview.astro';
-import TopicDecisions from '~/components/reisun/ai/TopicDecisions.astro';
 import { landingItems, landings, providerCheckedOn, providerSources } from '~/utils/catalog/shop-landings';
-import { observedAt, observedDay, priceText, rangeText } from '~/utils/catalog/shop-view';
-import { currentShopRange } from '~/utils/catalog/shop-link-evidence';
-import { SHOP_URL } from '~/utils/catalog/links';
+import { lowestSale, saleCatalog, topicSales } from '~/utils/catalog/sales';
 
 export function getStaticPaths() {
   return landings.map((page) => ({ params: { topic: page.slug }, props: { page } }));
 }
 const { page } = Astro.props;
 const isPlus = page.slug === 'chatgpt-plus';
-const items = landingItems(page);
-const featured = items.filter(({ eligibility }) => ['standard', 'unknown'].includes(eligibility));
-const restricted = items.filter(({ eligibility }) => !['standard', 'unknown'].includes(eligibility));
-const showRange = page.tiers.length === 1 && page.slug !== 'codex-credits';
-const range = showRange ? currentShopRange(featured, new Date(BUILD_AT)) : null;
-const [points250, points500] =
-  page.slug === 'codex-credits'
-    ? [250, 500].map((credits) =>
-        items.find(
-          (item) => item.credits === credits && item.region === '多地区' && item.delivery === '个人账号点数充值'
-        )
-      )
-    : [];
+const isRenewal = page.slug === 'chatgpt-plus-renew';
+const isMonthly = page.slug === 'chatgpt-price';
+const isCodex = page.slug === 'codex-credits';
+const at = new Date(BUILD_AT);
+const inScope = (...args: Parameters<typeof topicSales>) =>
+  topicSales(...args).filter((item) => !isMonthly || item.months === 1);
+const items = inScope(
+  page.slug,
+  saleCatalog(at, {
+    preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
+  })
+);
+if (isCodex) items.sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
+const leadItems = items.filter(({ months, eligibility }) => months === 1 && eligibility === 'standard');
+const pricePool = !isCodex && !isMonthly ? (leadItems.length ? leadItems : items) : [];
+const best = lowestSale(pricePool);
+const formerItems = landingItems(page);
+const archiveItems = formerItems.filter(({ id }) => !items.some((item) => item.legacyIds.includes(id)));
+const source = providerSources[page.source];
+const intro: Record<string, string> = {
+  'chatgpt-plus': '选一个月的 Plus 前，先确认账号地区和现有订阅。网页订阅、App 内购和第三方代充各自结算。',
+  'chatgpt-plus-ph': '这里仅列菲律宾区商品。先核对账号是否适用，再选择个人账号充值或其他在售交付方式。',
+  'chatgpt-plus-us': '这里仅列美国区商品。下单前核对 iOS 付款账户、ChatGPT 登录账号和下次扣款日期。',
+  'chatgpt-plus-renew': '先找原付款渠道和下一账期。到期后重开与未到期续费是两种条件，普通月卡不当作续费商品。',
+  'chatgpt-pro-200': '适合反复遇到 Pro 100 用量上限的人。选购时先看现有订阅能否升档，尤其是 Apple 渠道的账期。',
+  'chatgpt-pro-500': '适合长期并行处理长任务的人。先确定瓶颈来自额度，再比较档位、使用地区和交付。',
+  'chatgpt-price': '统一按一个月看 Go、Plus 与 Pro。地区、开通资格和交付不同的商品分开列，不把 Codex 点数当月卡。',
+  'gemini-pro': '选购 Google AI Pro 时，先用自己的 Google 账号查看可订方案、适用地区及现有会员。',
+  'gemini-ultra': '先按账号可订规格比较 Ultra 和 Pro，再核对付款途径、用量及家庭共享规则。',
+};
+const response: Record<string, string> = {
+  'chatgpt-plus-us': '先从上一笔收据找原付款方和下一账单日期。只有目标渠道明确支持延续现有订阅，才能把它当续费。',
+  'chatgpt-plus-renew': '续订是否享受优惠看当前账户和付款页列出的条款。上一个账期的优惠不会自动证明下一期有资格。',
+  'chatgpt-price': '只对同周期、同资格的规格比较总价；最终付款前再确认账号条件及店铺结算金额。',
+  'codex-credits': '不能。先确认你的客户端按 ChatGPT 账号还是 API 项目计费，两个余额不能互抵。',
+  'gemini-pro': '不能仅凭下单页面判断不同渠道的权益相同；先对齐账号地区、会员期限和售后主体。',
+  'gemini-ultra':
+    'Ultra 与 Pro 的 Gemini 用量及存储规格不同。若常规文档与分析已够用，先看 Pro；升档前按当地方案比较实际权限与结算价。',
+};
+const question =
+  page.slug === 'gemini-pro' ? '不同渠道的权益相同吗？' : isMonthly ? '不同地区的月卡可以直接比价吗？' : page.question;
+const title = page.slug === 'gemini-ultra' ? 'Gemini Ultra 订阅价格、购买条件与套餐区别' : page.title;
+const description =
+  page.slug === 'gemini-ultra'
+    ? '比较可选的 Gemini Ultra 规格与购买条件，了解 Google AI Pro、用量和家庭共享的区别。'
+    : isRenewal
+      ? '查看 ChatGPT Plus 的账单渠道、到期日、优惠资格及续费条件。'
+      : page.description;
+const notes = page.notes.map((note, index) => {
+  if (page.slug === 'chatgpt-pro-500' && index === 1)
+    return '部分渠道的地区名称指付款途径，不等同于所有地区账号均可开通。按该商品列出的资格购买。';
+  if (page.slug === 'gemini-ultra' && index === 1)
+    return '若不需要 Ultra 的用量或存储规格，先比较 Pro；不为未列入可选规格的商品支付占位款。';
+  if (isMonthly && index === 0)
+    return '一个地区的价格不能用于推断其他地区，也不要把官方美元标价和第三方人民币结算价直接排序。';
+  return note;
+});
 const url = new URL(Astro.url.pathname, Astro.site);
+const schemaItems = inScope(page.slug, saleCatalog(at));
+if (isCodex) schemaItems.sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   url: url.href,
-  name: page.title,
-  description: page.description,
-  ...(items.length && {
+  name: title,
+  description,
+  ...(schemaItems.length && {
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: [...featured, ...restricted].map((item, i) => ({
+      itemListElement: schemaItems.map((item, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name: item.displayName,
-        url: `${url.href}#item-${item.id}`,
+        name: item.points === null ? `${item.title} ${item.region}` : `${item.title} ${item.points} 点`,
+        url: `${url.href}#sale-${item.id}`,
       })),
     },
   }),
 };
-const source = providerSources[page.source];
 ---
 
-<AiLayout title={page.title} description={page.description} index={AI_INDEX_ROUTES.includes(`/ai/${page.slug}`)}>
+<AiLayout {title} {description} index={AI_INDEX_ROUTES.includes(`/ai/${page.slug}`)}>
   <StructuredData slot="head" schema={schema} />
-  <article class="stellar-wrap stellar-section stellar-article">
+  <article class="stellar-wrap topic">
     <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
-    <h1>{page.title}</h1>
-    <p class="stellar-lead" id={isPlus ? 'plus-start' : undefined}>
-      {page.answer}
-      {isPlus && ' 选择 ChatGPT Plus 代充前，先确认会员会开到哪个账号、由谁收款，以及未交付时向谁申请退款。'}
+    <ShopTopicHero
+      title={title}
+      label={page.nav}
+      description={intro[page.slug] ?? page.answer}
+      item={best}
+      minimum={pricePool.length > 1}
+      tier={isMonthly ? undefined : page.tiers[0]}
+      count={items.length}
+      credits={isCodex}
+    />
+    <section id="topic-prices" class="topic-prices">
+      <h2>{isCodex ? '选择 Codex 点数规格' : isMonthly ? 'ChatGPT 月卡价目表' : '在售规格与购买条件'}</h2>
       {
-        range && (
+        items.length ? (
           <>
-            <strong> 期限明确的月卡参考标价：{rangeText(range)}</strong>（不含缺货、失效报价或已知资格限定）。
+            <ShopPriceTable
+              {items}
+              caption={isCodex ? '点数总价（非月费）' : `${page.nav} · 人民币`}
+              landing
+              credits={isCodex}
+              legacyAnchors={formerItems.map(({ id }) => id)}
+            />
+            <p class="purchase-note">购买按钮前往店铺首页。请按上表确认规格，在店铺完成下单与售后。</p>
           </>
-        )
-      }
-    </p>
-    {items.length > 0 && <ShopPriceNotice conditions />}
-    {
-      isPlus && (
-        <p class="mt-3">
-          账号仍在订阅期或刚在原渠道取消时，不要先下新订单。实际已到期后，再按账号资格核对新方案。
-          <a href="/ai/guides/first-purchase-renewal#renewal-status">查看三种状态和取消后的处理</a>。
-        </p>
-      )
-    }
-    <div class="stellar-actions">
-      <a href="#topic-prices" class="stellar-button secondary">查看核对记录</a>
-      <a href="#topic-sources" class="stellar-button secondary">查看数据来源</a>
-      <ShopLink />
-      <a href="/ai/guides/arrival-support#payment-cases" class="stellar-button secondary">已付款，查下一步</a>
-    </div>
-    {page.slug === 'chatgpt-price' && <MonthlyPriceOverview />}
-    <section id="topic-fit" class="stellar-panel mt-6" aria-labelledby="topic-fit-title">
-      <h2 id="topic-fit-title">适用人群与资格</h2>
-      <p>{page.audience}</p>
-    </section>
-    <section class="stellar-section" id="topic-prices">
-      <h2>{page.nav} 参考价格及购买条件</h2>
-      {showRange && featured.length > 0 && !range && <p>暂无可汇总的已核实月卡报价；下表保留历史参考价与购买条件。</p>}
-      {
-        isPlus && (
+        ) : (
           <p>
-            比较 ChatGPT Plus
-            充值价格时，先把订阅周期、地区和交付方式对齐，再分开看标价、服务费和实际结算总额。仅限首充、优惠或续费的记录单列；费用或售后范围不清楚时，不判断哪一种更便宜。
+            此页不列其他地区或其他开通条件的价格。<a href="/ai/products">查看其他套餐</a>
           </p>
         )
       }
-      {featured.length > 0 && <ShopPriceTable items={featured} caption="订阅条目与购买条件" landing />}
+    </section>
+    <div class="topic-guidance">
+      <section id="topic-fit" aria-labelledby="topic-fit-title">
+        <h2 id="topic-fit-title">适用人群与资格</h2>
+        <p id={isPlus ? 'plus-start' : undefined}>
+          {page.slug === 'gemini-ultra' ? '适合 Pro 用量长期不足、且已确认账号能选择 Ultra 的读者。' : page.audience}
+        </p>
+      </section>
+      <section id="topic-conditions" aria-labelledby="topic-conditions-title">
+        <h2 id="topic-conditions-title">地区、套餐与购买限制</h2>
+        <ul>{notes.map((note) => <li>{note}</li>)}</ul>
+        <p>付款前确认实际结算、交付方式和账号归属。不要提供密码、验证码或登录会话。</p>
+      </section>
       {
-        restricted.length > 0 && (
-          <div>
-            <h3 class="mt-8">资格限定：单独列出，不计入普通参考区间</h3>
-            <ShopPriceTable items={restricted} caption="资格限定条目" landing />
+        isPlus && (
+          <div class="plus-notes">
+            <section id="plus-payment-channels">
+              <h3>ChatGPT Plus 国内怎么开通？</h3>
+              <p>
+                先看 ChatGPT 支持的国家和地区。中国大陆不在支持范围内，国内商户收人民币并不意味着 OpenAI
+                支持当地开通，不要通过代充绕过地区或账号限制。
+              </p>
+              <p>
+                ChatGPT 网页订阅从账单设置管理，iOS 或 Android 内购从 Apple 或 Google Play
+                管理。原渠道仍有扣款或有效期时，先确认实际到期再下单。
+              </p>
+              <a
+                href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories"
+                rel="noreferrer"
+              >
+                OpenAI 支持地区
+              </a>{' '}
+              · <a href="/ai/guides/first-purchase-renewal#renewal-status">首购与续费状态</a>
+            </section>
+            <section id="plus-account-ownership">
+              <>
+                <h3>会员会开到哪个账号？</h3>
+                <p>确认商品会给正在使用的账号充值。另发账号不是原号续费，也不代表聊天记录会迁移。</p>
+                <a href="/ai/guides/account-safety">账号与交付风险</a>
+              </>
+            </section>
+            <section id="plus-same-account">
+              <>
+                <h3>电脑买过 Plus，手机还要再买吗？</h3>
+                <p>
+                  同一人用同一账号登录其他设备可以使用原订阅；若手机仍显示
+                  Free，先查原订阅绑定的账号，再按原渠道恢复购买。
+                </p>
+                <a href="/ai/guides/arrival-support#confirm-plan">检查订阅状态</a>
+              </>
+            </section>
           </div>
         )
       }
-      {!items.length && <p>待完善：没有核实的对应报价。可先查看下方购买条件，以及现有订阅的原渠道。</p>}
-      <p class="mt-4">点击购买按钮后前往外部交易页面；库存以购买页为准，交易条款以结算页为准。</p>
-    </section>
-    {isPlus && <PlusPurchaseChecks />}
-    <TopicDecisions slug={page.slug} />
-    <section class="stellar-prose">
       {
-        page.slug === 'codex-credits' && (
-          <>
-            <h2 id="codex-point-prices">Codex 250 点和 500 点价格怎么比？</h2>
-            {points250 && points500 ? (
+        isCodex && (
+          <section id="codex-point-prices">
+            <>
+              <h3>Codex 250 点和 500 点怎么比？</h3>
               <p>
-                <time datetime={observedAt}>{observedDay}</time>（北京时间）的同渠道标价：
-                <a href={`#item-${points250.id}`}>250 点 {priceText(points250.priceMinor)}</a>，
-                <a href={`#item-${points500.id}`}>500 点 {priceText(points500.priceMinor)}</a>。 折算每 100 点约{' '}
-                {priceText(Math.round((points250.priceMinor * 100) / 250))} 和
-                {priceText(Math.round((points500.priceMinor * 100) / 500))}。这是历史标价，不代表现货。
-                表中卡密或未注明交付的 500 点另列，不混入同渠道对照；实际付款前确认点数用途、有效期与结算总额。
+                先确认交付方式和付费会员资格，再对照表内的规格与总价。不要把不同数量当成同一商品，也不要把待兑换卡密当作已入账点数。
               </p>
-            ) : (
-              <p>本批没有同时明确地区和交付方式的同渠道 250 点与 500 点报价，不计算单价差。</p>
-            )}
-          </>
+            </>
+          </section>
         )
       }
-      <h2 id="topic-conditions">地区、套餐与购买限制</h2>
-      <ul>{page.notes.map((note) => <li>{note}</li>)}</ul>
-      <p>
-        首次开通与续费须分别核对；交易前确认是否含费、预计交付及售后主体。星核AI提供参考，不收款、不接收登录凭据或订单资料。
-      </p>
-      <h2 id="topic-faq">常见问题</h2><h3>{page.question}</h3><p>{page.response}</p>
-      <h2 id="topic-sources">数据来源、核对日期与价格历史</h2>
-      <ul>
-        {
-          items.length > 0 && (
-            <li>
-              <a href={SHOP_URL} rel="nofollow noreferrer">
-                外部店铺公开商品页
-              </a>
-              ：表中人民币标价、地区、期限及库存标记来自同一批记录，不能证明官方权益或当前结算条件。
-            </li>
-          )
-        }
-        <li>
-          <a href={source.url} rel="noopener noreferrer">{source.label}</a>：官方资料核对于 <time
+      {isMonthly && <MonthlyPriceOverview />}
+      <ShopTopicAdvice slug={page.slug} />
+      <section id="topic-faq" aria-labelledby="topic-faq-title">
+        <h2 id="topic-faq-title">常见问题</h2>
+        <details><summary>{question}</summary><p>{response[page.slug] ?? page.response}</p></details>
+      </section>
+      <section id="topic-sources" aria-labelledby="topic-sources-title">
+        <h2 id="topic-sources-title">来源与价格历史</h2>
+        <p>
+          此页价格来自店铺公开商品。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
             datetime={providerCheckedOn}>{providerCheckedOn}</time
-          >（北京时间），不作为商城价格来源。
-        </li>
-      </ul>
-      {
-        items.length ? (
-          <details>
-            <summary>按商品查看最近报价、区间和历史观测</summary>
-            {items.map((item) => (
-              <ShopHistory item={item} />
-            ))}
-          </details>
-        ) : (
-          <p>此专题暂无对应商品历史记录。</p>
-        )
-      }
-
-      <h2>相关套餐与购买指南</h2>
+          > 查阅），不作为店铺报价。
+        </p>
+        <p><a href="/ai/archive">查阅带日期的商品档案</a> · <a href="/ai/about#pricing-origin">了解商城价格来源</a></p>
+        <ShopLegacyLinks items={archiveItems} />
+      </section>
+    </div>
+    <section class="topic-next-links" data-sale-end aria-labelledby="topic-next-title">
+      <h2 id="topic-next-title">继续了解</h2>
       <ShopTopicLinks slugs={page.related} />
-      <p>
-        <a href={`/ai/guides/${page.guide}`}>查看对应购买指南</a> · <a href="/ai/tools/compare">对比 AI 订阅套餐</a> · <a
-          href="/ai/tools/cost">计算月费与年费</a
-        >
-      </p>
+      <div>
+        <a href={`/ai/guides/${page.guide}`}>相关购买指南</a>
+        <a href="/ai/tools/compare">对比 AI 订阅</a>
+        <a href="/ai/tools/cost">计算月费与年费</a>
+        <a href="/ai/guides/arrival-support#payment-cases">已付款，查下一步</a>
+      </div>
     </section>
-    <aside class="stellar-panel mt-8" aria-label="购买咨询和商品纠错"><ShopSupport compact /></aside>
   </article>
 </AiLayout>
+
 <style>
-  [id^='topic-'] {
-    scroll-margin-top: 5rem;
+  .topic {
+    width: min(calc(100% - 4rem), 76rem);
+    padding-block: 1rem 3.5rem;
+    color: #101828;
   }
-  :global([id^='item-sc-']) {
-    scroll-margin-top: 5rem;
+  .topic :is(section, p, div)[id] {
+    scroll-margin-top: 5.75rem;
   }
-  .stellar-actions {
-    margin-top: 1rem;
+  .topic h2 {
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  }
+  .topic h3 {
+    font-size: 1.06rem;
+  }
+  .topic-prices > h2 {
+    margin-bottom: 0.65rem;
+  }
+  .purchase-note {
+    margin-top: 0.55rem;
+    color: #475467;
+    font-size: 0.88rem;
+  }
+  .topic-guidance {
+    max-width: 52rem;
+    margin-block: 1.6rem;
+    color: #344054;
+  }
+  .topic-guidance > section,
+  .plus-notes section {
+    padding-block: 0.95rem;
+    border-top: 1px solid #e4e9f2;
+  }
+  .topic-guidance p,
+  .topic-guidance ul {
+    margin-top: 0.4rem;
+  }
+  .topic-guidance ul {
+    list-style: disc;
+    padding-inline-start: 1.3rem;
+  }
+  .topic a:not([data-purchase]) {
+    text-underline-offset: 0.18em;
+  }
+  .topic-guidance a,
+  .topic-next-links > div a,
+  .topic-prices > p a {
+    color: #0050c9;
+    text-decoration: underline;
+  }
+  .topic-guidance summary {
+    min-height: 44px;
+    padding-top: 0.65rem;
+    cursor: pointer;
+    color: #101828;
+    font-weight: 670;
+  }
+  .topic-next-links {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: #edf3fc;
+  }
+  .topic-next-links > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.85rem;
+  }
+  .topic-next-links > div a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (max-width: 640px) {
+    .topic {
+      width: calc(100% - 2.25rem);
+      padding-bottom: 1.6rem;
+    }
   }
 </style>

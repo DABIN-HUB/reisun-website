@@ -1,28 +1,55 @@
 ---
-import type { PublicShopItem } from '~/utils/catalog/shop-view';
-import { BUILD_AT } from 'virtual:stellar-build';
-import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
-const { item } = Astro.props as { item: PublicShopItem };
-const direct = verifiedShopLink(item, new Date(BUILD_AT));
+import { SHOP_URL } from '~/utils/catalog/links';
+import type { SaleItem } from '~/utils/catalog/sales';
+
+interface Props {
+  item: SaleItem;
+  compact?: boolean;
+}
+const { item, compact = false } = Astro.props;
+const specification = item.points === null ? `${item.months} 个月` : `${item.points} 点`;
 ---
 
-{
-  item.stockStatus === 'DISCONTINUED' ? (
-    <span data-shop-soldout>已下架</span>
-  ) : item.stockStatus === 'OUT_OF_STOCK' ? (
-    <span data-shop-soldout>上次查询时缺货</span>
-  ) : direct ? (
-    <a
-      class="stellar-button"
-      href={direct}
-      rel="nofollow noreferrer"
-      data-astro-reload
-      data-purchase="detail"
-      data-stellar-event="product_purchase_click"
-    >
-      去购买
-    </a>
-  ) : (
-    <small data-shop-link-status="pending">当前库存与商品直达待核验</small>
-  )
-}
+<a
+  class:list={['v4-purchase', { compact }]}
+  href={SHOP_URL}
+  rel="nofollow noreferrer"
+  data-astro-reload
+  data-purchase="store"
+  data-sale-id={item.id}
+  data-sale-minor={item.priceMinor}
+  aria-label={`立即购买 ${item.title} ${item.region} ${specification}（前往店铺后选择规格）`}
+  title="前往店铺后选择地区与规格"
+>
+  立即购买 <span aria-hidden="true">↗</span>
+</a>
+
+<style>
+  .v4-purchase {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 44px;
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.65rem;
+    color: white;
+    background: #0057df;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .compact {
+    padding-inline: 0.75rem;
+  }
+  .v4-purchase:hover {
+    background: #0048bc;
+    color: white;
+    text-decoration: none;
+  }
+  .v4-purchase:active {
+    background: #003d9e;
+  }
+</style>

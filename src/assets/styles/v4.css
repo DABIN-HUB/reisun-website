@@ -1,0 +1,88 @@
+:root {
+  --v4-ink: #101828;
+  --v4-muted: #475467;
+  --v4-action: #0057df;
+  --v4-action-hover: #0047b8;
+  --v4-cloud: #f5f7fb;
+  --v4-rule: #dde4ee;
+  --v4-width: 78rem;
+  --v4-reading: 45rem;
+  --v4-gutter: clamp(1.125rem, 3.3vw, 2.5rem);
+  --v4-nav-height: 4rem;
+  --v4-font: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+
+html body {
+  color: var(--v4-ink);
+  background: #fff;
+  font-family: var(--v4-font);
+}
+
+#main-content :where([id]) {
+  scroll-margin-block-start: calc(var(--v4-nav-height) + 1rem);
+}
+
+:where(#main-content, .stellar-mast, reisun-header, .rs-footer) :focus-visible {
+  outline: 2px solid var(--v4-action);
+  outline-offset: 4px;
+}
+
+.v4-wrap {
+  width: min(var(--v4-width), calc(100% - 2 * var(--v4-gutter)));
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.v4-eyebrow {
+  color: var(--v4-action-hover);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  font-weight: 720;
+  letter-spacing: 0.08em;
+}
+
+.v4-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--v4-action);
+  border-radius: 999px;
+  padding: 0.55rem 1.25rem;
+  background: var(--v4-action);
+  color: #fff;
+  font-weight: 680;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.v4-button:hover {
+  color: #fff;
+  background: var(--v4-action-hover);
+  transform: translateY(-2px);
+}
+
+.v4-button:active {
+  transform: translateY(0);
+}
+
+.v4-button.v4-secondary {
+  color: var(--v4-action-hover);
+  background: #fff;
+  border-color: var(--v4-rule);
+}
+
+.v4-button.v4-secondary:hover {
+  background: var(--v4-cloud);
+  border-color: var(--v4-action);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4-button {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import plus from '~/assets/commercial/plus.webp';
+import pro100 from '~/assets/commercial/pro100.webp';
+import pro200 from '~/assets/commercial/pro200.webp';
+import pro500 from '~/assets/commercial/pro500.webp';
+import type { SaleItem } from '~/utils/catalog/sales';
+
+interface Props {
+  tier: SaleItem['tier'];
+  size?: 'compact' | 'card' | 'hero';
+}
+
+const { tier, size = 'card' } = Astro.props;
+const assets = { plus, pro100, pro200, pro500 };
+const art = assets[tier as keyof typeof assets];
+const icon = tier === 'codex' ? 'tabler:code' : tier.startsWith('gemini-') ? 'tabler:sparkles' : 'tabler:bolt';
+const width = size === 'compact' ? 88 : size === 'card' ? 176 : 352;
+---
+
+<span class:list={['sale-art', size]} data-tier={tier} aria-hidden="true">
+  {
+    art ? (
+      <Image
+        src={art}
+        {width}
+        widths={[width, Math.min(art.width, width * 2)]}
+        sizes={
+          size === 'hero'
+            ? '(max-width: 640px) 144px, 352px'
+            : size === 'card'
+              ? '(max-width: 640px) 68px, 176px'
+              : '(max-width: 640px) 55px, 88px'
+        }
+        alt=""
+        loading={size === 'hero' ? 'eager' : 'lazy'}
+        format="webp"
+      />
+    ) : (
+      <Icon name={icon} />
+    )
+  }
+</span>
+
+<style>
+  .sale-art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    width: min(100%, 176px);
+    color: #0057df;
+  }
+  .sale-art:has(svg) {
+    background: #edf3ff;
+    border-radius: 22%;
+  }
+  .sale-art[data-tier^='gemini-'] {
+    color: #6843bd;
+  }
+  .sale-art svg {
+    width: 47%;
+    height: auto;
+  }
+  .sale-art img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .compact {
+    width: min(100%, 88px);
+  }
+  .hero {
+    width: min(100%, 352px);
+  }
+  .hero:has(svg) {
+    width: min(100%, 220px);
+  }
+</style>

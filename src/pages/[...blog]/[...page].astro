@@ -32,15 +32,16 @@ const metadata = {
     {page.url.prev && <link rel="prev" href={page.url.prev} />}
     {page.url.next && <link rel="next" href={page.url.next} />}
   </Fragment>
-  <Breadcrumbs bar items={breadcrumbs} />
   <Archive
-    title="把复杂问题，写成可用的方法"
-    description="从设备的一次采样，到企业的一条业务流程。记录工业数据、软件架构与数字化实践中的设计思考。"
+    title={currentPage === 1 ? '技术文章' : `技术文章 · 第 ${currentPage} 页`}
+    description="阅读工业数据采集、企业软件架构与数字化实践中的技术笔记。"
     posts={page.data}
     {currentPage}
     lastPage={page.lastPage}
     total={page.total}
     prevUrl={page.url.prev}
     nextUrl={page.url.next}
-  />
+  >
+    <Breadcrumbs slot="breadcrumbs" class="corp-width corp-breadcrumb" items={breadcrumbs} />
+  </Archive>
 </Layout>

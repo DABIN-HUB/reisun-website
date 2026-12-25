@@ -1,0 +1,83 @@
+---
+import type { Solution, SolutionVariant } from '~/data/solutions';
+interface Props {
+  solution: Solution;
+}
+const { solution } = Astro.props;
+const labels: Record<SolutionVariant, string[]> = {
+  industrial: ['现场设备', '采集网关', '数据平台', '监控看板'],
+  enterprise: ['业务录入', '跨部门协同', '共享数据', '经营跟踪'],
+  contract: ['合同起草', '审批签署', '履约跟踪', '归档查询'],
+  mobile: ['用户进入', '办理业务', '进度反馈', '后台处理'],
+};
+---
+
+<ol class="corp-flow" aria-label="业务路径" role="list">
+  {
+    labels[solution.variant].map((title, index) => (
+      <li>
+        <span class="flow-number" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <strong>{title}</strong>
+        {index < labels[solution.variant].length - 1 && (
+          <span class="flow-arrow" aria-hidden="true">
+            →
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .corp-flow[role='list'] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+    background: #eaf1fb;
+    border: 1px solid #d4e0f1;
+    border-radius: 14px;
+  }
+  .corp-flow li {
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px;
+    min-height: 90px;
+    border: 1px solid #d4e0f1;
+    border-radius: 9px;
+    background: #fff;
+  }
+  .flow-number {
+    color: var(--corp-blue);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .flow-arrow {
+    position: absolute;
+    inset: 50% auto auto calc(100% + 8px);
+    transform: translate(-50%, -50%);
+    color: var(--corp-blue);
+    font-weight: 750;
+  }
+  @media (max-width: 600px) {
+    .corp-flow[role='list'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .corp-flow li {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      min-height: 45px;
+      padding-block: 10px;
+    }
+    .flow-arrow {
+      inset: calc(100% + 8px) auto auto 23px;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+</style>

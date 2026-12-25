@@ -1,0 +1,117 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  fields: readonly {
+    name: string;
+    label: string;
+    prompt: string;
+    options: readonly { value: string; label: string }[];
+  }[];
+  count: number;
+}
+const { fields, count } = Astro.props;
+---
+
+<form aria-label="筛选商品" hidden data-shop-controls>
+  <label class="search">
+    <span>搜索商品</span>
+    <span class="search-input">
+      <Icon name="tabler:search" aria-hidden="true" />
+      <input name="q" type="search" maxlength="100" placeholder="搜索型号、地区或点数" />
+    </span>
+  </label>
+  {
+    fields.map(({ name, label, prompt, options }) => (
+      <label>
+        <span>{label}</span>
+        <select {name}>
+          <option value="">{prompt}</option>
+          {options.map(({ value, label }) => (
+            <option {value}>{label}</option>
+          ))}
+        </select>
+      </label>
+    ))
+  }
+  <div class="form-footer">
+    <output aria-live="polite" aria-atomic="true">{count} 款商品</output>
+    <button type="reset">清除筛选</button>
+  </div>
+</form>
+
+<style>
+  form {
+    display: grid;
+    grid-template-columns: minmax(13rem, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 0.65rem 0.9rem;
+    padding: 0.9rem 1rem 0.45rem;
+    border: 1px solid #e4e9f2;
+    border-radius: 16px;
+    background: white;
+  }
+  label,
+  .search-input {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 0.2rem;
+  }
+  label > span:first-child {
+    color: #475467;
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid #cad4e2;
+    padding-inline: 0.65rem;
+    border-radius: 0.55rem;
+    background: #fff;
+    color: #101828;
+    font-size: 0.9rem;
+  }
+  input {
+    padding-inline-start: 2.1rem;
+  }
+  .search-input svg {
+    position: absolute;
+    left: 0.66rem;
+    align-self: center;
+    color: #475467;
+    width: 1rem;
+    pointer-events: none;
+  }
+  .form-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: #475467;
+  }
+  button {
+    min-height: 44px;
+    color: #0050c9;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  @media (max-width: 800px) {
+    form {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .search {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 640px) {
+    form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0.7rem 0.75rem 0.15rem;
+    }
+  }
+</style>

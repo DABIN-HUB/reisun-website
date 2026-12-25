@@ -28,6 +28,24 @@ const metadata = [
   `<meta name="twitter:image:alt" content="${image.alt}">`,
 ].join('\n');
 
+const appearance = `<style>
+  :root { --paper: #fff; --panel: #fff; --ink: #101828; --muted: #475467; --line: #e1e7f0; --accent: #0057df; --action: #edf4ff; --estimate: #f5f7fb; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --paper: #111827; --panel: #192338; --ink: #f8fafc; --muted: #becbe0; --line: #52637e; --accent: #a7c8ff; --action: #243c62; --estimate: #192338; } }
+  :root[data-theme='dark'] { --paper: #111827; --panel: #192338; --ink: #f8fafc; --muted: #becbe0; --line: #52637e; --accent: #a7c8ff; --action: #243c62; --estimate: #192338; }
+  main { max-width: 69rem; padding: clamp(1rem, 4vw, 2rem); }
+  header { border-top: 0; padding: 0 0 1rem; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); letter-spacing: -.035em; }
+  #calc { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1rem; align-items: start; }
+  #calc > section, .v4-embed-inputs { border: 1px solid var(--line); border-radius: .85rem; padding: clamp(.85rem, 3vw, 1.35rem); margin: 0; }
+  #calc > section { background: var(--estimate); }
+  #calc > details, #notice { grid-column: 1 / -1; margin: 0; }
+  #notice:empty { display: none; }
+  #calc .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+  button { color: var(--accent); }
+  footer { border-top: 1px solid var(--line); padding-top: .75rem; }
+  @media (max-width: 48rem) { #calc { grid-template-columns: minmax(0, 1fr); } }
+</style>`;
+
 export const GET = () =>
   new Response(
     html
@@ -35,6 +53,13 @@ export const GET = () =>
       .replaceAll('href="https://www.reisun.cn/ai/"', 'href="https://www.reisun.cn/ai"')
       .replace('href="./calculator.css"', `href="${route}/calculator.css"`)
       .replace('src="./assets/browser.js"', `src="${route}/assets/browser.js"`)
+      .replace('</head>', `${appearance}</head>`)
+      .replace('<form novalidate hidden id="calc">', '<form novalidate hidden id="calc"><div class="v4-embed-inputs">')
+      .replace('<section aria-labelledby="result-title">', '</div><section aria-labelledby="result-title">')
+      .replace(
+        'This calculator requires JavaScript.</noscript>',
+        'This calculator requires JavaScript. <a href="/ai/tools/cost#cost-formula">查看计算公式 / View the formula</a></noscript>'
+      )
       .replace('</body>', '<script src="/ai/stellar-events.js"></script></body>'),
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );

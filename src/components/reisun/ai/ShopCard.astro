@@ -1,195 +1,165 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
-import ShopCrystal from './ShopCrystal.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
-import { priceFreshness, shopQuoteExpired } from '~/utils/catalog/shop-freshness';
-import { verifiedShopLink } from '~/utils/catalog/shop-link-evidence';
-import {
-  observedDay,
-  priceText,
-  shopDelivery,
-  shopPeriod,
-  shopPlatform,
-  type PublicShopItem,
-} from '~/utils/catalog/shop-view';
+import ShopSaleArt from './ShopSaleArt.astro';
+import { salePrice, type SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
-  item: PublicShopItem;
-  showCategory?: boolean;
+  item: SaleItem;
+  platform: string;
+  period: string;
+  aliases: readonly string[];
+  category: string;
 }
-const { item, showCategory = false } = Astro.props;
-const now = new Date(BUILD_AT);
-const { status, label } = shopQuoteExpired(item.priceValidUntil, now)
-  ? { status: 'historical', label: '报价已过期 · 历史参考' }
-  : verifiedShopLink(item, now)
-    ? priceFreshness(item.observedAt, now)
-    : { status: 'historical', label: '历史参考价 · 当前报价未核实' };
-const limited = ['discount', 'new', 'expired', 'active'].includes(item.eligibility);
-const identity = [item.region, item.credits ? `${item.credits} 点` : item.duration, item.delivery]
-  .filter(Boolean)
-  .join(' · ');
+const { item, platform, period, aliases, category } = Astro.props;
+const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : '';
 ---
 
 <li
+  id={`sale-${item.id}`}
   class="shop-card"
-  id={`item-${item.id}`}
   data-shop-card
-  data-region={item.region ?? ''}
+  data-v4-sale
+  data-sale-id={item.id}
+  data-query={`${item.title} ${platform} ${item.region} ${regionAlias} ${period} ${item.points ?? ''} ${item.delivery} ${item.condition}`}
   data-tier={item.tier}
-  data-platform={shopPlatform(item)}
-  data-period={shopPeriod(item)}
-  data-delivery={shopDelivery(item)}
-  data-stock={item.stockStatus}
+  data-region={item.region}
+  data-platform={platform}
+  data-period={period}
+  data-specification={item.points === null ? period : `${item.points} 点`}
+  data-delivery={item.delivery}
+  data-eligibility={item.eligibility}
+  data-category={category}
   data-price={item.priceMinor}
-  data-query={`${item.displayName} ${item.categoryLabel} ${item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : ''}`}
 >
-  <div class="shop-card-heading">
+  {aliases.map((id) => <span id={`item-${id}`} class="alias" aria-hidden="true" />)}
+  <div class="card-title">
+    <ShopSaleArt tier={item.tier} size="compact" />
     <div>
-      {item.region && <p class="shop-card-region">{item.region}</p>}
-      <p class="shop-card-category">{item.tierName}</p>
-      {identity && <p class="shop-card-name">{identity}</p>}
+      <h3>{item.title}</h3>
+      <p>{item.points === null ? period : `${item.points} 点`} · {item.region}</p>
+      <p>{item.delivery}</p>
     </div>
-    <ShopCrystal tier={item.tier} />
   </div>
-  {showCategory && !identity && <p class="shop-card-meta">{item.categoryLabel}</p>}
-  {limited && <p class="shop-card-limit">{item.condition}</p>}
-  {item.note && <p class="shop-card-meta">{item.note}</p>}
-  <div class="shop-card-bottom">
-    <div class="shop-card-price" data-price-age={status}>
-      <span>{label}</span>
-      <strong>{priceText(item.priceMinor)}</strong><time datetime={item.observedAt}>{observedDay}</time>
-    </div>
+  <p class="condition">{item.condition}</p>
+  <div class="card-price"><strong>{salePrice(item.priceMinor)}</strong> 元</div>
+  <div class="card-actions">
+    <ShopPurchase {item} compact />
     {
-      (!item.detailHref.startsWith('/ai/products#') || showCategory) && (
-        <a href={item.detailHref} class="shop-card-details" data-stellar-event="product_detail_click">
-          查看详情<span class="sr-only">：{item.displayName}</span>
+      item.detailHref.startsWith('/ai/products#') ? (
+        <a href={`/ai/products?tier=${item.tier}#catalog-filters`}>同档商品</a>
+      ) : (
+        <a href={item.detailHref} aria-label={`查看 ${item.title} ${item.region}的购买条件`}>
+          详情
         </a>
       )
     }
   </div>
-  <ShopPurchase item={item} />
 </li>
 
 <style>
   .shop-card {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: clamp(0.7rem, 1.6vw, 1.15rem);
-    border: 1px solid var(--stellar-rule);
-    border-radius: 20px;
-    background: var(--crystal-surface);
-    box-shadow: var(--crystal-shadow);
-  }
-  .shop-card-heading {
+    position: relative;
     display: grid;
-    width: 100%;
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr) clamp(52px, 6.65vw, 98px);
-    gap: 0.35rem;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.9rem;
+    border: 1px solid #e3e9f2;
+    border-radius: 16px;
+    background: #fff;
+    scroll-margin-top: 5.75rem;
   }
-  .shop-card-region {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 650;
-    color: #51483f;
-    background: #f7eee6;
-    border-radius: 6px;
-    padding: 1px 7px;
+  .shop-card:target,
+  .shop-card:has(.alias:target) {
+    border-color: #0057df;
+    background: #f5f8ff;
   }
-  .shop-card-bottom {
-    width: 100%;
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.4rem 0.7rem;
+  .alias {
+    position: absolute;
+    inset-block-start: 0;
+    scroll-margin-top: 5.75rem;
   }
-  .shop-card-category {
-    color: var(--stellar-ink);
-    font-size: clamp(1.02rem, 1.48vw, 1.43rem);
-    font-weight: 710;
-    line-height: 1.35;
-    margin-block: 0.23rem;
-    overflow-wrap: anywhere;
+  .card-title {
+    display: grid;
+    grid-template-columns: minmax(44px, 75px) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.55rem;
   }
-  .shop-card-name {
-    font-size: 0.96rem;
-    font-weight: 670;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+  .card-title h3 {
+    font-size: 1.04rem;
+    font-weight: 760;
   }
-  .shop-card-price {
-    display: flex;
-    flex-direction: column;
-    color: var(--stellar-muted);
-    font-size: 0.8rem;
+  .card-title p,
+  .condition {
+    font-size: 0.81rem;
+    color: #475467;
+    line-height: 1.45;
+  }
+  .card-title p:first-of-type {
+    margin-top: 0.3rem;
+  }
+  .card-price {
+    line-height: 1.2;
+    font-size: 0.86rem;
     font-variant-numeric: tabular-nums;
   }
-  .shop-card-price strong {
-    color: #992f1f;
-    font-size: clamp(1.36rem, 2.3vw, 1.7rem);
-    line-height: 1.25;
-    white-space: nowrap;
+  .card-price strong {
+    font-size: 1.65rem;
+    color: #101828;
+    font-weight: 800;
   }
-  .shop-card[hidden] {
-    display: none;
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
-  .shop-card-meta {
-    color: var(--stellar-muted);
-    font-size: 0.8rem;
-  }
-  .shop-card-limit {
-    color: #76341d;
-    background: #fbefe8;
-    border-radius: 0.35rem;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.84rem;
-    font-weight: 750;
-  }
-  .shop-card-details {
+  .card-actions > a:not([data-purchase]) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--stellar-link);
+    color: #0050c9;
+    font-size: 0.85rem;
     text-decoration: underline;
-    font-size: 0.86rem;
   }
-  .shop-card :global(.stellar-button),
-  .shop-card :global([data-shop-soldout]) {
-    width: 100%;
-    text-align: center;
-    font-size: 0.88rem;
-  }
-  .shop-card :global([data-shop-soldout]) {
-    color: var(--stellar-muted);
-    background: var(--stellar-paper);
-    border: 1px solid var(--stellar-rule);
-    border-radius: 0.5rem;
-    padding: 0.55rem 0.25rem;
-    min-height: 44px;
-  }
-  .shop-card :global([data-purchase='store']) {
-    background: #eef3fe;
-    color: #224478;
-    border-color: #a9badc;
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .shop-card,
-    .shop-card-heading :global(.shop-crystal) {
-      transition:
-        transform 200ms ease,
-        box-shadow 200ms ease;
+  @media (max-width: 640px) {
+    .shop-card {
+      grid-template: auto auto / minmax(0, 1fr) auto;
+      gap: 0.25rem 0.45rem;
+      padding: 0.65rem;
+      border-radius: 14px;
     }
-    .shop-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 32px #44342719;
+    .card-title {
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: minmax(32px, 54px) minmax(0, 1fr);
     }
-    .shop-card:hover :global(.shop-crystal) {
-      transform: rotate(-4deg);
+    .card-title h3 {
+      font-size: 0.91rem;
+    }
+    .card-title p,
+    .condition {
+      font-size: 0.75rem;
+    }
+    .condition {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .card-price {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+      text-align: right;
+    }
+    .card-price strong {
+      font-size: 1.25rem;
+    }
+    .card-actions {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      justify-items: end;
+      gap: 0.05rem;
     }
   }
 </style>

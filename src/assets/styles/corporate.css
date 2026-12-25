@@ -1,0 +1,301 @@
+.corp {
+  --corp-ink: #101828;
+  --corp-muted: #475467;
+  --corp-blue: #0057df;
+  --corp-soft: #f5f7fb;
+  --corp-line: #dce3ed;
+  --corp-gap: clamp(40px, 5.8vw, 88px);
+  --corp-edge: clamp(19px, 3vw, 48px);
+  color: var(--corp-ink);
+  background: #fff;
+  font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+.corp [id] {
+  scroll-margin-top: 96px;
+}
+.corp :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--corp-blue);
+  outline-offset: 4px;
+}
+.corp :where(h1, h2, h3, h4) {
+  margin: 0;
+  line-height: 1.32;
+  font-weight: 700;
+  color: var(--corp-ink);
+}
+.corp h1 {
+  font-size: clamp(32px, 4.5vw, 52px);
+}
+.corp h2 {
+  font-size: clamp(23px, 2.8vw, 34px);
+}
+.corp h3 {
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+.corp :where(p, dd) {
+  margin: 0;
+  color: var(--corp-muted);
+}
+.corp p + p {
+  margin-top: 0.72em;
+}
+.corp :where(h1, h2, h3) + p {
+  margin-top: 0.5em;
+}
+.corp :where(figure, dl) {
+  margin: 0;
+}
+.corp :where(ul, ol)[role='list'] {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.corp-width {
+  width: min(1248px, calc(100% - var(--corp-edge) * 2));
+  margin-inline: auto;
+  min-width: 0;
+}
+.corp-reading {
+  width: min(740px, 100%);
+  min-width: 0;
+}
+.corp-band {
+  background: var(--corp-soft);
+}
+.corp-section {
+  padding-block: var(--corp-gap);
+}
+.corp-intro {
+  padding-block: clamp(38px, 5vw, 74px) clamp(22px, 3vw, 42px);
+}
+.corp-intro p:not(.corp-label) {
+  max-width: 66ch;
+  margin-top: 12px;
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+.corp-label {
+  color: var(--corp-blue);
+  font-size: 0.875rem;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.corp-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.corp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.corp .corp-button,
+.corp .corp-link {
+  width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 650;
+  cursor: pointer;
+}
+.corp .corp-button {
+  padding: 8px 18px;
+  border: 1px solid var(--corp-blue);
+  border-radius: 8px;
+  color: white;
+  background: var(--corp-blue);
+}
+.corp .corp-button:hover {
+  background: #0046b6;
+  border-color: #0046b6;
+}
+.corp .corp-link {
+  color: var(--corp-blue);
+}
+.corp .corp-link[hidden] {
+  display: none;
+}
+.corp .corp-link:hover,
+.corp .corp-breadcrumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.corp .corp-button-outline {
+  background: white;
+  border-color: var(--corp-line);
+  color: var(--corp-ink);
+}
+.corp .corp-button-outline:hover {
+  background: var(--corp-soft);
+  border-color: var(--corp-blue);
+}
+.corp-call {
+  padding-block: clamp(26px, 3.8vw, 52px);
+}
+.corp-call h2 {
+  font-size: clamp(23px, 2.5vw, 31px);
+}
+.corp-call p {
+  margin-top: 4px;
+}
+.corp-breadcrumb {
+  display: flex;
+  gap: 0 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-top: 12px;
+  color: var(--corp-muted);
+  font-size: 14px;
+}
+.corp-breadcrumb a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--corp-blue);
+}
+.corp-breadcrumb + .corp-intro {
+  padding-top: 25px;
+}
+.corp-grid2,
+.corp-grid3 {
+  display: grid;
+  gap: clamp(18px, 2.5vw, 34px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.corp-grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.corp-rows {
+  border-top: 1px solid var(--corp-line);
+}
+.corp-rows > * {
+  border-bottom: 1px solid var(--corp-line);
+  padding-block: 16px;
+}
+.corp-nav {
+  border-block: 1px solid var(--corp-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding: 7px 0;
+}
+.corp-chapter {
+  border-top: 1px solid var(--corp-line);
+  padding-block: clamp(22px, 3.4vw, 42px);
+  display: grid;
+  grid-template-columns: minmax(170px, 0.34fr) minmax(0, 1fr);
+  gap: 12px clamp(18px, 4vw, 56px);
+}
+.corp-chapter > * {
+  min-width: 0;
+}
+.corp-list {
+  list-style: disc;
+  padding-inline-start: 1.2em;
+  color: var(--corp-muted);
+}
+.corp-list > li + li {
+  margin-top: 4px;
+}
+.corp-facts {
+  display: grid;
+  gap: 16px;
+}
+.corp-facts dt {
+  font-weight: 700;
+  line-height: 1.45;
+}
+.corp-note {
+  border-inline-start: 3px solid #b1caf1;
+  padding: 10px 14px;
+  background: var(--corp-soft);
+  font-size: 0.9rem;
+}
+.corp-stage {
+  padding: clamp(9px, 2vw, 22px);
+  border: 1px solid var(--corp-line);
+  border-radius: 16px;
+  background: var(--corp-soft);
+  min-width: 0;
+}
+.corp-case-picture {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e8eef6;
+}
+.corp-case-picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.corp-stage figcaption {
+  margin-top: 9px;
+  color: var(--corp-muted);
+  font-size: 0.875rem;
+}
+.corp-article-body {
+  color: var(--corp-ink);
+}
+.corp-article-body :where(h2, h3, h4) {
+  margin-block: 1.45em 0.52em;
+}
+.corp-article-body :where(p, ul, ol, blockquote, pre) {
+  margin-block: 1em;
+}
+.corp-article-body :where(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.corp-article-body ul {
+  list-style: disc;
+}
+.corp-article-body ol {
+  list-style: decimal;
+}
+.corp-article-body :where(a) {
+  color: var(--corp-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.corp-article-body :where(pre, table) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+.corp-article-body pre {
+  padding: 16px;
+  border-radius: 8px;
+}
+.corp-article-body table {
+  display: block;
+  border-collapse: collapse;
+  margin-block: 1em;
+}
+.corp-article-body :where(th, td) {
+  border: 1px solid var(--corp-line);
+  padding: 8px 10px;
+  min-width: 7em;
+}
+.corp-article-body blockquote {
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--corp-line);
+}
+.corp-article-body img {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 720px) {
+  .corp-grid2,
+  .corp-grid3,
+  .corp-chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

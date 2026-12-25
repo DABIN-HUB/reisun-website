@@ -1,0 +1,52 @@
+---
+import SaleRows from './SaleRows.astro';
+import { salePrice, type SaleItem } from '~/utils/catalog/sales';
+
+const { items } = Astro.props as { items: readonly SaleItem[] };
+const regional = items.filter(
+  ({ tier, region, eligibility }) =>
+    tier === 'plus' && ['菲律宾', '美国'].includes(region) && eligibility === 'standard'
+);
+const other = items.filter(
+  (item) => item.tier === 'plus' && item.eligibility === 'standard' && !regional.includes(item)
+);
+const monthly = regional.filter((item) => item.months === 1 && !item.variant);
+const ph = monthly.filter((item) => item.region === '菲律宾').map((item) => item.priceMinor);
+const us = monthly.filter((item) => item.region === '美国').map((item) => item.priceMinor);
+const gap =
+  ph.length && us.length
+    ? {
+        min: Math.min(...us) - Math.max(...ph),
+        max: Math.max(...us) - Math.min(...ph),
+      }
+    : undefined;
+const difference = (a: number, b: number) => (a === b ? salePrice(a) : `${salePrice(a)} 至 ${salePrice(b)}`);
+---
+
+<section class="region-sales" aria-label="Plus 地区标价对比">
+  <h3>菲律宾区与美国区 Plus 标价</h3>
+  <p class="v4-muted">各地区使用条件随商品列出；交付方式或账号资格不同，不按价格推荐。</p>
+  {
+    gap && (
+      <p>
+        仅对照一个月的店铺标价：美国区减菲律宾区为 {difference(gap.min, gap.max)} 元，按标价恒定计算 12 个月为
+        {difference(gap.min * 12, gap.max * 12)} 元。渠道、结算费用与售后可能不同，不代表实际可节省的金额或年购价格。
+      </p>
+    )
+  }
+  <SaleRows items={regional} caption="Plus 地区订阅" estimates />
+  {other.length > 0 && <SaleRows items={other} caption="Plus 其他地区或渠道" estimates />}
+  {
+    !regional.length && !other.length && (
+      <p>
+        <a href="/ai/chatgpt-plus">查看 Plus 购买条件</a> · <a href="/ai/price-history">查看历史价格</a>
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .region-sales {
+    margin-block: 24px;
+  }
+</style>

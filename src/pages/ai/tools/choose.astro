@@ -1,13 +1,17 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
-import Filters from '~/components/reisun/ai/Filters.astro';
-import PlanRows from '~/components/reisun/ai/PlanRows.astro';
-import { products } from '~/utils/catalog/site';
-import ShopControls from '~/components/reisun/ai/ShopControls.astro';
-import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
-import { shopItems } from '~/utils/catalog/shop-view';
+import SaleRows from '~/components/reisun/ai/SaleRows.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { saleCatalog } from '~/utils/catalog/sales';
+import { tierLabels } from '~/utils/catalog/shop-view';
+
+const items = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' });
+const regions = [...new Set(items.map(({ region }) => region))].filter(
+  (region) => !['多地区', '按账号条件'].includes(region)
+);
 ---
 
 <AiLayout
@@ -15,50 +19,105 @@ import { shopItems } from '~/utils/catalog/shop-view';
   description="按预算、ChatGPT 套餐、地区、首次开通或续费条件核对订阅候选，不把未知库存当作有货。"
   index
 >
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '选购助手' }]} /><h1>订阅选购助手</h1>
-    <section id="choose-by-task" class="stellar-prose">
-      <h2>先填月预算，再看任务是否真的受限</h2>
-      <p>
-        选 AI
-        会员先填实际月预算和主要任务，再核对地区、账号资格和一周内因额度中断的次数。预算不填就不做金额筛选；没有符合条件的月卡时，不把未知价格当作零，也不推荐高档兜底。
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '选购助手' }]} />
+      <h1>订阅选购助手</h1>
+      <p class="v4-lead">
+        按预算、用途、地区和账号条件逐步缩小范围。你也可以直接<a href="/ai/products">查看全部套餐</a>。
       </p>
+    </header>
+    <stellar-v4-chooser>
+      <form hidden data-shop-controls data-assistant="yes" novalidate>
+        <p data-progress class="progress" aria-live="polite"></p>
+        <fieldset data-question>
+          <legend tabindex="-1">每月最多愿意花多少？</legend>
+          <p>留空不限制预算。输入 0 元可以判断是否先用免费方案。</p>
+          <label
+            >每月预算（元）<input
+              class="v4-control"
+              name="budget"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="不限"
+            /></label
+          >
+        </fieldset>
+        <fieldset data-question hidden>
+          <legend tabindex="-1">你主要拿它做什么？</legend>
+          <label
+            >使用需求<select class="v4-control" name="use">
+              <option value="">不限</option><option value="daily">日常问答与文档</option>
+              <option value="code">需要 Codex</option><option value="heavy">高频且已遇到额度瓶颈</option>
+            </select></label
+          >
+        </fieldset>
+        <fieldset data-question hidden>
+          <legend tabindex="-1">需要比较哪个地区？</legend>
+          <label
+            >地区<select class="v4-control" name="region"
+              ><option value="">不限</option>{regions.map((region) => <option>{region}</option>)}</select
+            ></label
+          >
+        </fieldset>
+        <fieldset data-question hidden>
+          <legend tabindex="-1">你是首购还是续费？</legend>
+          <label
+            >开通或续费<select class="v4-control" name="eligibility">
+              <option value="">不限</option><option value="new">首次开通</option><option value="expired"
+                >到期续费</option
+              >
+              <option value="active">未到期续费</option><option value="discount">有优惠资格</option>
+            </select></label
+          >
+        </fieldset>
+        <fieldset data-question hidden>
+          <legend tabindex="-1">有想看的套餐吗？</legend>
+          <label
+            >套餐<select class="v4-control" name="tier">
+              <option value="">全部套餐</option>
+              {Object.entries(tierLabels).map(([tier, label]) => <option value={tier}>{label}</option>)}
+            </select></label
+          >
+        </fieldset>
+        <p data-error role="alert"></p>
+        <div class="v4-actions">
+          <button type="button" data-back class="v4-action secondary" hidden>上一步</button>
+          <button type="submit" data-next class="v4-action">下一步</button>
+          <button type="reset" class="v4-action secondary">重新选择</button>
+        </div>
+      </form>
+      <section data-results aria-labelledby="choose-results">
+        <h2 id="choose-results" tabindex="-1">按条件查看套餐</h2>
+        <output data-result-message aria-live="polite"></output>
+        {
+          items.length > 0 && (
+            <label data-show-control hidden>
+              <input type="checkbox" data-show-all /> 一并查看不符合条件的套餐和原因
+            </label>
+          )
+        }
+        <SaleRows items={items} caption="店铺标价与账号条件" assistant />
+        <p>
+          <a href="/ai/products">查看全部套餐</a> · <a href="/ai/tools/compare#plan-matrix">比较 Go、Plus 和 Pro</a>
+        </p>
+      </section>
+    </stellar-v4-chooser>
+    <section id="choose-by-task" class="v4-section v4-body">
+      <h2>先填月预算，再看任务是否真的受限</h2>
+      <p>按实际月预算、主要任务、地区与账号资格缩小范围。预算留空不做金额筛选；没有合适的月卡时，不拿高档兜底。</p>
       <ul>
-        <li>示例一：每月预算 0 元，一周三次短文润色且没遇到限制，先用免费方案，不需要买月卡。</li>
-        <li>
-          示例二：每周多次长任务，因额度中断四次，先比较 Plus 和 Pro
-          100，再用已核实的含费月价筛预算；所在地或资格不匹配，就不下单。
-        </li>
+        <li>每月预算 0 元，一周三次短文润色且没遇到限制：先试免费方案。</li>
+        <li>每周多次长任务、曾因额度中断：先比较 Plus 和 Pro 100，再用相同地区和期限的月价核对预算。</li>
       </ul>
-      <p><a href="/ai/tools/compare#plan-matrix">对照 Go、Plus 与 Pro</a></p>
+      <dl class="choose-advice">
+        <div><dt>首次开通</dt><dd>排除仅限续费或指定优惠的套餐。</dd></div>
+        <div><dt>订阅未到期</dt><dd>核对原渠道、账期和续费资格，不重复付款。</dd></div>
+        <div><dt>地区或费用不明</dt><dd>先核对账号和实际费用，不直接下单。</dd></div>
+      </dl>
     </section>
-    <stellar-shop-browser>
-      <ShopControls assistant />
-      <p class="my-4">库存以购买页为准。最近一次价格记录可用于按条件筛选，不代表商品当前可买。</p>
-      <ShopPriceTable items={shopItems} caption="订阅选购参考与已知不符合条件的条目" assistant />
-    </stellar-shop-browser>
-    {
-      products.length > 0 && (
-        <stellar-filters data-require-eligibility>
-          <>
-            <Filters />
-            <PlanRows products={products} interactive recommendable />
-          </>
-        </stellar-filters>
-      )
-    }
-    <div class="stellar-table-scroll stellar-panel mt-6" role="region" tabindex="0" aria-label="选购判断参考">
-      <table>
-        <caption>无脚本也可按下列条件判断</caption><thead
-          ><tr><th scope="col">你的情况</th><th scope="col">下一步</th></tr></thead
-        ><tbody>
-          <tr><th scope="row">首次开通</th><td>排除仅限续费或指定优惠的套餐</td></tr><tr
-            ><th scope="row">订阅未到期</th><td>核对原渠道、账期和续费资格，不重复付款</td></tr
-          ><tr><th scope="row">地区或费用不明</th><td>先核实，不把商品加入推荐</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <section id="choose-two-plans" class="stellar-prose mt-8">
+    <section id="choose-two-plans" class="v4-section v4-body">
       <h2>Gemini Pro 和 ChatGPT Plus，需要同时买吗？</h2>
       <p>
         工作主要在 Docs、Sheets 和 Drive，先试 Gemini 能否在原流程完成；经常做代码审查或运行 Codex，先评估
@@ -66,7 +125,7 @@ import { shopItems } from '~/utils/catalog/shop-view';
       </p>
       <p><a href="/ai/tools/cost#cost-formula">计算两份订阅的持续成本</a></p>
     </section>
-    <section id="choose-team" class="stellar-prose mt-8">
+    <section id="choose-team" class="v4-section v4-body">
       <h2>公司买多个 Plus，还是用 Business 席位？</h2>
       <p>
         如果需要统一账单、集中管理成员与权限，先比较 ChatGPT Business
@@ -74,6 +133,205 @@ import { shopItems } from '~/utils/catalog/shop-view';
       </p>
       <p><a href="/ai/guides#purchase-documentation">核对凭证与交易主体</a></p>
     </section>
-    <ToolNav />
-  </section>
+    <div class="v4-section"><ToolNav /></div>
+  </AncillaryFrame>
 </AiLayout>
+
+<script>
+  class StellarV4Chooser extends HTMLElement {
+    private cleanup?: AbortController;
+    connectedCallback() {
+      this.cleanup?.abort();
+      this.cleanup = new AbortController();
+      const { signal } = this.cleanup;
+      const form = this.querySelector<HTMLFormElement>('form');
+      const fields = [...this.querySelectorAll<HTMLFieldSetElement>('[data-question]')];
+      const back = this.querySelector<HTMLButtonElement>('[data-back]');
+      const next = this.querySelector<HTMLButtonElement>('[data-next]');
+      const progress = this.querySelector<HTMLElement>('[data-progress]');
+      const error = this.querySelector<HTMLElement>('[data-error]');
+      const results = this.querySelector<HTMLElement>('[data-results]');
+      const message = this.querySelector<HTMLOutputElement>('[data-result-message]');
+      const showControl = this.querySelector<HTMLElement>('[data-show-control]');
+      const showAll = this.querySelector<HTMLInputElement>('[data-show-all]');
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-shop-option]')];
+      if (!form || !back || !next || !progress || !error || !results || !message) return;
+      let step = 0;
+      const renderMatches = () => {
+        const data = new FormData(form);
+        const input = String(data.get('budget') ?? '').trim();
+        const region = String(data.get('region') ?? '');
+        const tier = data.get('tier');
+        const eligibility = String(data.get('eligibility') ?? '');
+        const use = data.get('use');
+        const parts = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(input);
+        const budget = parts ? Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0')) : undefined;
+        let matched = 0;
+        for (const row of rows) {
+          const d = row.dataset;
+          const flexibleRegion = ['多地区', '按账号条件', ''].includes(d.region ?? '');
+          const restricted = ['new', 'expired', 'active', 'discount'].includes(d.eligibility ?? '');
+          const mismatch =
+            tier && tier !== d.tier
+              ? '套餐不同'
+              : region && !flexibleRegion && region !== d.region
+                ? '地区不同'
+                : budget !== undefined && d.month === '1' && Number(d.price) > budget
+                  ? '月价超预算'
+                  : eligibility && restricted && eligibility !== d.eligibility
+                    ? '限定资格不符'
+                    : d.eligibility === 'paid' && eligibility === 'new'
+                      ? '点数包仅适用于付费会员'
+                      : use === 'daily' && ['codex', 'pro200', 'pro500'].includes(d.tier ?? '')
+                        ? '不属于日常问答初选范围'
+                        : use === 'heavy' && !d.tier?.startsWith('pro')
+                          ? '不属于 Pro 高用量比较范围'
+                          : use === 'code' &&
+                              !['go', 'plus', 'pro100', 'pro200', 'pro500', 'codex'].includes(d.tier ?? '')
+                            ? '不属于 Codex 比较范围'
+                            : '';
+          const guidance = [
+            region && flexibleRegion ? '按账号及商品覆盖范围核对地区' : '',
+            budget !== undefined && d.month !== '1' ? '不计入月费预算，单独比较规格' : '',
+            (!eligibility && restricted) || (eligibility && d.eligibility !== eligibility)
+              ? '按下方条件核对账号资格'
+              : '',
+            use === 'code' && d.tier === 'go' ? 'Go 不含 Codex Cloud' : '',
+          ].filter(Boolean);
+          row.hidden = Boolean(mismatch && !showAll?.checked);
+          const fit = row.querySelector('[data-fit]');
+          if (fit)
+            fit.textContent = mismatch
+              ? `不符合：${mismatch}`
+              : guidance.length
+                ? guidance.join('；')
+                : '符合所选筛选条件';
+          const purchase = row.querySelector<HTMLElement>('[data-purchase="store"]');
+          if (purchase) purchase.hidden = Boolean(mismatch);
+          if (!mismatch) matched++;
+        }
+        message.value = matched
+          ? `找到 ${matched} 项可以进一步比较。购买前请核对账号与交付条件。`
+          : budget === 0
+            ? '当前没有符合条件的 0 元套餐。先试免费方案，或调整筛选。'
+            : '当前没有符合条件的套餐。可返回调整，或查看其他套餐。';
+        if (showControl) showControl.hidden = !rows.length || matched === rows.length;
+        const table = results.querySelector<HTMLElement>('.sale-results');
+        if (table) table.hidden = !matched && !showAll?.checked;
+      };
+      const render = (focus = true) => {
+        const finished = step === fields.length;
+        fields.forEach((field, index) => (field.hidden = step !== index));
+        progress.textContent = finished ? '选购结果' : `第 ${step + 1} 步 / 共 ${fields.length} 步`;
+        back.hidden = step === 0;
+        next.hidden = finished;
+        next.textContent = step + 1 === fields.length ? '查看结果' : '下一步';
+        error.textContent = '';
+        results.hidden = !finished;
+        if (finished) renderMatches();
+        if (focus) (finished ? results.querySelector('h2') : fields[step].querySelector('legend'))?.focus();
+      };
+      form.addEventListener(
+        'submit',
+        (event) => {
+          event.preventDefault();
+          if (step === 0) {
+            const input = form.querySelector<HTMLInputElement>('[name="budget"]');
+            if (input?.value.trim() && !/^\d{1,7}(?:\.\d{1,2})?$/.test(input.value.trim())) {
+              error.textContent = '请输入非负人民币金额，最多两位小数，或留空。';
+              input.focus();
+              return;
+            }
+          }
+          if (step < fields.length) step++;
+          render();
+        },
+        { signal }
+      );
+      back.addEventListener(
+        'click',
+        () => {
+          if (step > 0) step--;
+          render();
+        },
+        { signal }
+      );
+      form.addEventListener(
+        'reset',
+        () =>
+          queueMicrotask(() => {
+            step = 0;
+            if (showAll) showAll.checked = false;
+            render();
+          }),
+        { signal }
+      );
+      showAll?.addEventListener('change', renderMatches, { signal });
+      form.hidden = false;
+      render(false);
+    }
+    disconnectedCallback() {
+      this.cleanup?.abort();
+    }
+  }
+  if (!customElements.get('stellar-v4-chooser')) customElements.define('stellar-v4-chooser', StellarV4Chooser);
+</script>
+
+<style>
+  stellar-v4-chooser {
+    display: block;
+  }
+  form {
+    max-width: 46rem;
+    border: 1px solid var(--v4-edge);
+    border-radius: 16px;
+    padding: clamp(16px, 4vw, 32px);
+  }
+  form[hidden],
+  fieldset[hidden],
+  [data-results][hidden] {
+    display: none;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  form label {
+    display: grid;
+    max-width: 24rem;
+    gap: 4px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  legend {
+    font-size: clamp(1.25rem, 3vw, 1.65rem);
+    font-weight: 700;
+  }
+  .progress {
+    margin-bottom: 10px;
+    color: var(--v4-blue);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  [data-error] {
+    color: #9b211b;
+  }
+  [data-error]:empty {
+    margin: 0;
+  }
+  [data-results] {
+    margin-top: 24px;
+  }
+  .choose-advice div {
+    display: grid;
+    grid-template-columns: minmax(6rem, 1fr) 3fr;
+    gap: 12px;
+    padding-block: 8px;
+    border-top: 1px solid var(--v4-edge);
+  }
+  .choose-advice dt {
+    font-weight: 650;
+  }
+  .choose-advice dd {
+    margin: 0;
+  }
+</style>

@@ -1,15 +1,20 @@
 ---
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
-import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
-import RegionComparison from '~/components/reisun/ai/RegionComparison.astro';
+import SaleRows from '~/components/reisun/ai/SaleRows.astro';
 import PlanMatrix from '~/components/reisun/ai/PlanMatrix.astro';
-import { shopItems } from '~/utils/catalog/shop-view';
-import { tiers } from '~/utils/catalog/views';
-import { planRows, products } from '~/utils/catalog/site';
-import { eligibilityLabel, regionLabel, formatPrice, shanghai } from '~/utils/catalog/prices';
-const rows = products.flatMap((product) => planRows(product).map((row) => ({ ...row, product })));
+import PlusRegionSales from '~/components/reisun/ai/PlusRegionSales.astro';
+import { BUILD_AT } from 'virtual:stellar-build';
+import { saleCatalog } from '~/utils/catalog/sales';
+
+const sales = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' });
+const subscription = sales.filter(
+  (item) => item.tier !== 'plus' && item.months !== null && item.eligibility === 'standard'
+);
+const points = sales.filter((item) => item.points !== null);
+const limited = sales.filter((item) => item.months !== null && item.eligibility !== 'standard');
 ---
 
 <AiLayout
@@ -17,103 +22,56 @@ const rows = products.flatMap((product) => planRows(product).map((row) => ({ ...
   description="先比较 ChatGPT Go、Plus 和 Pro 的功能、限制和订阅管理，再按地区、交付及期限对照参考价。"
   index
 >
-  <section class="stellar-wrap stellar-section">
-    <AiBreadcrumb items={[{ text: '套餐比较' }]} /><h1>ChatGPT 套餐对比</h1>
-    <p class="stellar-lead">把条件摆在一起。地区、资格或交付方式不同的报价，不直接排序。</p>
-    <a href="#comparison-reference" data-stellar-event="plan_compare_use">跳到套餐参考价</a>
-    <PlanMatrix />
-    <RegionComparison />
-    <h2 id="comparison-reference">其他 ChatGPT 与 AI 套餐参考价</h2>
-    <ShopPriceTable
-      items={shopItems.filter((item) => item.tier !== 'plus' && item.eligibility !== 'active')}
-      caption="参考标价；明确月卡按价格不变估算 12 个月"
-      estimates
-    />
-    <h3 class="mt-6">仅限未到期续费</h3>
-    <ShopPriceTable
-      items={shopItems.filter((item) => item.eligibility === 'active')}
-      caption="指定续费资格，不与首购混算"
-    />
-    <div class="stellar-table-scroll stellar-panel" role="region" aria-label="套餐对比参考表" tabindex="0">
-      <table>
-        <caption>选购检查项，不代表本站在售或官方权益承诺。</caption><thead
-          ><tr><th scope="col">套餐</th><th scope="col">先核什么</th><th scope="col">再看什么</th></tr></thead
-        ><tbody>
-          {
-            tiers.map((tier, i) => (
-              <tr>
-                <>
-                  <th scope="row">{tier}</th>
-                  <td>
-                    {['地区和账号资格', '额度需求与开通条件', '更高档带来的实际差别', '重度使用是否需要更高额度'][i]}
-                  </td>
-                  <td>同币种含费价、交付、售后</td>
-                </>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    {
-      rows.length > 0 ? (
-        <div class="stellar-table-scroll stellar-panel mt-6" role="region" aria-label="已审核项目" tabindex="0">
-          <table>
+  <AncillaryFrame>
+    <header class="v4-intro">
+      <AiBreadcrumb items={[{ text: '套餐比较' }]} />
+      <h1>ChatGPT 套餐对比</h1>
+      <p class="v4-lead">选两档并排比较：先看价格和购买条件，再看用途、用量限制与订阅管理。</p>
+      <a href="#comparison-reference" data-stellar-event="plan_compare_use">跳到各地区与规格</a>
+    </header>
+    <PlanMatrix items={sales} />
+    <section class="v4-section" aria-labelledby="comparison-reference">
+      <h2 id="comparison-reference">其他 ChatGPT 与 AI 套餐参考价</h2>
+      <p class="v4-muted">不同地区、期限、开通资格与交付方式不混算；下单与售后在店铺完成。</p>
+      <PlusRegionSales items={sales} />
+      {
+        subscription.length > 0 && (
+          <>
             <>
-              <caption>报价仅作标注日期的历史参考。</caption>
-              <thead>
-                <tr>
-                  <th scope="col">比较项</th>
-                  {rows.map(({ product, plan }) => (
-                    <th scope="col">
-                      <a href={`/ai/products/${product.slug}`}>
-                        {product.name} · {plan.tier}
-                      </a>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
+              <h3>其他订阅套餐</h3>
+              <SaleRows items={subscription} caption="现售订阅 · 年估算按同价计算，不是年卡报价" estimates />
             </>
-            <tbody>
-              <>
-                <tr>
-                  <th scope="row">地区／期限</th>
-                  {rows.map(({ plan }) => (
-                    <td>
-                      {regionLabel[plan.region]}／{plan.termMonths}月
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">资格</th>
-                  {rows.map(({ plan }) => (
-                    <td>{plan.eligibility.map((item) => eligibilityLabel[item]).join('、')}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">交付／售后</th>
-                  {rows.map(({ plan }) => (
-                    <td>
-                      {plan.delivery}／{plan.support}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">核实价</th>
-                  {rows.map(({ fee, checked }) => (
-                    <td>
-                      {fee && fee.priceMinor !== null && checked
-                        ? `${formatPrice(fee.priceMinor, fee.currency)} · ${shanghai(checked)} 北京时间`
-                        : '待核实'}
-                    </td>
-                  ))}
-                </tr>
-              </>
-            </tbody>
-          </table>
-        </div>
-      ) : null
-    }
-    <ToolNav />
-  </section>
+          </>
+        )
+      }
+      {
+        limited.length > 0 && (
+          <>
+            <>
+              <h3>限定账号资格</h3>
+              <SaleRows items={limited} caption="首购、续费或优惠资格限定" />
+            </>
+          </>
+        )
+      }
+      {
+        points.length > 0 && (
+          <>
+            <>
+              <h3>点数包（非月卡）</h3>
+              <SaleRows items={points} caption="按点数规格显示总价" />
+            </>
+          </>
+        )
+      }
+      {
+        !sales.length && (
+          <p>
+            <a href="/ai/products">查看其他套餐</a>，或到<a href="/ai/price-history">价格观测历史</a>回看往期标价。
+          </p>
+        )
+      }
+    </section>
+    <div class="v4-section"><ToolNav /></div>
+  </AncillaryFrame>
 </AiLayout>
