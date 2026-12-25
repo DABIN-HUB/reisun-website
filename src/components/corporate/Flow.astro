@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import type { Solution, SolutionVariant } from '~/data/solutions';
 interface Props {
   solution: Solution;
@@ -19,6 +20,14 @@ const labels: Record<SolutionVariant, string[]> = {
         <span class="flow-number" aria-hidden="true">
           {String(index + 1).padStart(2, '0')}
         </span>
+        {solution.variant === 'industrial' && (
+          <Icon
+            name={['tabler:cpu', 'tabler:router', 'tabler:server', 'tabler:device-desktop-analytics'][index]}
+            width="34"
+            height="34"
+            aria-hidden="true"
+          />
+        )}
         <strong>{title}</strong>
         {index < labels[solution.variant].length - 1 && (
           <span class="flow-arrow" aria-hidden="true">

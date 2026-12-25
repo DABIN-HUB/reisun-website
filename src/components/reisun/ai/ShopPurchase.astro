@@ -16,6 +16,7 @@ const specification = item.points === null ? `${item.months} 个月` : `${item.p
   rel="nofollow noreferrer"
   data-astro-reload
   data-purchase="store"
+  data-stellar-event="product_purchase_click"
   data-sale-id={item.id}
   data-sale-minor={item.priceMinor}
   aria-label={`立即购买 ${item.title} ${item.region} ${specification}（前往店铺后选择规格）`}
@@ -32,7 +33,7 @@ const specification = item.points === null ? `${item.months} 个月` : `${item.p
     gap: 0.4em;
     min-height: 44px;
     padding: 0.55rem 1.2rem;
-    border-radius: 0.65rem;
+    border-radius: 99px;
     color: white;
     background: #0057df;
     font-size: 0.95rem;

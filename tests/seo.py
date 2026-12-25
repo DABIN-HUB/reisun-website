@@ -18,7 +18,7 @@ DATA = Path(__file__).resolve().parents[1] / 'src/data/catalog'
 TOPICS = {'chatgpt-plus', 'chatgpt-plus-ph', 'chatgpt-plus-us', 'chatgpt-pro-100', 'chatgpt-pro-200',
           'chatgpt-pro-500', 'chatgpt-go', 'codex-credits', 'gemini-pro', 'gemini-ultra', 'chatgpt-plus-renew', 'chatgpt-price'}
 SHARE_ROUTES = {
-    'home': {'/ai', '/ai/about', '/ai/chatgpt-go', '/ai/status', '/ai/troubleshoot',
+    'home': {'/ai/order-help', '/ai', '/ai/about', '/ai/chatgpt-go', '/ai/status', '/ai/troubleshoot',
              '/ai/embed/calculator', '/ai/opensource'},
     'plus': {'/ai/chatgpt-plus', '/ai/chatgpt-plus-ph', '/ai/chatgpt-plus-us', '/ai/chatgpt-plus-renew'},
     'pro': {'/ai/chatgpt-pro-100', '/ai/chatgpt-pro-200', '/ai/chatgpt-pro-500'},
@@ -369,6 +369,10 @@ def check(root, production):
             if node.get('@type') == 'ListItem' and 'url' in node:
                 linked = urlsplit(node['url'])
                 assert linked.netloc == 'www.reisun.cn' and linked.path == route and linked.fragment in page.ids, node
+    assert '/ai/order-help' in pages['/ai'].links
+    assert 'https://www.16688.com.cn/order' in pages['/ai/order-help'].links
+    assert 'noindex' in pages['/ai/order-help'].meta['robots']
+    assert '演示提交需求' not in ''.join(pages['/contact'].text)
     assert 'noindex' in pages['/404'].meta['robots']
     maps = list(root.glob('sitemap-*.xml'))
     robots = (root / 'robots.txt').read_text(encoding='utf-8')

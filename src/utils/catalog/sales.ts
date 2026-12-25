@@ -118,7 +118,7 @@ export function lowestSale(items: readonly SaleItem[]): SaleItem | undefined {
   return items.reduce((lowest, item) => (item.priceMinor < lowest.priceMinor ? item : lowest), first);
 }
 
-export function topicSales(slug: string, items: readonly SaleItem[]): SaleItem[] {
+export function topicSales<T extends SaleRow>(slug: string, items: readonly T[]): T[] {
   if (slug === 'chatgpt-price')
     return items.filter((item) => ['plus', 'pro100', 'pro200', 'pro500', 'go'].includes(item.tier));
   if (slug === 'chatgpt-plus-ph' || slug === 'chatgpt-plus-us') {
@@ -132,3 +132,12 @@ export function topicSales(slug: string, items: readonly SaleItem[]): SaleItem[]
 }
 
 export const salePrice = (minor: number) => (minor / 100).toFixed(minor % 100 ? 2 : 0);
+
+/** Preserve bookmarked sale anchors without displaying stale amounts or purchase actions. */
+export function formerSales(items: readonly SaleItem[], slug?: string) {
+  const ids = new Set(items.map((i) => i.id));
+  const scope = slug ? topicSales(slug, catalogue.items) : catalogue.items;
+  return scope
+    .filter((i) => !ids.has(i.id))
+    .map((i) => ({ ...i, title: [tierLabels[i.tier], i.variant].filter(Boolean).join(' · ') }));
+}

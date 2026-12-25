@@ -14,7 +14,7 @@
     "build:preview": "astro build --mode preview",
     "preview": "astro preview",
     "catalog:validate": "node scripts/catalog.ts validate",
-    "test:catalog": "node --test tests/catalog.test.mjs",
+    "test:catalog": "node --test tests/catalog.test.mjs tests/storefront-sync.test.mjs",
     "test:seo": "python tests/seo.py",
     "check:stellar-style": "node scripts/check-stellar-style.mjs",
     "astro": "astro",
@@ -24,7 +24,9 @@
     "check:prettier": "prettier --check .",
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
-    "fix:prettier": "prettier -w ."
+    "fix:prettier": "prettier -w .",
+    "store:check": "node scripts/storefront-sync.mjs",
+    "store:sync": "node scripts/storefront-sync.mjs --write"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",
@@ -61,6 +63,7 @@
     "globals": "^17.9.0",
     "js-yaml": "^4.3.2",
     "mdast-util-to-string": "^4.0.0",
+    "playwright-core": "^1.56.1",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
     "reading-time": "^1.5.0",

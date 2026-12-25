@@ -1,0 +1,33 @@
+---
+import { formerSales, type SaleItem } from '~/utils/catalog/sales';
+interface Props {
+  items: SaleItem[];
+  slug?: string;
+}
+const { items, slug } = Astro.props;
+---
+
+{
+  formerSales(items, slug).map(({ id, title, region }) => (
+    <p class="former-sale" id={'sale-' + id}>
+      {title} · {region} 已不在当前可售列表中。<a href="/ai/products#catalog-filters">查看在售套餐 →</a>
+    </p>
+  ))
+}
+<style>
+  .former-sale {
+    display: none;
+    scroll-margin-top: 6rem;
+  }
+  .former-sale:target {
+    display: block;
+    border-radius: 14px;
+    padding: 16px;
+    background: #eff5ff;
+    margin-block: 12px;
+  }
+  .former-sale a {
+    color: #0050c9;
+    text-decoration: underline;
+  }
+</style>

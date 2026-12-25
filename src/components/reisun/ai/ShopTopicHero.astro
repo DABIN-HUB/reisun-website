@@ -8,12 +8,13 @@ interface Props {
   title: string;
   description: string;
   item?: SaleItem;
+  options?: SaleItem[];
   tier?: SaleItem['tier'];
   count: number;
   minimum?: boolean;
   credits?: boolean;
 }
-const { item, tier, title, label, description, count, minimum = false, credits = false } = Astro.props;
+const { options = [], item, tier, title, label, description, count, minimum = false, credits = false } = Astro.props;
 ---
 
 <header class:list={['topic-opening', { 'with-art': tier && !credits }]}>
@@ -31,8 +32,31 @@ const { item, tier, title, label, description, count, minimum = false, credits =
     {
       item ? (
         <div class="decision-buy" data-sale-primary>
+          {options.length > 1 && (
+            <shop-region hidden>
+              <label>
+                选择地区与渠道
+                <select>
+                  {options.map((row) => (
+                    <option
+                      value={row.id}
+                      selected={row.id === item.id}
+                      data-price={salePrice(row.priceMinor)}
+                      data-minor={row.priceMinor}
+                      data-region={row.region}
+                      data-condition={row.condition}
+                      data-spec={row.region + ' · ' + row.months + ' 个月 · ' + row.delivery}
+                      data-title={row.title + ' · ' + row.region}
+                    >
+                      {row.region} · {row.delivery}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </shop-region>
+          )}
           <div>
-            <p class="decision-price">
+            <p class="decision-price" aria-live="polite">
               {minimum && <span>最低 </span>}
               <strong>{salePrice(item.priceMinor)}</strong> 元
             </p>
@@ -40,10 +64,13 @@ const { item, tier, title, label, description, count, minimum = false, credits =
               {item.region} · {item.months} 个月 · {item.delivery}
             </p>
           </div>
-          <div class="decision-actions">
-            <ShopPurchase {item} />
-            <a href="#topic-prices">地区与购买条件</a>
-          </div>
+          <>
+            <p data-condition-copy>{item.condition}</p>
+            <div class="decision-actions">
+              <ShopPurchase {item} />
+              <a href="#topic-prices">地区与购买条件</a>
+            </div>
+          </>
         </div>
       ) : count ? (
         <a class="topic-next" href="#topic-prices">
@@ -76,6 +103,39 @@ const { item, tier, title, label, description, count, minimum = false, credits =
 }
 
 <script>
+  class ShopRegion extends HTMLElement {
+    connectedCallback() {
+      const field = this.querySelector('select');
+      const scope = this.closest('.topic-opening')?.parentElement;
+      if (!field || !scope) return;
+      const sync = () => {
+        const row = field.selectedOptions[0];
+        if (!row) return;
+        const set = (selector: string, value: string | undefined) =>
+          scope.querySelectorAll<HTMLElement>(selector).forEach((node) => (node.textContent = value ?? ''));
+        set('.decision-price strong, .dock-price strong', row.dataset.price);
+        set('.decision-price span, .dock-price span', '');
+        set('.decision-spec', row.dataset.spec);
+        set('.dock-title', row.dataset.title);
+        set('[data-condition-copy]', row.dataset.condition);
+        for (const link of scope.querySelectorAll<HTMLElement>(
+          '[data-sale-primary] [data-purchase],shop-mobile-purchase [data-purchase]'
+        )) {
+          link.dataset.saleId = row.value;
+          link.dataset.saleMinor = row.dataset.minor;
+          link.setAttribute('aria-label', '立即购买 ' + row.dataset.title + '（前往店铺后选择规格）');
+        }
+      };
+      const hash = location.hash.slice(1);
+      const selected = [...field.options].find((option) => 'sale-' + option.value === hash);
+      if (selected) field.value = selected.value;
+      field.onchange = sync;
+      this.hidden = false;
+      sync();
+    }
+  }
+  if (!customElements.get('shop-region')) customElements.define('shop-region', ShopRegion);
+
   class ShopMobilePurchase extends HTMLElement {
     private controller?: AbortController;
 
@@ -252,5 +312,27 @@ const { item, tier, title, label, description, count, minimum = false, credits =
     .dock-price strong {
       font-size: 1.22rem;
     }
+  }
+  shop-region:not([hidden]) {
+    display: block;
+  }
+  shop-region select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    background: white;
+    border: 1px solid #adc3e5;
+    border-radius: 12px;
+    padding: 0 10px;
+    margin-top: 5px;
+  }
+  [data-condition-copy] {
+    font-size: 14px;
+    color: #475467;
+  }
+  .decision,
+  .decision-buy,
+  shop-region {
+    min-width: 0;
   }
 </style>

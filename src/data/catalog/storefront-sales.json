@@ -1,7 +1,7 @@
 {
   "source": "https://www.16688.com.cn/shop/S777854",
-  "observedAt": "2026-12-25T07:13:08.626Z",
-  "validUntil": "2026-12-26T07:13:08.626Z",
+  "observedAt": "2026-12-25T12:26:00.000Z",
+  "validUntil": "2026-12-26T12:26:00.000Z",
   "items": [
     {
       "id": "plus-ph-account",
@@ -39,7 +39,7 @@
       "eligibility": "standard",
       "condition": "仅个人账号，不能覆盖有效订阅。",
       "priceMinor": 62434,
-      "availability": "IN_STOCK",
+      "availability": "OUT_OF_STOCK",
       "legacyIds": ["sc-04"]
     },
     {
@@ -65,7 +65,7 @@
       "eligibility": "standard",
       "condition": "仅个人账号，不能覆盖有效订阅。",
       "priceMinor": 62328,
-      "availability": "IN_STOCK",
+      "availability": "OUT_OF_STOCK",
       "legacyIds": ["sc-06"]
     },
     {
@@ -93,6 +93,19 @@
       "priceMinor": 100360,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-07"]
+    },
+    {
+      "id": "pro200-us-ios",
+      "tier": "pro200",
+      "region": "美国",
+      "months": 1,
+      "points": null,
+      "delivery": "iOS 渠道",
+      "eligibility": "standard",
+      "condition": "仅限个人账号。提前续费会覆盖剩余时间，不叠加。",
+      "priceMinor": 132606,
+      "availability": "IN_STOCK",
+      "legacyIds": []
     },
     {
       "id": "pro500-cl-card",
@@ -208,7 +221,7 @@
       "eligibility": "standard",
       "condition": "仅个人免费账号；不能覆盖已有 Pro；附加权益以账号实际资格为准。",
       "priceMinor": 9460,
-      "availability": "IN_STOCK",
+      "availability": "UNKNOWN",
       "legacyIds": []
     },
     {
@@ -236,7 +249,7 @@
       "eligibility": "standard",
       "condition": "仅免费账号；不可用于覆盖现有订阅。",
       "priceMinor": 65720,
-      "availability": "IN_STOCK",
+      "availability": "UNKNOWN",
       "legacyIds": []
     },
     {

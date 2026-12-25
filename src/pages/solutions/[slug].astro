@@ -2,6 +2,10 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
+import { Image } from 'astro:assets';
+import gateway from '~/assets/commercial/iot.webp';
+import erp from '~/assets/commercial/enterprise.webp';
+import integration from '~/assets/commercial/integration.webp';
 import Flow from '~/components/corporate/Flow.astro';
 import CaseVisual from '~/components/corporate/CaseVisual.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
@@ -43,8 +47,18 @@ const sections = [
         >/</span
       ><span aria-current="page">{solution.title}</span>
     </nav>
-    <header class="corp-width corp-intro">
-      <p class="corp-label">概念方案</p><h1>{solution.title}</h1><p>{solution.introduction}</p>
+    <header class="corp-width corp-intro solution-opening">
+      <div>
+        <p class="corp-label">概念方案</p><h1>{solution.title}</h1><p>{solution.introduction}</p>
+        <a href="/contact" class="corp-button">咨询方案 ↗</a>
+      </div>
+      <Image
+        src={solution.variant === 'industrial' ? gateway : solution.variant === 'enterprise' ? erp : integration}
+        alt=""
+        widths={[260, 420, 740]}
+        sizes="(max-width:640px) 210px, 380px"
+        loading="eager"
+      />
     </header>
     <div class="corp-width solution-detail">
       <nav class="corp-nav" aria-label="方案内容导航">
@@ -277,5 +291,33 @@ const sections = [
     align-content: center;
     color: var(--corp-blue);
     cursor: pointer;
+  }
+  .solution-opening {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 16px;
+    align-items: center;
+    background: linear-gradient(112deg, #fff 36%, #edf5ff);
+    border-radius: 24px;
+    margin-block: 20px;
+    padding: 25px;
+  }
+  .solution-opening a {
+    margin-top: 20px;
+    border-radius: 32px;
+  }
+  .solution-opening img {
+    max-height: 275px;
+    width: 100%;
+    object-fit: contain;
+  }
+  @media (max-width: 700px) {
+    .solution-opening {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .solution-opening img {
+      max-height: 150px;
+    }
   }
 </style>

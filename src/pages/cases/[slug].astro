@@ -3,6 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
+import LineDemo from '~/components/corporate/LineDemo.astro';
 import CaseStage from '~/components/corporate/CaseStage.astro';
 import { cases, caseDemoNotice } from '~/data/cases';
 import { evidenceLabels } from '~/data/evidence';
@@ -50,7 +51,7 @@ const metadata = {
       <CaseStage project={caseStudy} />
     </header>
     <div class="corp-width case-detail">
-      <nav class="corp-nav" aria-label="案例内容目录">
+      {caseStudy.variant === 'industrial' && <LineDemo />}<nav class="corp-nav" aria-label="案例内容目录">
         {
           chapters.map(([id, label]) => (
             <a class="corp-link" href={`#${id}`}>

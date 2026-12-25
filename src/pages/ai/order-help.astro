@@ -1,0 +1,140 @@
+---
+import AiLayout from '~/layouts/AiLayout.astro';
+import { Icon } from 'astro-icon/components';
+import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
+const questions = [
+  [
+    'lookup',
+    '找不到订单',
+    '用下单时填写的联系邮箱或订单号在店铺查单。若仍找不到，请检查付款记录中的平台名称，并从下单平台联系卖家。',
+  ],
+  [
+    'delivery',
+    '已付款，没收到卡密',
+    '先看订单中的交付方式。卡密商品在订单中查看兑换说明，代充商品按订单提示检查处理进度。已扣款请勿重复支付。',
+  ],
+  [
+    'redeem',
+    '兑换后权益未到账',
+    '确认当前登录的是充值时使用的账号和工作区。点数查看额度余额，月卡查看订阅状态。保留兑换结果截图，并遮挡账号和卡密。',
+  ],
+  [
+    'refund',
+    '申请售后或退款',
+    '在原订单联系卖家，说明商品规格、付款时间和遇到的问题。协商未解决时使用原交易平台的投诉入口。',
+  ],
+  ['progress', '查看退款进度', '在订单中查看退款申请状态。平台显示已退款后，再查原支付账户的入账记录。'],
+];
+---
+
+<AiLayout
+  title="订单帮助与售后查询"
+  description="查询店铺订单，了解卡密领取、订阅到账、点数兑换、申请售后与退款进度的处理步骤。"
+>
+  <section class="stellar-wrap support-center">
+    <AiBreadcrumb items={[{ text: '订单帮助' }]} />
+    <header>
+      <div>
+        <h1>订单帮助</h1><p>查订单、领卡密，或跟进售后进度。</p>
+        <a href="https://www.16688.com.cn/order" data-astro-reload rel="nofollow noreferrer">前往店铺查单 ↗</a>
+      </div>
+      <Icon name="tabler:package" aria-hidden="true" />
+    </header>
+    <h2>遇到什么问题？</h2>
+    {
+      questions.map(([id, title, answer]) => (
+        <details id={id}>
+          <>
+            <summary>{title}</summary>
+            <p>{answer}</p>
+          </>
+        </details>
+      ))
+    }
+    <footer>
+      <a href="/ai/troubleshoot">订阅故障诊断 →</a><a href="/ai/guides/arrival-support#payment-cases">Plus 到账指南 →</a
+      ><a href="/ai/guides/account-safety">账号安全 →</a>
+    </footer>
+    <p>请勿提供密码、验证码、登录凭据或完整卡密。</p>
+  </section>
+</AiLayout>
+<script>
+  function revealIssue() {
+    const issue = document.getElementById(location.hash.slice(1));
+    if (issue instanceof HTMLDetailsElement && issue.closest('.support-center')) issue.open = true;
+  }
+  document.addEventListener('astro:page-load', revealIssue);
+  window.addEventListener('hashchange', revealIssue);
+  revealIssue();
+</script>
+<style>
+  .support-center {
+    max-width: 980px;
+    padding-block: 18px 72px;
+    color: #101828;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: radial-gradient(circle at 80% 80%, #c4daff, transparent 35%), linear-gradient(115deg, #f1f6ff, #e4efff);
+    padding: clamp(22px, 5vw, 64px);
+    border-radius: 26px;
+    margin: 16px 0 36px;
+  }
+  header svg {
+    width: clamp(60px, 16vw, 165px);
+    height: auto;
+    color: #1664ed;
+    stroke-width: 1.1;
+    transform: rotate(9deg);
+    filter: drop-shadow(0 9px 7px #286fe440);
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+  }
+  header a {
+    display: inline-block;
+    background: #0057df;
+    color: white;
+    border-radius: 50px;
+    padding: 12px 21px;
+    margin-top: 19px;
+    text-decoration: none;
+  }
+  h2 {
+    font-size: 24px;
+    font-weight: 720;
+  }
+  details {
+    border-bottom: 1px solid #dce5f2;
+    scroll-margin-top: 92px;
+  }
+  summary {
+    padding: 19px 0;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  p {
+    color: #475467;
+    line-height: 1.8;
+  }
+  details p {
+    padding: 0 0 24px;
+    max-width: 70ch;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px 0;
+    color: #0057df;
+  }
+  @media (max-width: 440px) {
+    header svg {
+      display: none;
+    }
+  }
+</style>

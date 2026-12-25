@@ -1,0 +1,171 @@
+---
+const samples = [
+  { label: '上料机', unit: '件 / 分', readings: [24, 26, 25, 26, 26, 24, 25, 26], event: '08:15 · 完成换料' },
+  {
+    label: '加工中心',
+    unit: '°C',
+    readings: [48, 49, 52, 57, 61, 66, 72, 78],
+    event: '08:35 · 温度超过 75°C，请检查冷却回路',
+  },
+  { label: '检测工位', unit: '%', readings: [99, 99, 98, 98, 99, 100, 99, 100], event: '08:20 · 抽检完成' },
+];
+---
+
+<section class="line-demo" aria-label="产线监控工作台">
+  <div class="line-heading"><h2>产线监控工作台</h2><span>模拟数据 · 08:00 – 08:35</span></div>
+  <div class="instruments">
+    {
+      samples.map(({ label, unit, readings, event }, index) => {
+        const min = Math.min(...readings) - 1;
+        const max = Math.max(...readings) + 1;
+        const points = readings.map((value, i) => [10 + i * 60, 112 - (100 * (value - min)) / (max - min)]);
+        return (
+          <div class="sample">
+            <input type="radio" name="station" aria-label={label} id={'station-' + index} checked={index === 1} />
+            <label for={'station-' + index}>{label}</label>
+            <div class="reading">
+              <div>
+                <span>
+                  {label} · {index === 1 ? '温度告警' : '运行中'}
+                </span>
+                <>
+                  <p>
+                    <strong>{readings.at(-1)}</strong> {unit}
+                  </p>
+                  <p>{event}</p>
+                </>
+              </div>
+              <figure>
+                <>
+                  <svg
+                    viewBox="0 0 440 124"
+                    role="img"
+                    aria-label={label + ' 趋势，每五分钟读数 ' + readings.join('、') + unit}
+                  >
+                    {[12, 62, 112].map((y) => (
+                      <path d={'M10 ' + y + 'h420'} stroke="#e1e9f6" />
+                    ))}
+                    <polyline
+                      points={points.map((pair) => pair.join(',')).join(' ')}
+                      stroke="currentColor"
+                      stroke-width="3"
+                      fill="none"
+                    />
+                    {points.map(([x, y]) => (
+                      <circle cx={x} cy={y} r="5" fill="currentColor" />
+                    ))}
+                  </svg>
+                  <figcaption>
+                    08:00 <span>每 5 分钟采样</span>08:35
+                  </figcaption>
+                </>
+              </figure>
+              <details>
+                <summary>查看采样记录</summary>
+                <dl>
+                  {readings.map((value, i) => (
+                    <div>
+                      <dt>08:{String(i * 5).padStart(2, '0')}</dt>
+                      <dd>
+                        {value} {unit}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+<style>
+  .line-demo {
+    padding: clamp(14px, 3vw, 38px);
+    background: linear-gradient(130deg, #eef5ff, #f8faff);
+    border-radius: 24px;
+    margin: 0 0 28px;
+  }
+  .line-heading,
+  figcaption,
+  dl div {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .line-heading span,
+  figcaption {
+    font-size: 13px;
+    color: var(--corp-muted);
+  }
+  .instruments {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sample {
+    display: contents;
+  }
+  input {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  label,
+  summary {
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 44px;
+  }
+  label {
+    padding: 0 clamp(7px, 1.5vw, 22px);
+    border-radius: 30px;
+  }
+  input:checked + label {
+    color: white;
+    background: var(--corp-blue);
+  }
+  input:focus-visible + label {
+    outline: 3px solid #254bb9;
+    outline-offset: 2px;
+  }
+  .reading {
+    display: none;
+    order: 2;
+    width: 100%;
+    background: white;
+    border-radius: 16px;
+    padding: clamp(14px, 2vw, 32px);
+    gap: 14px;
+    align-items: center;
+    grid-template-columns: 1fr 1.6fr;
+    margin-top: 8px;
+  }
+  input:checked ~ .reading {
+    display: grid;
+  }
+  strong {
+    font-size: 38px;
+  }
+  svg {
+    color: var(--corp-blue);
+    width: 100%;
+  }
+  details {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--corp-line);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px 30px;
+  }
+  @media (max-width: 640px) {
+    .reading {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

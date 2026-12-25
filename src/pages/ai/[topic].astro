@@ -1,5 +1,6 @@
 ---
 import { AI_INDEX_ROUTES, BUILD_AT } from 'virtual:stellar-build';
+import FormerSales from '~/components/reisun/ai/FormerSales.astro';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
@@ -21,8 +22,8 @@ const isRenewal = page.slug === 'chatgpt-plus-renew';
 const isMonthly = page.slug === 'chatgpt-price';
 const isCodex = page.slug === 'codex-credits';
 const at = new Date(BUILD_AT);
-const inScope = (...args: Parameters<typeof topicSales>) =>
-  topicSales(...args).filter((item) => !isMonthly || item.months === 1);
+const inScope = (slug: string, rows: ReturnType<typeof saleCatalog>) =>
+  topicSales(slug, rows).filter((item) => !isMonthly || item.months === 1);
 const items = inScope(
   page.slug,
   saleCatalog(at, {
@@ -106,12 +107,13 @@ const schema = {
       label={page.nav}
       description={intro[page.slug] ?? page.answer}
       item={best}
+      options={best ? pricePool : []}
       minimum={pricePool.length > 1}
       tier={isMonthly ? undefined : page.tiers[0]}
       count={items.length}
       credits={isCodex}
     />
-    <section id="topic-prices" class="topic-prices">
+    <FormerSales {items} slug={page.slug} /><section id="topic-prices" class="topic-prices">
       <h2>{isCodex ? '选择 Codex 点数规格' : isMonthly ? 'ChatGPT 月卡价目表' : '在售规格与购买条件'}</h2>
       {
         items.length ? (

@@ -2,7 +2,7 @@
  * 品牌与联系信息的唯一配置入口。
  * 仅展示用户确认公开的联系方式；未提供的电话、二维码等保持为空且不显示占位。
  * 正式启用联系渠道时，应同时核实联系方式、二维码及页面说明。
- * 本配置不提供在线提交接口；联系表单始终仅作前端演示。
+ * 本配置不提供在线提交接口。
  */
 import { METADATA, SITE } from 'astrowind:config';
 
@@ -24,8 +24,6 @@ export interface BrandData {
     configured: boolean;
     confirmed: Record<ContactField, boolean>;
     notice: string;
-    formMode: 'demo';
-    formNotice: string;
   };
 }
 
@@ -47,9 +45,7 @@ export const brand: BrandData = {
     email: '958070007@qq.com',
     wechat: 'TBHGS2020',
     wechatQrCode: '/images/wechat-contact-qr.png',
-    notice: '请通过下方微信或邮箱交流开发需求。在线表单仅作演示，不发送或保存填写内容。',
-    formMode: 'demo',
-    formNotice: '当前为演示模式，暂未开通在线提交，请通过正式联系方式联系。',
+    notice: '请通过下方微信或邮箱交流开发需求。',
   },
 };
 

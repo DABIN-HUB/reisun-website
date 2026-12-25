@@ -5,7 +5,7 @@ export const headerData = {
     { text: '解决方案', href: '/solutions' },
     { text: '项目案例', href: '/cases' },
     { text: '技术文章', href: '/blog' },
-    { text: 'AI订阅指南', href: '/ai' },
+    { text: '星核 AI 商城', href: '/ai' },
     { text: '关于我们', href: '/about' },
     { text: '联系合作', href: '/contact' },
   ],

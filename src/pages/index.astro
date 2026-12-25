@@ -49,11 +49,11 @@ const websiteSchema = {
     <section class="corp-band home-hero" aria-labelledby="showcase-heading">
       <div class="corp-width home-hero-layout">
         <div class="home-copy">
-          <h1 id="showcase-heading">让设备开口，让数据说话。</h1>
+          <h1 id="showcase-heading">让设备开口，<br />让数据<span>说话。</span></h1>
           <p>企业软件定制、工业数据采集与系统集成</p>
           <div class="corp-actions">
-            <a class="corp-button" href="/cases">查看案例</a><a class="corp-link" href="/contact"
-              >聊聊项目 <span aria-hidden="true">↗</span></a
+            <a class="corp-button" href="/contact">聊聊项目</a><a class="corp-button corp-button-outline" href="/cases"
+              >查看案例</a
             >
           </div>
         </div>
@@ -62,7 +62,7 @@ const websiteSchema = {
             class="home-factory"
             src={factory.src}
             srcset={`${factorySmall.src} ${factorySmall.width}w, ${factory.src} ${factory.width}w`}
-            sizes="(max-width: 720px) calc(100vw - 38px), (max-width: 1360px) 58vw, 730px"
+            sizes="(max-width: 720px) calc(100vw - 38px), (max-width: 1360px) 68vw, 1150px"
             width={factory.width}
             height={factory.height}
             alt=""
@@ -87,7 +87,7 @@ const websiteSchema = {
 
     <section id="services" class="corp-width corp-section" aria-labelledby="home-services-heading">
       <div class="corp-spread home-section-heading">
-        <h2 id="home-services-heading">开发服务</h2><a class="corp-link" href="/services"
+        <h2 id="home-services-heading">我们能帮你做什么？</h2><a class="corp-link" href="/services"
           >全部服务 <span aria-hidden="true">↗</span></a
         >
       </div>
@@ -95,7 +95,7 @@ const websiteSchema = {
         {
           examples.map(({ id, title, description, art }) => (
             <article>
-              <Image src={art} widths={[120, 220, 340]} sizes="(max-width: 720px) 108px, 185px" alt="" loading="lazy" />
+              <Image src={art} widths={[180, 300, 560]} sizes="(max-width: 720px) 108px, 290px" alt="" loading="lazy" />
               <div>
                 <>
                   <h3>
@@ -216,14 +216,13 @@ const websiteSchema = {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border: 1px solid var(--corp-line);
-    border-radius: 14px;
+    border-bottom: 1px solid var(--corp-line);
     padding: 14px 20px 20px;
     min-width: 0;
   }
   .home-services-grid article > :global(img) {
-    width: min(100%, 200px);
-    height: 116px;
+    width: min(100%, 300px);
+    height: clamp(155px, 14vw, 210px);
     object-fit: contain;
     align-self: center;
   }
@@ -286,7 +285,62 @@ const websiteSchema = {
       padding: 9px 13px;
     }
     .home-services-grid article > :global(img) {
-      height: 78px;
+      height: 94px;
+    }
+  }
+  .home-copy h1 span {
+    color: var(--corp-blue);
+  }
+  .home-copy .corp-button {
+    border-radius: 99px;
+    padding-inline: 1.6em;
+  }
+  .home-hero {
+    background: linear-gradient(115deg, #f9fbff, #e4edf9);
+    overflow: clip;
+  }
+  @media (min-width: 721px) {
+    .home-hero-layout {
+      min-height: clamp(390px, 36vw, 570px);
+      position: relative;
+    }
+    .home-copy {
+      z-index: 1;
+    }
+    .home-hero .home-visual {
+      position: absolute;
+      inset: 0 auto 0 30%;
+      width: calc(50vw + 20%);
+      align-self: stretch;
+    }
+    .home-factory {
+      height: 100%;
+      border-radius: 0;
+      mask-image: linear-gradient(90deg, transparent, #000 38%);
+      object-position: center 55%;
+    }
+    .home-console {
+      width: min(40%, 420px);
+      right: max(6%, calc(50vw - 610px));
+      bottom: 13%;
+    }
+    .home-visual figcaption {
+      right: max(6%, calc(50vw - 610px));
+      background: #ffffffdc;
+    }
+    .home-services-grid article + article {
+      border-left: 1px solid #e7ecf3;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-console {
+      animation: enter 0.55s 0.15s both;
+    }
+    .home-services-grid article img {
+      transition: transform 0.28s;
+    }
+    .home-services-grid article:hover img {
+      transform: translateY(-5px);
     }
   }
 </style>

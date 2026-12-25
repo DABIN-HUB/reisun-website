@@ -158,6 +158,9 @@ const fields = [
       const scoped = ['stock', 'category'] as const;
       let scope = new URLSearchParams();
       const missingOptions = new Map<string, string>();
+      const families = [...form.querySelectorAll<HTMLButtonElement>('[data-family]')];
+      const counter = form.querySelector('[data-filter-count]');
+      let family = '';
       let typingEntry = false;
       if (!search) return;
 
@@ -165,6 +168,7 @@ const fields = [
         typingEntry = false;
         missingOptions.clear();
         const params = new URL(location.href).searchParams;
+        family = families.find((btn) => btn.dataset.family === params.get('family'))?.dataset.family ?? '';
         scope = new URLSearchParams(scoped.flatMap((key) => (params.has(key) ? [[key, params.get(key) ?? '']] : [])));
         search.value = (params.get('q') ?? '').slice(0, search.maxLength);
         for (const field of selects) {
@@ -189,7 +193,13 @@ const fields = [
         let count = 0;
         for (const card of cards) {
           const hasCategory = !oldCategory || card.dataset.category?.split(' ').includes(oldCategory);
+          const inFamily =
+            !family ||
+            (family === 'ChatGPT'
+              ? /^(plus|go|pro100|pro200|pro500)$/.test(card.dataset.tier ?? '')
+              : card.dataset.tier?.startsWith(family.toLowerCase()));
           const matches =
+            !!inFamily &&
             missingOptions.size === 0 &&
             (!stock || stock === 'IN_STOCK' || stock === 'in_stock') &&
             hasCategory &&
@@ -204,6 +214,9 @@ const fields = [
         }
         if (empty) empty.hidden = count > 0;
         grid.hidden = count === 0;
+        for (const btn of families) btn.setAttribute('aria-pressed', String(btn.dataset.family === family));
+        const filters = selects.filter((s) => s.value).length + missingOptions.size + scope.size;
+        if (counter) counter.textContent = filters ? '(' + filters + ')' : '';
         if (output) output.value = `${count} 款商品`;
         if (target instanceof HTMLElement && grid.contains(target)) target.scrollIntoView({ block: 'start' });
       };
@@ -211,6 +224,7 @@ const fields = [
       const save = (replace = false) => {
         const url = new URL(location.href);
         for (const [key, value] of [
+          ['family', family],
           ['q', search.value.trim()],
           ...selects.map((field) => [field.name, field.value || missingOptions.get(field.name) || '']),
           ...scoped.map((key) => [key, scope.get(key) ?? '']),
@@ -231,6 +245,21 @@ const fields = [
         restore();
         paint(true);
       };
+      for (const btn of families)
+        btn.addEventListener(
+          'click',
+          () => {
+            family = btn.dataset.family ?? '';
+            scope = new URLSearchParams();
+            for (const field of selects)
+              if (['tier', 'platform'].includes(field.name)) {
+                field.value = '';
+                missingOptions.delete(field.name);
+              }
+            save();
+          },
+          { signal }
+        );
       form.hidden = false;
       restoreAndPaint();
       search.addEventListener(
@@ -250,7 +279,10 @@ const fields = [
       form.addEventListener(
         'change',
         (event) => {
-          if (event.target instanceof HTMLSelectElement) missingOptions.delete(event.target.name);
+          if (event.target instanceof HTMLSelectElement) {
+            missingOptions.delete(event.target.name);
+            if (['tier', 'platform'].includes(event.target.name)) family = '';
+          }
           save();
         },
         { signal }
@@ -270,6 +302,7 @@ const fields = [
           scope = new URLSearchParams();
           missingOptions.clear();
           typingEntry = false;
+          family = '';
           search.value = '';
           for (const field of selects) field.value = '';
           save();

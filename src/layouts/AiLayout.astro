@@ -4,7 +4,6 @@ import type { MetaData } from '~/types';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
 import { stellarBrand } from '~/data/stellar-brand';
 import { shopOpenGraph } from '~/utils/catalog/shop-social';
-import commercialMark from '~/assets/commercial/mark-store.svg?url';
 import '~/assets/styles/stellar.css';
 
 interface Props {
@@ -17,7 +16,6 @@ interface Props {
 const { title, description, index = false, article = false, exactTitle = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '');
 const landing = path === '/ai';
-const previewMark = import.meta.env.MODE === 'preview';
 const links = [
   { href: '/ai', label: '商城首页' },
   { href: '/ai/products', label: '全部商品' },
@@ -42,17 +40,10 @@ const metadata: MetaData = {
     <reisun-stellar-mast class="stellar-mast v4-shop-mast">
       <div class="stellar-wrap stellar-mast-inner">
         <a class="stellar-brand" href="/ai">
-          {
-            previewMark ? (
-              <img src={commercialMark} width="28" height="28" alt="" />
-            ) : (
-              <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
-                <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor" />
-                <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor" />
-              </svg>
-            )
-          }
-          <span>{stellarBrand.shopName}<small lang="en">REISUN</small></span>
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none">
+            <ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-36 16 16)" stroke="currentColor"></ellipse>
+            <path d="M16 6l2.8 7.2L26 16l-7.2 2.8L16 26l-2.8-7.2L6 16l7.2-2.8z" fill="currentColor"></path>
+          </svg><span>{stellarBrand.shopName}<small lang="en">REISUN</small></span>
         </a>
         <nav aria-label={stellarBrand.shopName} class="stellar-nav stellar-desktop-nav">
           {
@@ -63,7 +54,7 @@ const metadata: MetaData = {
             ))
           }
         </nav>
-        <a href="/ai/guides/arrival-support#payment-cases" class="v4-order-help">订单帮助</a>
+        <a href="/ai/order-help" class="v4-order-help">订单帮助</a>
         <a href="/" class="stellar-return stellar-desktop-return">返回官网 <span aria-hidden="true">↗</span></a>
         <details class="stellar-mobile-nav">
           <summary
@@ -82,7 +73,7 @@ const metadata: MetaData = {
                 ))
               }
               <a href="/">返回官网</a>
-              <a href="/ai/guides/arrival-support#payment-cases">订单帮助</a>
+              <a href="/ai/order-help">订单帮助</a>
             </nav>
             <ShopSupport compact />
           </div>

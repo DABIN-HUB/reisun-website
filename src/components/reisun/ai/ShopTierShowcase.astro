@@ -27,8 +27,12 @@ const cards = tiers.flatMap((tier) => {
           </div>
           <div class="tier-info">
             <h3>
-              <a href={item.detailHref} aria-label={`查看 ${tierLabels[item.tier]} 购买条件`}>
-                {tierLabels[item.tier]}
+              <a
+                href={item.detailHref}
+                data-stellar-event="product_detail_click"
+                aria-label={`查看 ${tierLabels[item.tier]} 购买条件`}
+              >
+                {tierLabels[item.tier].replace(/^ChatGPT /, '')}
               </a>
             </h3>
             <p>
@@ -107,9 +111,8 @@ const cards = tiers.flatMap((tier) => {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: #0050c9;
-    text-decoration: underline;
-    text-underline-offset: 0.16em;
+    color: var(--v4-ink, #101828);
+    text-decoration: none;
   }
   h3 a:hover {
     color: var(--v4-action-hover);
@@ -143,7 +146,7 @@ const cards = tiers.flatMap((tier) => {
         border-color 180ms ease;
     }
     .tier-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-4px);
       border-color: #afc6ec;
     }
   }
@@ -197,6 +200,59 @@ const cards = tiers.flatMap((tier) => {
     }
     .tier-price strong {
       font-size: 1.24rem;
+    }
+  }
+  [data-commercial-tier='plus'] {
+    --wash: #d6f6ef;
+  }
+  [data-commercial-tier='pro100'] {
+    --wash: #eee5ff;
+  }
+  [data-commercial-tier='pro200'] {
+    --wash: #fff0d8;
+  }
+  [data-commercial-tier='pro500'] {
+    --wash: #dfebff;
+  }
+  .tier-card {
+    background: linear-gradient(165deg, var(--wash), #fff 52%);
+  }
+  .tier-card h3 a {
+    color: #101828;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tier-card h3 a:hover {
+    color: #0057df;
+    text-decoration: underline;
+  }
+  .tier-art {
+    mix-blend-mode: multiply;
+  }
+  @media (max-width: 640px) {
+    .tier-card {
+      background: linear-gradient(105deg, var(--wash), white 37%);
+    }
+  }
+  @media (max-width: 355px) {
+    .tier-price strong {
+      font-size: 1rem;
+    }
+    .tier-card {
+      padding-inline: 6px;
+      gap: 4px;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+    }
+    .tier-info h3 {
+      font-size: 0.88rem;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tier-art {
+      transition: transform 0.3s;
+    }
+    .tier-card:hover .tier-art {
+      transform: scale(1.07) rotate(-3deg);
     }
   }
 </style>
