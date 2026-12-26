@@ -1,4 +1,5 @@
 ---
+import { articleLabel } from '~/components/blog/format';
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
 import Scenario from '~/components/corporate/Scenario.astro';
@@ -193,7 +194,7 @@ const labels: Record<string, string> = {
                     ))}
                     {relatedPosts.map((post) => (
                       <a class="corp-link" href={getPermalink(post.permalink, 'post')}>
-                        {post.title}
+                        {articleLabel(post)}
                       </a>
                     ))}
                   </div>

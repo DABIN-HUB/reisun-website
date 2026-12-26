@@ -1,4 +1,5 @@
 ---
+import { articleLabel } from '~/components/blog/format';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
@@ -17,6 +18,12 @@ export const getStaticPaths = (() =>
   cases.map((caseStudy) => ({ params: { slug: caseStudy.id }, props: { caseStudy } }))) satisfies GetStaticPaths;
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { caseStudy } = Astro.props;
+const [reading, question, diagram] = {
+  industrial: ['停机和断线，差在最后一条记录', '网关在线，为什么还会漏读？', '一条读数怎样到达看板'],
+  enterprise: ['只收了 80 件，库存怎么有 104 件？', '同一批货提交两次怎么办？', '从采购单查到库存流水'],
+  contract: ['付款期限在哪一稿写清了？', '同名的附件，怎么找回审批原文？', '文件、审批和付款计划'],
+  mobile: ['改期时，原来的名额何时放出？', '两个人抢最后一个名额', '顾客和店员看到的预约进度'],
+}[caseStudy.variant];
 const nextCase = cases[(cases.findIndex((item) => item.id === caseStudy.id) + 1) % cases.length];
 const relatedCases = cases.filter((item) => item.id !== caseStudy.id && item.id !== nextCase.id);
 const relatedServices = services.filter((item) => caseStudy.serviceIds?.includes(item.id));
@@ -40,7 +47,7 @@ const metadata = {
     <div class="corp-width case-detail">
       <Demo variant={caseStudy.variant} />
       <nav class="corp-nav" aria-label="案例内容目录">
-        <a class="corp-link" href="#screens">关键界面</a><a class="corp-link" href="#background">设计思路</a><a
+        <a class="corp-link" href="#screens">读懂示例</a><a class="corp-link" href="#background">设计思路</a><a
           class="corp-link"
           href="#features">功能清单</a
         ><a class="corp-link" href="#architecture">技术架构</a><a class="corp-link" href="#value">适用范围</a><a
@@ -48,10 +55,10 @@ const metadata = {
           href="/contact">咨询开发</a
         >
       </nav>
-      <section id="screens" class="screens" aria-labelledby="screens-title">
+      <section id="screens" class="screens" data-kind={caseStudy.variant} aria-labelledby="screens-title">
         <CaseStage project={caseStudy} />
         <div>
-          <h2 id="screens-title">关键界面</h2>
+          <h2 id="screens-title">{reading}</h2>
           {
             caseStudy.screens.map((item) => (
               <article>
@@ -65,7 +72,7 @@ const metadata = {
         </div>
       </section>
       <section class="corp-chapter" id="background" aria-labelledby="background-title">
-        <div><h2 id="background-title">项目背景</h2><p id="case-overview-title">{caseStudy.scope.join('、')}</p></div>
+        <div><h2 id="background-title">{question}</h2><p id="case-overview-title">{caseStudy.scope.join('、')}</p></div>
         <div>
           {caseStudy.background.map((item) => <p>{item}</p>)}
           {
@@ -92,10 +99,10 @@ const metadata = {
         </div>
       </section>
       <section class="architecture" id="architecture" aria-labelledby="architecture-title">
-        <h2 id="architecture-title">技术架构</h2>
+        <h2 id="architecture-title">{diagram}</h2>
         <Flow variant={caseStudy.variant} />
         <details>
-          <summary>各部分用什么技术</summary><p>可选技术：{caseStudy.stack.join('、')}。</p><dl
+          <summary>查看技术选型与分工</summary><p>可选技术包括{caseStudy.stack.join('、')}。</p><dl
             class="corp-grid2 corp-facts"
           >
             {
@@ -136,8 +143,8 @@ const metadata = {
         Boolean(relatedServices.length || relatedSolutions.length || relatedPosts.length) && (
           <nav class="corp-chapter" id="case-related-resources" aria-labelledby="case-resources-title">
             <>
-              <h2 id="case-resources-title">相关资源</h2>
-              <ul class="corp-actions" role="list">
+              <h2 id="case-resources-title">继续了解</h2>
+              <ul class="reading-links" role="list">
                 {relatedSolutions.map((item) => (
                   <li>
                     <a class="corp-link" href={`/solutions/${item.id}`}>
@@ -155,7 +162,7 @@ const metadata = {
                 {relatedPosts.map((item) => (
                   <li>
                     <a class="corp-link" href={getPermalink(item.permalink, 'post')}>
-                      {item.title}
+                      {articleLabel(item)}
                     </a>
                   </li>
                 ))}
@@ -187,6 +194,43 @@ const metadata = {
 </PageLayout>
 
 <style>
+  .reading-links {
+    display: grid;
+    gap: 10px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+  .reading-links li {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--corp-line);
+  }
+  .screens[data-kind='enterprise'] {
+    --accent: #007562;
+  }
+  .screens[data-kind='contract'] {
+    --accent: #915418;
+  }
+  .screens[data-kind='mobile'] {
+    --accent: #6246a0;
+  }
+  .screens article {
+    border-left: 2px solid var(--corp-line);
+    padding-left: 16px;
+  }
+  .screens article h3 {
+    font-size: 17px;
+    color: var(--accent, var(--corp-blue));
+    font-variant-numeric: tabular-nums;
+  }
+  .screens article p {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  @media (max-width: 899px) {
+    .screens > div {
+      order: -1;
+    }
+  }
+
   .case-detail {
     padding-bottom: var(--corp-gap);
   }

@@ -24,7 +24,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       <AiBreadcrumb items={[{ text: '选购助手' }]} />
       <h1>订阅选购助手</h1>
       <p class="v4-lead">
-        两步筛选：填写预算和用途，再选地区与账号条件。你也可以直接<a href="/ai/products">查看全部套餐</a>。
+        填好预算和用途，再选地区和账号类型。也可以直接<a href="/ai/products">查看全部套餐</a>。
       </p>
     </header>
     <stellar-v4-chooser data-live-sales={items.length ? true : undefined}>
@@ -88,7 +88,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         {
           items.length > 0 && (
             <label data-show-control hidden>
-              <input type="checkbox" data-show-all /> 一并查看不符合条件的套餐和原因
+              <input type="checkbox" data-show-all /> 显示全部规格和筛选原因
             </label>
           )
         }
@@ -99,11 +99,11 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       </section>
     </stellar-v4-chooser>
     <section id="choose-by-task" class="v4-section v4-body">
-      <h2>先填月预算，再看任务是否真的受限</h2>
-      <p>按实际月预算、主要任务、地区与账号资格缩小范围。预算留空不做金额筛选；没有合适的月卡时，不拿高档兜底。</p>
+      <h2>一个月用几次，值得买吗？</h2>
+      <p>想想上一次用到一半被打断，是文件太大、次数用完，还是缺少某个工具？选月卡时先看它能否解决这个问题。</p>
       <ul>
-        <li>每月预算 0 元，一周三次短文润色且没遇到限制：先试免费方案。</li>
-        <li>每周多次长任务、曾因额度中断：先比较 Plus 和 Pro 100，再用相同地区和期限的月价核对预算。</li>
+        <li>每周只润色几次短文，免费额度够用就可以继续用。</li>
+        <li>长任务经常因额度中断，可以对比 Plus 和 Pro 100 在同一地区的月费。</li>
       </ul>
       <dl class="choose-advice">
         <div><dt>首次开通</dt><dd>排除仅限续费或指定优惠的套餐。</dd></div>
@@ -150,6 +150,16 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       const showAll = this.querySelector<HTMLInputElement>('[data-show-all]');
       const rows = [...this.querySelectorAll<HTMLElement>('[data-shop-option]')];
       if (!form || !back || !next || !progress || !error || !results || !message) return;
+      const reasons: Record<string, string> = {
+        go: '日常问答和翻译',
+        plus: '写作和文件分析',
+        'gemini-pro': '整理 Google 文档',
+        'gemini-ultra': '比较高用量 Google AI 套餐',
+        'gro-plus': 'Gro 基础月卡',
+        'gro-premium': 'Gro 高档月卡',
+        codex: '已有会员加购点数',
+      };
+
       let step = 0;
       const renderMatches = () => {
         const data = new FormData(form);
@@ -160,7 +170,8 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         const use = data.get('use');
         const parts = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(input);
         const budget = parts ? Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0')) : undefined;
-        let matched = 0;
+        const matches: HTMLElement[] = [];
+        const excluded: HTMLElement[] = [];
         for (const row of rows) {
           const d = row.dataset;
           const flexibleRegion = ['多地区', '按账号条件', ''].includes(d.region ?? '');
@@ -187,29 +198,57 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
           const guidance = [
             region && flexibleRegion ? '按账号及商品覆盖范围核对地区' : '',
             budget !== undefined && d.month !== '1' ? '不计入月费预算，单独比较规格' : '',
-            (!eligibility && restricted) || (eligibility && d.eligibility !== eligibility)
-              ? '按下方条件核对账号资格'
-              : '',
+            (!eligibility && restricted) || (eligibility === 'active' && !restricted) ? '请核对现有订阅和续费条件' : '',
             use === 'code' && d.tier === 'go' ? 'Go 不含 Codex Cloud' : '',
           ].filter(Boolean);
           row.hidden = Boolean(mismatch && !showAll?.checked);
+          if (mismatch) excluded.push(row);
+          else matches.push(row);
           const fit = row.querySelector('[data-fit]');
           if (fit)
             fit.textContent = mismatch
               ? `不符合：${mismatch}`
               : guidance.length
                 ? guidance.join('；')
-                : '符合所选筛选条件';
+                : (reasons[d.tier ?? ''] ?? (d.tier?.startsWith('pro') ? '高频编程与分析' : '按月费和地区比较'));
           const purchase = row.querySelector<HTMLElement>('[data-purchase="store"]');
           if (purchase) purchase.hidden = Boolean(mismatch);
-          if (!mismatch) matched++;
         }
+        // Only shortlist comparable monthly offers. Do not infer renewal eligibility.
+        const shortlist =
+          !tier && !['active', 'discount'].includes(eligibility) && ['daily', 'heavy'].includes(String(use));
+        const matched = matches.length;
+        let limited = false;
+        if (shortlist) {
+          const firstByTier = new Map<string, HTMLElement>();
+          const more: HTMLElement[] = [];
+          for (const row of matches.sort((a, b) => Number(a.dataset.price) - Number(b.dataset.price))) {
+            const key = row.dataset.tier ?? '';
+            if (
+              row.dataset.month === '1' &&
+              row.dataset.eligibility === 'standard' &&
+              !firstByTier.has(key) &&
+              firstByTier.size < 3
+            )
+              firstByTier.set(key, row);
+            else more.push(row);
+          }
+          if (firstByTier.size) {
+            limited = more.length > 0 && !showAll?.checked;
+            for (const row of more) row.hidden = limited;
+            matches.splice(0, matched, ...firstByTier.values(), ...more);
+          }
+        }
+        rows[0]?.parentElement?.append(...matches, ...excluded);
         message.value = matched
-          ? `找到 ${matched} 项可以进一步比较。购买前请核对账号与交付条件。`
+          ? limited
+            ? `共 ${matched} 项，先看不同套餐的低价月卡。到店后选择同一地区和规格。`
+            : `共 ${matched} 项符合筛选。到店后选择同一地区和规格。`
           : budget === 0
             ? '当前没有符合条件的 0 元套餐。先试免费方案，或调整筛选。'
             : '当前没有符合条件的套餐。可返回调整，或查看其他套餐。';
-        if (showControl) showControl.hidden = !rows.length || matched === rows.length;
+        if (showControl)
+          showControl.hidden = !rows.length || (matched === rows.length && !limited && !showAll?.checked);
         const table = results.querySelector<HTMLElement>('.sale-results');
         if (table) table.hidden = !matched && !showAll?.checked;
       };

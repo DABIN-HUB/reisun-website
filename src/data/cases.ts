@@ -66,7 +66,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['java-industrial-collection-architecture', 'modbus-tcp-opc-ua-integration'],
     scope: ['设备与点位建模', '采集运行工作台', '告警与历史追溯'],
     background: [
-      '设备来自不同批次，值班人员需要把设备档案、采集点位和告警放在一起看。保存配置、启动任务、建立连接和成功采样是四个不同的状态。',
+      '我会把最后一次成功读取的时间记在每个点位上。网关还在线，某个寄存器也可能一直读失败。排查时先看同一台设备的其他点位，再看这一笔读取的错误记录。',
     ],
     painPoints: [
       {
@@ -133,18 +133,18 @@ export const cases: CaseStudy[] = [
     ],
     screens: [
       {
-        title: '采集运行总览',
-        description: '查看工位状态、采样时间和趋势，读数过期时只显示历史值。',
+        title: '08:30，检测工位最后一次回传',
+        description: '抽检合格率是 99%。五分钟后连接中断，班报里应保留这条记录，后面的空档留空。',
         highlights: ['运行与连接分开', '异常优先', '采样趋势'],
       },
       {
-        title: '设备与点位工作台',
-        description: '按设备核对连接配置、点位定义、单位和换算规则。',
+        title: '08:35，加工中心超温',
+        description: '主轴从 72 °C 升到 78 °C，超过 75 °C 的告警线。此时仍在采样，可以沿曲线回查升温过程。',
         highlights: ['配置分组', '完整单位', '最后采样时间'],
       },
       {
-        title: '告警追溯视图',
-        description: '从温度告警查回阈值、关联点位、历史区间和处理说明。',
+        title: '08:40，上料机停下',
+        description: '速度读数为 0，停机信号也到了。这里的零是一次有效采样。',
         highlights: ['规则关联', '处理记录', '历史区间'],
       },
     ],
@@ -178,7 +178,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     scope: ['订单与采购协同', '库存与出入库', '经营台账与权限'],
     background: [
-      '销售按订单提出需求，采购员补货，仓库按到货批次收货。用同一套物料编码和来源单号，就能把订单、收发货记录与结算资料对应起来。',
+      '如果第二批入库后接口超时，仓库再点一次提交，会不会多出 30 件？我会给每批收货分配单独的流水号。重试沿用原号，查到已入库就返回原单。只用采购单号去重，反而会把第二批正常收货挡掉。',
     ],
     painPoints: [
       {
@@ -241,18 +241,18 @@ export const cases: CaseStudy[] = [
     ],
     screens: [
       {
-        title: '运营工作台',
-        description: '按采购单列出订购、实收、待收数量，找出需要跟进的批次。',
+        title: '开单时，仓库里还有 24 件',
+        description: 'PO-101 订了 100 件轴承。采购单批下来时，货还在路上，仓库余额仍是 24 件。',
         highlights: ['岗位待办', '单据入口', '口径说明'],
       },
       {
-        title: '订单协同视图',
-        description: '从一张订单查看关联采购、交付安排与执行记录，设计信息可追踪的单据链。',
+        title: '第一批到货 50 件',
+        description: '库管员按实收数量入库，库存变成 74 件。采购员打开原单，还能看到有 50 件没到。',
         highlights: ['状态流转', '关联单据', '变更记录'],
       },
       {
-        title: '库存追溯视图',
-        description: '在库存汇总下查看明细流水与来源单据，让数量变化有据可查。',
+        title: '第二批又到 30 件',
+        description: '两次合计收到 80 件，加上原来的 24 件，库存正好 104 件。剩下的 20 件还在待收清单里。',
         highlights: ['库存口径', '来源明细', '冲销说明'],
       },
     ],
@@ -290,7 +290,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     scope: ['合同资料与版本', '条件审批流程', '履约事项与归档'],
     background: [
-      '业务、法务和财务分头审核，意见散落在聊天记录里。把每次送审的原文和审批意见一起保存，后续才能核对签署版并安排履约。',
+      '审批记录要能打开当时的文件。我的做法是每次送审都保留一份独立副本，审阅意见跟着副本走。即使后来又上传了一份同名文件，点开旧意见也能看到原文。',
     ],
     painPoints: [
       {
@@ -357,18 +357,18 @@ export const cases: CaseStudy[] = [
     ],
     screens: [
       {
-        title: '合同协作工作台',
-        description: '把待审批合同、履约事项与流程状态放在一处，示例人员与事项均为虚构。',
+        title: '6 月 3 日 · 业务退回',
+        description: '第一稿只写了“设备到货后付款”。货到了，按什么标准验收？业务要求补上这一条。',
         highlights: ['角色待办', '状态分组', '履约入口'],
       },
       {
-        title: '版本与审批视图',
-        description: '围绕一个明确版本组织附件、变更说明和节点意见，不混用其他版本的审批结果。',
+        title: '6 月 5 日 · 法务审阅',
+        description: '第二稿加了验收清单，付款期限仍没写明。交付日期有变，这一稿随后撤回。',
         highlights: ['版本快照', '节点意见', '退回路径'],
       },
       {
-        title: '履约台账视图',
-        description: '按合同查看交付和付款计划，记录责任人和办理状态。',
+        title: '6 月 8 日 · 财务通过',
+        description: '第三稿把付款时间写成“验收通过后 7 日内”。审批通过后还要签署，不能直接记成已经付款。',
         highlights: ['计划事项', '责任角色', '归档说明'],
       },
     ],
@@ -402,7 +402,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'docker-deployment-practice'],
     scope: ['移动预约入口', '门店排期工作台', '服务记录与跟进'],
     background: [
-      '顾客选定门店和时段后，需要知道预约是否成立。店员则要依据排班处理改期、登记到店和完成服务，双方看到的进度应来自同一张预约单。',
+      '两位顾客几乎同时提交时，手机上的余量都可能是 1。我会让后台在同一笔事务里扣减名额并保存预约。只有扣减成功才能确认预约，另一位顾客可以换时段。',
     ],
     painPoints: [
       {
@@ -471,18 +471,18 @@ export const cases: CaseStudy[] = [
     ],
     screens: [
       {
-        title: '移动服务首页',
-        description: '以服务选择和预约入口为重点，让手机上的首要操作不被运营信息淹没。',
+        title: '6 月 10 日 16:00 · 申请改期',
+        description: '这班只能接待一位。顾客申请改期，门店尚未确认，原来的名额仍然保留。',
         highlights: ['服务目录', '清晰入口', '模拟门店'],
       },
       {
-        title: '预约确认与进度',
-        description: '确认页说明所选服务与时段，记录页表达改期、取消和完成后的下一步。',
+        title: '6 月 11 日 13:00 · 改期确认',
+        description: '另一笔改期已经确认。新时段排满两人，原来的时段才把名额让出来。',
         highlights: ['确认信息', '业务状态', '恢复方向'],
       },
       {
-        title: '门店排期工作台',
-        description: '围绕日期和门店组织容量、预约和接待记录，说明移动入口背后的业务协同。',
+        title: '6 月 11 日 15:00 · 仍有空位',
+        description: '这班能接待三人，已排一人。顾客可以选剩下的两个名额，提交时还要再查一次。',
         highlights: ['时段容量', '预约列表', '服务跟进'],
       },
     ],

@@ -1,4 +1,5 @@
 ---
+import { articleLabel } from '~/components/blog/format';
 import { Image } from 'astro:assets';
 import { SITE, I18N, METADATA } from 'astrowind:config';
 import Layout from '~/layouts/PageLayout.astro';
@@ -132,7 +133,7 @@ const websiteSchema = {
               <a href={getPermalink(post.permalink, 'post')}>
                 <>
                   <time datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time>
-                  <h3>{post.title}</h3>
+                  <h3>{articleLabel(post)}</h3>
                 </>
               </a>
             </li>

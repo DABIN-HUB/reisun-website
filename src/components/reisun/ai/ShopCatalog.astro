@@ -144,7 +144,14 @@ const fields = [
 <ShopLegacyLinks items={legacyItems.filter(({ id }) => !mapped.has(id))} />
 
 <script>
-  const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
+  const normalize = (text: string) =>
+    text
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/谷歌会员|谷歌ai/g, 'gemini')
+      .replace(/codex\s*积分/g, 'codex点数')
+      .replace(/(pro|codex|gpt)[-_]+(?=\d|plus|pro)/g, '$1')
+      .replace(/(\d),(?=\d{3})/g, '$1');
   class ShopSaleDirectory extends HTMLElement {
     private controller?: AbortController;
 
@@ -160,6 +167,7 @@ const fields = [
       const search = form.querySelector<HTMLInputElement>('input[name="q"]');
       const selects = [...form.querySelectorAll('select')];
       const cards = [...grid.querySelectorAll<HTMLElement>('[data-shop-card]')];
+      const terms = new Map(cards.map((card) => [card, normalize(card.dataset.query ?? '').replace(/\s+/g, '')]));
       const scoped = ['stock', 'category'] as const;
       let scope = new URLSearchParams();
       const missingOptions = new Map<string, string>();
@@ -208,7 +216,7 @@ const fields = [
             missingOptions.size === 0 &&
             (!stock || stock === 'IN_STOCK' || stock === 'in_stock') &&
             hasCategory &&
-            tokens.every((token) => normalize(card.dataset.query ?? '').includes(token)) &&
+            tokens.every((token) => terms.get(card)?.includes(token)) &&
             active.every(
               (field) =>
                 card.dataset[field.name] === field.value ||

@@ -1,4 +1,5 @@
 ---
+import { articleLabel } from '~/components/blog/format';
 import type { GetStaticPaths } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
@@ -19,6 +20,16 @@ interface Props {
   solution: Solution;
 }
 const { solution } = Astro.props;
+const [scenario, modules, check] = {
+  industrial: ['看板上的读数可靠吗？', '采集程序要记下什么', '联调时断开测试设备的连接，看最后读数会不会被误写成零。'],
+  enterprise: [
+    '收货时容易出错的地方',
+    '采购、仓库和财务各看什么',
+    '用同一个收货流水号重发一次，检查库存是否只增加了一次。',
+  ],
+  contract: ['合同改过以后', '谁能看哪一版', '试着从一条旧审批意见打开附件，核对它是否仍指向当时的文件。'],
+  mobile: ['门店忙起来时', '顾客和店员怎么操作', '用两个测试账号同时预约最后一位，检查是否只有一笔预约成功。'],
+}[solution.variant];
 const relatedServices = services.filter((service) => solution.serviceIds.includes(service.id));
 const relatedCases = cases.filter((item) => solution.caseIds?.includes(item.id));
 const relatedPosts = isBlogEnabled && isBlogPostRouteEnabled ? await findPostsBySlugs(solution.postSlugs ?? []) : [];
@@ -58,8 +69,8 @@ const metadata = {
         }
       </nav>
       <section class="corp-chapter" id="problems">
-        <h2 id="problems-title">使用场景</h2><div>
-          <p>{solution.audience}</p><p><strong>第一步：</strong>{solution.startingPoint}</p>
+        <h2 id="problems-title">{scenario}</h2><div>
+          <p>{solution.audience}</p><p>{solution.startingPoint}</p>
           <dl class="corp-rows corp-facts">
             {
               solution.problems.map((item) => (
@@ -75,8 +86,8 @@ const metadata = {
         </div>
       </section>
       <section class="corp-chapter" id="capabilities">
-        <h2 id="capabilities-title">功能模块</h2><div>
-          <div class="corp-grid2 modules">
+        <h2 id="capabilities-title">{modules}</h2><div>
+          <div class="modules">
             {
               solution.modules.map((item) => (
                 <article>
@@ -94,10 +105,10 @@ const metadata = {
             }
           </div>
           <p class="corp-note">
-            候选技术：{solution.technologies.join('、')}。最终选型按环境、数据规模、授权及维护条件确认。
+            可用技术包括{solution.technologies.join('、')}。已有系统优先沿用现有环境。
           </p>
           <details>
-            <summary>开发步骤与设计目标</summary>
+            <summary>展开开发步骤和设计说明</summary>
             {
               [
                 { id: 'advantages-title', title: '设计目标', items: solution.advantages },
@@ -123,9 +134,11 @@ const metadata = {
       <section id="architecture" aria-labelledby="architecture-title" class="architecture">
         <h2 id="architecture-title">{solution.architecture.title}</h2><p>{solution.architecture.description}</p>
         <Flow variant={solution.variant} />
-        <p>各环节需考虑：{solution.architecture.crossCutting.join('、')}。</p>
+        <p class="check"><strong>验收时可以这样试</strong>{check}</p>
         <details>
-          <summary>各层功能与接口</summary><dl class="corp-grid2 corp-facts">
+          <summary>查看接口和技术细节</summary><p>{solution.architecture.crossCutting.join('、')}</p><dl
+            class="corp-grid2 corp-facts"
+          >
             {
               solution.architecture.layers.map((layer) => (
                 <div>
@@ -144,10 +157,10 @@ const metadata = {
       <section class="corp-chapter" id="delivery">
         <h2 id="delivery-title">交付清单</h2><div class="corp-grid2">
           <div>
-            <h3>按项目约定交付</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
+            <h3>可约定交付的资料</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
           </div>
           <div>
-            <h3 id="scope-title">实施限制与可选服务</h3><ul class="corp-list">
+            <h3 id="scope-title">需要单独确认的事项</h3><ul class="corp-list">
               {solution.boundaries.map((item) => <li>{item}</li>)}
             </ul>
           </div>
@@ -155,7 +168,7 @@ const metadata = {
             Boolean(solution.preparation?.length) && (
               <div class="solution-preparation">
                 <>
-                  <h3>启动前请准备</h3>
+                  <h3>开始前需要哪些资料？</h3>
                   <ul class="corp-list">
                     {solution.preparation?.map((item) => (
                       <li>{item}</li>
@@ -202,7 +215,7 @@ const metadata = {
                       {relatedPosts.map((item) => (
                         <li>
                           <a class="corp-link" href={getPermalink(item.permalink, 'post')}>
-                            {item.title}
+                            {articleLabel(item)}
                           </a>
                         </li>
                       ))}
@@ -230,6 +243,33 @@ const metadata = {
 </Layout>
 
 <style>
+  .modules article {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--corp-line);
+  }
+  .modules article:first-child {
+    padding-top: 0;
+  }
+  .modules ul.corp-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 20px;
+    padding: 0;
+    list-style: none;
+    color: var(--corp-muted);
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  .check {
+    padding: 16px 20px;
+    border-left: 3px solid var(--corp-blue);
+    background: #f5f8fc;
+  }
+  .check strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+</style><style>
   .solution-opening {
     display: grid;
     align-items: center;

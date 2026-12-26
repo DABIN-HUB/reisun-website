@@ -39,8 +39,7 @@ const schema = {
     <header id="catalog-pricing">
       <h1>全部商品</h1>
       <p>
-        同款同条件按价格从低到高排列。<a data-astro-prefetch="hover" href="/ai/tools/compare">对比套餐</a
-        >。到店后需重选规格。
+        <a data-astro-prefetch="hover" href="/ai/tools/compare">套餐对比 →</a>
       </p>
     </header>
     <FormerSales {items} /><ShopCatalog {items} legacyItems={shopItems} directory />
@@ -68,6 +67,11 @@ const schema = {
     padding-block: 1rem 3.5rem;
   }
   .directory header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
     margin-block: 0.75rem 1.2rem;
   }
   .directory h1 {

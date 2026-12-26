@@ -1,4 +1,5 @@
 ---
+import { articleIntro } from '~/components/blog/format';
 import { APP_BLOG } from 'astrowind:config';
 import type { MarkdownHeading } from 'astro';
 import { getEntry, render } from 'astro:content';
@@ -49,7 +50,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
           )
         }
       </div>
-      {post.excerpt && <p class="article-summary">{post.excerpt}</p>}
+      {articleIntro(post) && <p class="article-summary">{articleIntro(post)}</p>}
     </header>
     {
       post.image && (

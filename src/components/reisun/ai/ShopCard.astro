@@ -21,7 +21,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
   data-shop-card
   data-v4-sale
   data-sale-id={item.id}
-  data-query={`${item.title} ${platform} ${item.region} ${regionAlias} ${period} ${item.points ?? ''} ${item.delivery} ${item.condition}`}
+  data-query={`${item.title} ${item.tier} ${item.region} ${regionAlias} ${period} ${item.points ?? ''} ${item.delivery} ${item.condition}`}
   data-tier={item.tier}
   data-region={item.region}
   data-platform={platform}

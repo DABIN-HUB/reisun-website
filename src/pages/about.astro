@@ -10,126 +10,166 @@ const metadata = {
   title: '关于与合作方式',
   description: `${brand.description ?? ''}了解品牌定位、需求准备、阶段交付与合作边界。`,
 };
-const focus = [
-  {
-    title: '业务应用与协作',
-    description: '同一张采购单，采购员可以改数量，主管负责审批，仓库按到货数量入库。',
-    href: '/services#java-enterprise',
-  },
-  {
-    title: '设备采集与监控',
-    description: '设备停机和网络断线都可能导致读数不变。看板上要能分清这两种情况。',
-    href: '/services#industrial-iot',
-  },
-  {
-    title: '系统对接与维护',
-    description: '旧系统换接口时，逐项核对字段、历史数据和同步失败后的补发方式。',
-    href: '/services#data-integration',
-  },
-];
-const workingSteps = [
-  { title: '梳理需求', description: '确认谁在使用、哪里受阻，以及怎样算完成。' },
-  { title: '方案与原型', description: '用原型走一遍实际业务，定下第一版要做的功能。' },
-  { title: '分段实施', description: '每做完一段就演示一次，记录需要调整的地方。' },
-  { title: '测试与交接', description: '按约定场景验收，交接代码、接口和部署说明，并明确维护安排。' },
+const notes = [
+  [
+    '工业数据采集',
+    '上位机上的温度十分钟没变，我会先查最后一次采样时间，再去看网关日志。现场仪表还在变，问题就可能出在采集或传输这一路。',
+    '/services#industrial-iot',
+    '设备接入',
+    '/blog/java-industrial-collection-architecture',
+    'Java 采集服务怎么分工',
+  ],
+  [
+    '企业软件开发',
+    '一份合同改过三次，财务手里却只有最后一版。做审批系统时，我会把每次送审的附件和当时的意见放在一起，方便日后核对。',
+    '/services#java-enterprise',
+    '企业应用',
+    '/cases/contract-workflow',
+    '试着切换合同版本',
+  ],
+  [
+    '旧系统维护',
+    '接口超时，发送方显示失败，仓库那边可能已经入库了。排查这类问题，我需要一张脱敏单据和两边同一时段的日志。',
+    '/services#data-integration',
+    '接口开发',
+    '/services#system-upgrade',
+    '升级与维护',
+  ],
 ];
 ---
 
 <Layout metadata={metadata}>
   <Frame>
-    <header class="corp-width corp-intro about-intro">
-      <h1>关于 REISUN</h1><p id="brand-heading">
-        我是{brand.name}，REISUN 的开发者。我主要做 Java 后端开发、工业设备接入和企业系统集成。<a
-          href="/ai"
-          class="corp-link">星核 AI 商城</a
-        >提供 AI 商品选购与订单帮助。
-      </p>
+    <header class="corp-width profile">
+      <div>
+        <p class="byline">关于 REISUN</p>
+        <h1 id="brand-heading">你好，我是{brand.name}。</h1>
+        <p>我做 Java 后端开发，平时写得最多的是设备采集程序和企业管理系统，也接手已有项目的维护和接口改造。</p>
+        <p>
+          在这里，我把开发中常遇到的问题做成了<a class="corp-link" href="/cases">交互演示</a
+          >。你可以切换工位、翻看收货流水，或者看看一份合同改了几次。
+        </p>
+      </div>
+      <aside aria-labelledby="technology-heading">
+        <h2 id="technology-heading">我常用的工具</h2>
+        <dl>
+          {
+            [
+              ['后端', 'Java · Spring Boot'],
+              ['前端', 'Vue · TypeScript'],
+              ['设备接入', 'Modbus TCP · OPC UA'],
+              ['部署', 'Linux · Docker'],
+            ].map(([label, stack]) => (
+              <div>
+                <>
+                  <dt>{label}</dt>
+                  <dd>{stack}</dd>
+                </>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="corp-link" href="/blog">读我的技术笔记 →</a>
+      </aside>
     </header>
     <section class="corp-width corp-chapter" aria-labelledby="capabilities-heading">
-      <div><h2 id="capabilities-heading">擅长领域</h2><a class="corp-link" href="/services">全部服务</a></div>
-      <div class="corp-rows about-fields">
+      <div><h2 id="capabilities-heading">平时做的项目</h2><a class="corp-link" href="/services">全部开发服务</a></div>
+      <div class="notes">
         {
-          focus.map((item) => (
+          notes.map(([name, body, href, label, more, read]) => (
             <article>
               <>
-                <h3>
-                  <a class="corp-link" href={item.href}>
-                    {item.title} <span aria-hidden="true">↗</span>
-                  </a>
-                </h3>
-                <p>{item.description}</p>
+                <h3>{name}</h3>
+                <p>{body}</p>
+                <div class="corp-actions">
+                  <>
+                    <a class="corp-link" href={href}>
+                      {label}
+                    </a>
+                    <a class="corp-link" href={more}>
+                      {read} →
+                    </a>
+                  </>
+                </div>
               </>
             </article>
           ))
-        }<p id="technology-heading">
-          技术方向包括 Java / Spring Boot、Vue / TypeScript、关系型数据和设备接口；具体选型按项目环境与联调条件确认。
-        </p>
+        }
       </div>
     </section>
     <section class="corp-width corp-chapter" aria-labelledby="method-heading">
-      <h2 id="method-heading">合作方式</h2><div>
-        <ol class="corp-grid2 about-steps" role="list">
-          {
-            workingSteps.map((item, index) => (
-              <li>
-                <>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
-                    </>
-                  </div>
-                </>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="corp-note" id="principles-heading">
-          合作主体、开发范围、验收标准和后续维护以双方约定为准。<a class="corp-link" href="/cases">项目演示</a
-          >不是商业交付记录。
+      <h2 id="method-heading">怎么一起做项目</h2>
+      <div>
+        <p>
+          需求还没写完也可以聊。比如你想改仓库收货的流程，发一张隐去公司名和金额的入库单，圈出每次都得手填的几项就行。
         </p>
-        {legalName && <p>经确认的合作主体：{legalName}</p>}{location && <p>经确认的所在地：{location}</p>}
+        <p>
+          我会先问清楚这张单从哪里来、谁来填、填错了怎么改。我们用一张样单把原型走通，再定第一版的范围。后面分段演示，交接时一起核对代码、接口和部署说明。
+        </p>
+        <p class="corp-note" id="principles-heading">
+          本站案例使用模拟数据。签约主体、交付内容、验收和维护安排由双方约定。
+        </p>
+        {legalName && <p>签约主体为{legalName}</p>}{location && <p>所在地为{location}</p>}
+        <p>想了解 AI 会员或查询订单，请到<a class="corp-link" href="/ai">星核 AI 商城</a>。</p>
       </div>
     </section>
-    <Cooperate title="有一段流程想改进？" description="告诉我现在用什么软件，哪一步最费时间。" />
+    <Cooperate title="有项目想聊聊？" description="微信或邮件都可以。发截图之前，记得遮住账号和客户资料。" />
   </Frame>
 </Layout>
-
 <style>
-  .about-intro {
-    padding-bottom: clamp(30px, 4.4vw, 60px);
+  .profile {
+    display: grid;
+    align-items: center;
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: clamp(40px, 7vw, 106px);
   }
-  .about-fields {
-    border-top: 0;
+  .profile h1 {
+    font-size: clamp(30px, 4vw, 58px);
+    letter-spacing: -0.035em;
+    margin-bottom: 22px;
   }
-  .about-fields article {
-    padding-top: 0;
+  .profile p:not(.byline),
+  .corp-chapter p {
+    max-width: 38em;
+    margin-block: 12px;
+    line-height: 1.9;
   }
-  .about-fields article + article {
-    padding-top: 8px;
-  }
-  .about-fields p {
-    margin-top: 0;
-  }
-  .about-fields > p:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-  .about-steps li {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  .about-steps li > span {
+  .byline {
     color: var(--corp-blue);
-    font-weight: 700;
+    font-weight: 600;
+    margin-bottom: 10px;
   }
-  .corp-note {
-    margin-top: 22px;
+  aside {
+    border-left: 3px solid var(--corp-blue);
+    padding: clamp(16px, 3vw, 36px);
+    background: #f6f8fb;
   }
-  .about-intro a,
-  .corp-note a {
-    display: inline;
+  aside h2 {
+    font-size: 20px;
+  }
+  dl {
+    margin-block: 16px;
+  }
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    border-bottom: 1px solid var(--corp-line);
+    padding-block: 10px;
+    font-size: 15px;
+  }
+  dt {
+    color: var(--corp-muted);
+  }
+  article + article {
+    border-top: 1px solid var(--corp-line);
+    padding-top: 28px;
+    margin-top: 28px;
+  }
+  @media (min-width: 900px) {
+    .profile {
+      grid-template-columns: 1.4fr 1fr;
+    }
   }
 </style>

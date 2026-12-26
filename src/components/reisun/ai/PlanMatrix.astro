@@ -19,7 +19,16 @@ const selected = plans.map(({ tier }) => {
 });
 
 const rows = [
-  { label: '更适合', values: ['问答、翻译和轻量写作', '经常用文件、推理或编码', '长期、频繁受用量限制的工作'] },
+  {
+    label: '用途',
+    values: [
+      '问答、翻译、短文润色',
+      '分析文件、写作、编程',
+      '频繁用完 Plus 额度时比较',
+      '编程或分析任务经常超出 Pro 100 额度',
+      'Pro 200 仍不够用的长任务',
+    ],
+  },
   {
     label: '月费怎么查',
     values: ['看账户所在地区的 Go 结账页', '对照 Plus 官方标价与当地结账总额', '先选具体 Pro 档，再看账期与总额'],
@@ -112,7 +121,7 @@ const rows = [
           }
         </tr>
         <tr>
-          <th scope="row">购买条件</th>
+          <th scope="row">交付与账号</th>
           {
             plans.map((p, i) => {
               const { item } = selected[i];
@@ -150,13 +159,10 @@ const rows = [
   </div>
   <section id="plan-upgrade" class="v4-section v4-body">
     <h2>什么时候值得升级？</h2>
+    <p>平时只问问题、改短文，可以先看 Go。需要 Codex Cloud 的话，Go 不含这项功能，请先确认自己的 Plus 账号能否使用。</p>
     <p>
-      Go 和 Plus 的区别，先看上传、推理和编码是否是日常必需。轻量问答能做完就不用升档；如果必须使用 Codex Cloud，Go
-      不包含该项，先核对 Plus 账号是否符合资格。
-    </p>
-    <p>
-      Plus 和 Pro
-      的区别，先看有多少任务确实被额度挡住。若瓶颈是测试时间或人工评审，升档不会缩短它；若同一模型一周反复触及用量上限，再按具体档位和额外月费比较。
+      考虑从 Plus 换到 Pro
+      时，可以记一周用量。每次停下来是在等额度恢复，还是在等测试跑完？如果总是前一种情况，再对比各档月费。
     </p>
     <p>
       <a href="/ai/guides/compare-pro-tiers">比较三个 Pro 档的适用场景</a> · <a
