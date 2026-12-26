@@ -1,0 +1,295 @@
+---
+import { Image } from 'astro:assets';
+import gateway from '~/assets/commercial/iot.webp';
+import type { SolutionVariant } from '~/data/solutions';
+import { purchases, shifts, stations, versions, sampleTime } from '~/data/demos';
+interface Props {
+  variant: SolutionVariant;
+  href: string;
+  compact?: boolean;
+}
+const { variant, href, compact = false } = Astro.props;
+const titles = {
+  industrial: '网关最后收到了什么？',
+  enterprise: '采购单还有多少货没到？',
+  contract: '哪一版写明了付款期限？',
+  mobile: '顾客还能约哪个时段？',
+};
+const link = (key: string) => ({ href: href + '#' + key, id: compact ? undefined : key + '-panel' });
+const anchor = (key: string) => (compact ? undefined : key);
+---
+
+<figure class:list={['scene', variant, { compact }]} id={compact ? undefined : 'demo'}>
+  <figcaption>
+    <strong id={compact ? undefined : 'preview-title'}>{titles[variant]}</strong><small>模拟数据</small>
+  </figcaption>
+  {
+    variant === 'industrial' && (
+      <div class="network">
+        <div class="gateway">
+          <Image src={gateway} width={190} alt="工业采集网关" loading={compact ? 'lazy' : 'eager'} />
+          采集网关
+        </div>
+        <div>
+          {stations.map((s, i) => (
+            <a {...link('station-' + i)}>
+              <b id={anchor('station-' + i)}>
+                {s.label} <em class:list={{ offline: s.status === '断线' }}>{s.status}</em>
+              </b>
+              <span>
+                {sampleTime(s.readings.length - 1)} · {s.metric} {s.readings.at(-1)} {s.unit}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {
+    variant === 'enterprise' && (
+      <div class="manifest">
+        <div class="head">
+          <>
+            <span>采购物料</span>
+            <span>实收 / 订购</span>
+            <span>待收</span>
+          </>
+        </div>
+        {purchases.map((p, i) => (
+          <a {...link('purchase-' + i)}>
+            <b id={anchor('purchase-' + i)}>
+              {p.material}
+              <small>{p.code}</small>
+            </b>
+            <span>
+              {p.received} / {p.ordered}
+              <progress value={p.received} max={p.ordered} aria-label={p.material + '收货进度'} />
+            </span>
+            <b>{p.waiting} 件</b>
+          </a>
+        ))}
+      </div>
+    )
+  }
+  {
+    variant === 'contract' && (
+      <div class="documents">
+        {versions.map((v, i) => (
+          <a {...link('version-' + i)}>
+            <b id={anchor('version-' + i)}>
+              {v.version} <small>{v.date}</small>
+            </b>
+            <span>
+              {v.clause}
+              <small>
+                {v.reviewer} · {v.status}
+              </small>
+            </span>
+          </a>
+        ))}
+      </div>
+    )
+  }
+  {
+    variant === 'mobile' && (
+      <div class="planner">
+        {shifts.map((day, d) => (
+          <div>
+            <a {...link('date-' + d)}>
+              <b id={anchor('date-' + d)}>{day.date}</b>
+            </a>
+            {day.slots.map((s, i) => (
+              <a {...link('slot-' + d + '-' + i)}>
+                <b id={anchor('slot-' + d + '-' + i)}>{s.time}</b>
+                <em class:list={{ offline: s.capacity === s.booked }}>
+                  {s.capacity === s.booked ? '满员' : '余 ' + (s.capacity - s.booked) + ' 位'}
+                </em>
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
+  <a class="enter" href={href + '#demo'}
+    >体验{{ industrial: '工位监控', enterprise: '采购入库', contract: '合同审批', mobile: '门店预约' }[variant]}
+    <span aria-hidden="true">→</span></a
+  >
+</figure>
+<style>
+  .scene {
+    --accent: #1355aa;
+    --wash: #edf5ff;
+    min-width: 0;
+    padding: clamp(15px, 2.6vw, 38px);
+    border-radius: 20px;
+    background: var(--wash);
+    font-variant-numeric: tabular-nums;
+    color: #17283a;
+    font-size: 15px;
+  }
+  .enterprise {
+    --wash: #e7f6f1;
+    --accent: #00705d;
+  }
+  .contract {
+    --wash: #f5efe4;
+    --accent: #855321;
+  }
+  .mobile {
+    --wash: #efedff;
+    --accent: #5642b8;
+  }
+  figcaption,
+  .planner a,
+  .network b,
+  .enter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  figcaption {
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  strong {
+    font-size: clamp(17px, 1.45vw, 22px);
+  }
+  small {
+    display: block;
+    color: #576477;
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .scene a {
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
+    scroll-margin-top: 110px;
+  }
+  .scene a:hover,
+  .scene a:target,
+  .scene a:has(:target) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .scene .enter {
+    margin-top: 10px;
+    margin-bottom: -8px;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .network {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 5%;
+    align-items: center;
+  }
+  .gateway {
+    text-align: center;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .gateway img {
+    width: 100%;
+    mix-blend-mode: multiply;
+  }
+  .network a,
+  .documents a {
+    display: block;
+    background: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .network a + a,
+  .documents a + a {
+    margin-top: 8px;
+  }
+  .network span,
+  .head {
+    font-size: 13px;
+    color: #53627a;
+  }
+  em {
+    font-style: normal;
+    color: #006855;
+    font-size: 13px;
+  }
+  .offline {
+    color: #965014;
+  }
+  .manifest,
+  .planner > div {
+    background: white;
+    padding: 8px 5%;
+    border-radius: 12px;
+  }
+  .manifest > * {
+    display: grid;
+    grid-template-columns: 32% 40% 28%;
+    align-items: center;
+    padding: 12px 0;
+  }
+  .manifest > * + *,
+  .planner a + a {
+    border-top: 1px solid #e4e9ee;
+  }
+  .manifest > * :last-child:is(b),
+  .head span:last-child {
+    text-align: right;
+  }
+  progress {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent);
+  }
+  .documents a {
+    display: grid;
+    grid-template-columns: 20% 1fr;
+    gap: 10px;
+    border-left: 3px solid #ddcaa8;
+    border-radius: 3px;
+  }
+  .documents a:last-child {
+    border-color: var(--accent);
+    box-shadow: 0 7px 14px #74522710;
+  }
+  .documents small {
+    margin-top: 4px;
+  }
+  .planner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .planner > div {
+    padding: 10px 10%;
+  }
+  .planner a:first-child {
+    color: var(--accent);
+  }
+  @media (max-width: 600px) {
+    .scene {
+      font-size: 14px;
+    }
+    .network {
+      grid-template-columns: 1fr;
+    }
+    .gateway {
+      display: none;
+    }
+    .planner {
+      gap: 6px;
+    }
+    .planner > div {
+      padding: 6px 8px;
+    }
+    .planner a {
+      flex-wrap: wrap;
+    }
+  }
+</style>

@@ -4,6 +4,24 @@ import Trend from './Trend.astro';
 import { stations, sampleTime } from '~/data/demos';
 ---
 
+<div class="fleet">
+  {
+    stations.map((s) => (
+      <div>
+        <>
+          <small>
+            {s.label} · {s.status}
+          </small>
+          <b>
+            {s.status === '断线' ? '最后读数 ' : ''}
+            {s.readings.at(-1)} {s.unit}
+          </b>
+          <time>{sampleTime(s.readings.length - 1)}</time>
+        </>
+      </div>
+    ))
+  }
+</div>
 <div class="demo-options" role="group" aria-label="切换工位">
   {
     stations.map((station, i) => {
@@ -48,6 +66,46 @@ import { stations, sampleTime } from '~/data/demos';
   }
 </div>
 <style>
+  .fleet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .fleet div {
+    display: grid;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 8px;
+  }
+  .fleet small,
+  time {
+    font-size: 13px;
+    color: #586779;
+  }
+  .fleet b {
+    font-size: clamp(16px, 1.55vw, 21px);
+  }
+  @media (max-width: 680px) {
+    .fleet {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .fleet div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px;
+      gap: 4px;
+    }
+    .fleet b {
+      font-size: 13px;
+    }
+    .fleet time {
+      display: none;
+    }
+  }
   .reading {
     display: grid;
     gap: 18px 6%;

@@ -13,12 +13,14 @@ interface Props {
 const { options, item, tier, title, description } = Astro.props;
 const spec = (row: SaleItem) =>
   `${row.region} · ${row.points ? `${row.points} 点整包` : `${row.months} 个月`} · ${row.delivery}`;
+const term = (row: SaleItem) => (row.points ? '整包价格' : `订阅时长 · ${row.months} 个月`);
 const choices = options.map((row) => ({
   id: row.id,
   title: row.title,
   price: salePrice(row.priceMinor),
   minor: row.priceMinor,
   spec: spec(row),
+  term: term(row),
   condition: row.condition,
 }));
 const groups = new Set(options.map((row) => row.tier)).size > 1;
@@ -76,7 +78,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
               </label>
             )}
           </shop-region>
-          <p class="decision-spec">{spec(item)}</p>
+          <p class="decision-spec">{term(item)}</p>
           <p data-condition-copy>{item.condition}</p>
           <div class="decision-actions">
             <>
@@ -84,7 +86,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
               <a href="/ai/order-help">订单帮助</a>
             </>
           </div>
-          <small>进入店铺后，请重新选择相同地区与规格。</small>
+          <small>到店后请选相同的地区和规格。</small>
         </div>
       ) : (
         <p class="topic-next">
@@ -121,8 +123,15 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
       const { signal } = this.scope;
       const root = this.closest('article');
       if (!root) return;
-      const choices: { id: string; title: string; price: string; minor: number; spec: string; condition: string }[] =
-        JSON.parse(this.dataset.choices ?? '[]');
+      const choices: {
+        id: string;
+        title: string;
+        price: string;
+        minor: number;
+        spec: string;
+        term: string;
+        condition: string;
+      }[] = JSON.parse(this.dataset.choices ?? '[]');
       const restore = () => {
         const alias = document.getElementById(location.hash.slice(1))?.closest<HTMLElement>('tr[data-sale-id]');
         const id = selectedSku(
@@ -142,7 +151,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
         const render = (selector: string, text?: string) =>
           root.querySelectorAll<HTMLElement>(selector).forEach((el) => (el.textContent = text ?? ''));
         render('.decision-price strong, .dock-price strong', selected?.price);
-        render('.decision-spec', selected?.spec);
+        render('.decision-spec', selected?.term);
         render('[data-condition-copy]', selected?.condition);
         render('.dock-title', selected && `${selected.title} · ${selected.spec}`);
         root
@@ -327,11 +336,11 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
       gap: 0.1rem;
     }
     .topic-art {
-      height: 5.75rem;
+      height: 7rem;
       border-radius: 14px;
     }
     .topic-art :global(.sale-art) {
-      width: 5.7rem;
+      width: 6.9rem;
     }
     .decision h1 {
       font-size: clamp(1.875rem, 7.7vw, 2.4rem);

@@ -257,7 +257,7 @@ export const cases: CaseStudy[] = [
       },
     ],
     value: [
-      { title: '对齐物料编码', description: '明确每类资料由谁维护，避免重复建档。' },
+      { title: '统一物料编码', description: '采购和仓库共用一份物料档案，避免同一种零件出现两个编号。' },
       { title: '查库存来源', description: '从库存流水查回采购单、收货批次和冲销凭证。' },
       { title: '逐步扩展', description: '从订单和库存开始，按需补充费用与结算接口。' },
     ],

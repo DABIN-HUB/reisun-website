@@ -12,7 +12,7 @@ const tiers = ['plus', 'pro100', 'pro200', 'pro500'] as const;
 const uses: Record<string, string> = {
   plus: '日常办公与学习',
   pro100: '高频编程与调试',
-  pro200: '较高用量的开发与分析',
+  pro200: '开发与数据分析',
   pro500: '长时间密集任务',
 };
 const cards = tiers.flatMap((tier) => {
@@ -48,12 +48,14 @@ const cards = tiers.flatMap((tier) => {
               </a>
             </h3>
             <p>{uses[item.tier]}</p>
+            <small class="origin">
+              {item.region} · {item.months} 个月
+            </small>
           </div>
           <div class="tier-actions">
             <p class="tier-price">
               <strong>{salePrice(item.priceMinor)}</strong>
               {item.multiple && ' 起'}
-              <small> / 月</small>
             </p>
             <ShopPurchase {item} compact />
           </div>
@@ -68,6 +70,21 @@ const cards = tiers.flatMap((tier) => {
 }
 
 <style>
+  .origin {
+    display: block;
+    color: #506077;
+    font-size: 0.8rem;
+    margin-bottom: 0.4rem;
+  }
+  @media (max-width: 640px) {
+    .origin {
+      font-size: 0.75rem;
+      margin-bottom: 0;
+    }
+    .tier-info h3 a {
+      min-height: 36px;
+    }
+  }
   .tier-showcase {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

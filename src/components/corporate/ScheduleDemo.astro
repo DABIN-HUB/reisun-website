@@ -27,7 +27,17 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
                   </p>
                 </div>
                 <div>
-                  <h3>预约处理</h3>
+                  <h3>门店排班 · {date}</h3>
+                  <ul class="roster">
+                    {slots.map((s) => (
+                      <li aria-current={s.time === time ? 'time' : undefined}>
+                        <b>{s.time}</b>
+                        <span>{s.staff}</span>
+                        <span>{s.capacity - s.booked ? '余 ' + (s.capacity - s.booked) + ' 位' : '满员'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <h4>预约处理</h4>
                   <p>{note}</p>
                   <ol role="list" aria-label="预约进度">
                     {steps.map((name, i) => (
@@ -47,14 +57,52 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
 </div>
 <style>
   .schedule {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: 20px 5%;
     align-items: center;
   }
+  .roster {
+    margin: 12px 0 22px;
+    padding: 0;
+  }
+  .roster li {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 6px;
+    border-top: 1px solid var(--corp-line);
+  }
+  .roster li[aria-current] {
+    background: #f2edff;
+  }
   .shift {
     padding: 18px;
     background: var(--corp-soft);
-    border-radius: 10px;
+    border-radius: 28px;
+    border: 5px solid #28273b;
+    max-width: 310px;
+    width: 100%;
+    margin: auto;
+    background: linear-gradient(180deg, #ece7ff, #fafaff);
+    padding-block: 32px;
+  }
+  .shift:before {
+    content: '预约详情';
+    display: block;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #6045ac;
+    font-weight: 650;
+  }
+  .shift:after {
+    content: '';
+    display: block;
+    margin: 30px auto -19px;
+    width: 35%;
+    height: 4px;
+    background: #292637;
+    border-radius: 9px;
   }
   .places {
     display: flex;
@@ -92,7 +140,8 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
   }
   @media (min-width: 720px) {
     .schedule {
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     }
   }
 </style>

@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
-import Demo from '~/components/corporate/Demo.astro';
+import Scenario from '~/components/corporate/Scenario.astro';
 import Flow from '~/components/corporate/Flow.astro';
 
 import Cooperate from '~/components/corporate/Cooperate.astro';
@@ -38,11 +38,12 @@ const metadata = {
       ><span aria-current="page">{solution.title}</span>
     </nav>
     <header class="corp-width corp-intro solution-opening">
-      <div><h1>{solution.title}</h1><p>{solution.introduction}</p></div>
-      <a href="/contact" class="corp-button">咨询方案</a>
+      <div>
+        <h1>{solution.title}</h1><p>{solution.introduction}</p>
+        <a href="/contact" class="corp-button">咨询方案</a>
+      </div><div id="preview"><Scenario variant={solution.variant} href={`/cases/${relatedCases[0].id}`} /></div>
     </header>
     <div class="corp-width solution-detail">
-      <div id="preview"><Demo variant={solution.variant} /></div>
       <nav class="corp-nav" aria-label="方案内容导航">
         <a class="corp-link" href="#problems">使用场景</a><a class="corp-link" href="#capabilities">功能模块</a><a
           class="corp-link"
@@ -58,7 +59,7 @@ const metadata = {
       </nav>
       <section class="corp-chapter" id="problems">
         <h2 id="problems-title">使用场景</h2><div>
-          <p>{solution.audience}</p><p><strong>建议从这里开始：</strong>{solution.startingPoint}</p>
+          <p>{solution.audience}</p><p><strong>第一步：</strong>{solution.startingPoint}</p>
           <dl class="corp-rows corp-facts">
             {
               solution.problems.map((item) => (
@@ -224,20 +225,28 @@ const metadata = {
         </div>
       </section>
     </div>
-    <Cooperate />
+    <Cooperate variant={solution.variant} />
   </Frame>
 </Layout>
 
 <style>
   .solution-opening {
-    display: flex;
+    display: grid;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
+    gap: clamp(22px, 4vw, 64px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 960px) {
+    .solution-opening {
+      grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    }
+  }
+  .solution-opening h1 {
+    font-size: clamp(30px, 3.6vw, 54px);
+    text-wrap: balance;
   }
   .solution-opening .corp-button {
-    flex: none;
+    margin-top: 24px;
   }
   .solution-detail .corp-nav {
     margin-top: 20px;

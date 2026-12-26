@@ -39,9 +39,10 @@ const workingSteps = [
   <Frame>
     <header class="corp-width corp-intro about-intro">
       <h1>关于 REISUN</h1><p id="brand-heading">
-        我是 {brand.name}，一名个人开发者。REISUN 是我的软件开发官网。我主要做 Java
-        后端开发、工业设备接入和企业系统集成。<a href="/ai" class="corp-link">星核 AI 商城</a>提供 AI
-        商品选购与订单帮助。
+        我是{brand.name}，REISUN 的开发者。我主要做 Java 后端开发、工业设备接入和企业系统集成。<a
+          href="/ai"
+          class="corp-link">星核 AI 商城</a
+        >提供 AI 商品选购与订单帮助。
       </p>
     </header>
     <section class="corp-width corp-chapter" aria-labelledby="capabilities-heading">
@@ -91,7 +92,7 @@ const workingSteps = [
         {legalName && <p>经确认的合作主体：{legalName}</p>}{location && <p>经确认的所在地：{location}</p>}
       </div>
     </section>
-    <Cooperate />
+    <Cooperate title="有一段流程想改进？" description="告诉我现在用什么软件，哪一步最费时间。" />
   </Frame>
 </Layout>
 

@@ -52,7 +52,7 @@ export const solutions: Solution[] = [
     audience: '需要设备联网、产线监测、能耗汇集的制造与设备管理团队。',
     introduction:
       '看板上的温度一直没变，可能是设备运行平稳，也可能是网关断了。把最后采样时间和连接状态放在读数旁边，值班人员就知道该查哪里。',
-    startingPoint: '先选代表设备与少量关键点位，约定只读权限、读数比对方法和异常恢复条件，再评估扩展批次。',
+    startingPoint: '挑一台设备，读取几个关键点位，和仪表显示值逐一比对，再测试断线重连。',
     problems: [
       {
         title: '设备类型多，接入条件不一致',
@@ -170,7 +170,7 @@ export const solutions: Solution[] = [
     audience: '需要统一采购、库存、项目与办公审批的企业业务与管理团队。',
     introduction:
       '采购单批了 100 件，仓库只收到 80 件。入库按实收数量记，剩余 20 件留在待收清单，采购和仓库都能查回原单。',
-    startingPoint: '选择采购到入库或项目到费用的一条高频业务链，用脱敏单据明确状态、责任人和对账口径。',
+    startingPoint: '拿一张分批到货的采购单，看看采购、仓库和财务各自需要记录哪些数量。',
     problems: [
       {
         title: '同一份信息在多处重复维护',
@@ -186,7 +186,7 @@ export const solutions: Solution[] = [
       },
     ],
     architecture: {
-      title: '以业务单据连接部门协作',
+      title: '一张采购单，从申请到入库',
       description:
         '以岗位工作台连接单据模块，共享主数据、权限与流程规则；明确已有 ERP 的数据归属、同步方向和对账责任。',
       layers: [
@@ -218,7 +218,7 @@ export const solutions: Solution[] = [
     modules: [
       {
         title: '基础资料与权限',
-        description: '统一业务编码和维护责任，区分菜单、操作与组织数据范围。',
+        description: '采购和仓库使用同一套物料编码。采购员改订单，库管员登记实收数量。',
         features: ['组织、岗位与角色', '客户、供应商和物料资料', '操作权限与数据范围'],
       },
       {
@@ -227,7 +227,7 @@ export const solutions: Solution[] = [
         features: ['采购、入库与库存台账', '项目协作与费用申请', '条件审批、退回与处理记录'],
       },
       {
-        title: '查询报表与系统集成',
+        title: '库存查询与财务对账',
         description: '按来源单据汇总，定义同步失败、重复接收与对账差异的处理入口。',
         features: ['单据关联与业务查询', '指标口径与报表导出', '接口同步、失败处理与对账'],
       },
@@ -274,7 +274,7 @@ export const solutions: Solution[] = [
     audience: '需要规范合同审批、版本归档和履约跟进的业务、法务与管理团队。',
     introduction:
       '审批通过后又改了付款条款，怎样查到审批人当时看的版本？把审批记录和文件快照一起保存，签订后按合同约定跟踪回款日期。',
-    startingPoint: '选择一类高频合同，先用脱敏模板约定审批版本、退回规则、履约责任与归档要求。',
+    startingPoint: '用一份脱敏模板标出哪些条款修改后需要重新送审。',
     problems: [
       {
         title: '版本散落，难判断哪份有效',
@@ -290,7 +290,7 @@ export const solutions: Solution[] = [
       },
     ],
     architecture: {
-      title: '一份台账，贯穿合同全流程',
+      title: '从送审版本查到付款日期',
       description: '以合同记录关联文件版本、流程实例与履约事项；审批绑定明确版本，签章和财务作为独立的可选集成边界。',
       layers: [
         { title: '角色工作台', description: '按职责协作', items: ['业务发起', '法务审阅', '审批处理', '履约跟进'] },
@@ -389,7 +389,7 @@ export const solutions: Solution[] = [
     audience: '需要预约服务、会员运营、订单管理或移动业务入口的产品与运营团队。',
     introduction:
       '两位顾客同时选中最后一个时段，门店只能接待一位。预约页和店员后台共用一份排班表，提交时再查一次余量。',
-    startingPoint: '先选预约、业务申请或移动填报的一条核心路径，明确用户、后台责任人、取消规则与反馈状态。',
+    startingPoint: '选一个排满的时段，试着处理取消、改期和重新放号。',
     problems: [
       {
         title: '入口很多，核心操作不清楚',

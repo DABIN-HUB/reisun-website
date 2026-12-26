@@ -1,7 +1,9 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
-import CaseVisual from '~/components/corporate/CaseVisual.astro';
+import Scenario from '~/components/corporate/Scenario.astro';
+import { Image } from 'astro:assets';
+import business from '~/assets/commercial/enterprise.webp';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { services } from '~/data/services';
@@ -18,7 +20,6 @@ const metadata = {
     '了解 小斌opc Java 企业应用、工业设备采集、ERP/OA/合同、小程序、数据集成与维护的定制开发方向，查看客户准备资料、可约定交付与相关概念演示。',
 };
 const illustrations = {
-  'java-enterprise': 'contract',
   'industrial-iot': 'industrial',
   'enterprise-management': 'enterprise',
   'miniapp-mobile': 'mobile',
@@ -48,13 +49,11 @@ const labels: Record<string, string> = {
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>技术服务</h1><p>
-        从新建业务系统到旧系统改造，按实际需求选择开发范围。图中为自主设计的界面示例，使用模拟数据。
-      </p>
+      <h1>技术服务</h1><p>开发新系统，也接手已有的 Java 项目。</p>
     </header>
     <div class="corp-width service-body">
       <nav id="service-directory" aria-labelledby="service-directory-title">
-        <h2 id="service-directory-title">服务索引</h2>
+        <h2 id="service-directory-title">按需求浏览</h2>
         <ul role="list">
           {
             services.map((service) => (
@@ -102,8 +101,20 @@ const labels: Record<string, string> = {
                       ))}
                     </div>
                   </div>
-                  {preview ? (
-                    <CaseVisual variant={preview} compact />
+                  {service.id === 'java-enterprise' ? (
+                    <Image
+                      src={business}
+                      widths={[360, 620, 900]}
+                      sizes="(max-width:980px) 90vw, 560px"
+                      class="service-image"
+                      alt="企业应用工作台示意"
+                    />
+                  ) : preview ? (
+                    <Scenario
+                      variant={preview}
+                      href={`/cases/${cases.find((c) => c.variant === preview)?.id}`}
+                      compact
+                    />
                   ) : (
                     <ol class="service-diagram" role="list" aria-label={`${service.title}流程图`}>
                       {diagrams[service.id].map(([stage, work]) => (
@@ -116,7 +127,7 @@ const labels: Record<string, string> = {
                   )}
                 </div>
                 <details>
-                  <summary id={`${service.id}-capabilities`}>技术选型、交付范围与准备资料</summary>
+                  <summary id={`${service.id}-capabilities`}>技术与交付详情</summary>
                   <p>{service.description}</p>
                   <p>
                     <strong>技术参考：</strong>
@@ -179,35 +190,42 @@ const labels: Record<string, string> = {
     </div>
     <Cooperate
       headingId="engagement-title"
-      description="带上业务流程、现有页面、设备点位表或接口资料的脱敏样例，先讨论最想解决的问题。"
+      description="新项目可以发一份需求清单。维护旧系统，请注明技术栈和遇到的问题。"
     />
   </Frame>
 </Layout>
 
 <style>
   .service-body {
-    display: grid;
-    align-items: start;
-    grid-template-columns: minmax(190px, 0.29fr) minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 56px);
     padding-bottom: var(--corp-gap);
   }
-  .service-body nav {
-    position: sticky;
-    top: 88px;
-    border-top: 2px solid var(--corp-ink);
-    padding-top: 14px;
-  }
   .service-body nav h2 {
-    font-size: 18px;
-    margin-bottom: 6px;
+    font-size: 16px;
   }
-  .service-body nav li {
-    border-bottom: 1px solid var(--corp-line);
+  .service-body nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    padding: 8px 0 20px;
   }
-  .service-body nav a {
-    font-size: clamp(14px, 1.2vw, 16px);
+  .service-image {
+    display: block;
     width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    background: #f5f8fc;
+    border-radius: 16px;
+  }
+  .service-scene > * {
+    min-width: 0;
+  }
+  @media (min-width: 980px) {
+    .service-module:nth-child(even) .service-scene > div:first-child {
+      order: 2;
+    }
+    .service-module:nth-child(even) .service-scene {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
   }
   .service-body nav svg {
     width: 21px;
@@ -274,17 +292,11 @@ const labels: Record<string, string> = {
   }
   @media (min-width: 980px) {
     .service-scene {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: clamp(22px, 3vw, 42px);
     }
   }
   @media (max-width: 720px) {
-    .service-body {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .service-body nav {
-      position: static;
-    }
     .service-body nav ul {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

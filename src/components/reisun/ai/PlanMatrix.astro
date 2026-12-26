@@ -1,5 +1,6 @@
 ---
 import { providerSources } from '~/utils/catalog/shop-landings';
+import ShopSaleArt from './ShopSaleArt.astro';
 import ShopPurchase from './ShopPurchase.astro';
 import { lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
 
@@ -43,20 +44,15 @@ const rows = [
 ---
 
 <stellar-plan-matrix class="block" id="plan-matrix">
-  <h2>把月费、功能和管理方式放在一起看</h2>
-  <p>
-    ChatGPT 套餐对比先看能否完成常用任务，再核对实际结账总额。默认比较 Go 和 Plus；如果要从 Plus
-    升级，重点看哪些任务确实因为用量上限而中断。
-  </p>
   <fieldset inert data-matrix-controls>
-    <legend>要比较的两档</legend>
+    <legend class="sr-only">选择两个套餐</legend>
     <label
-      >第一档 <select class="v4-control" aria-controls="plan-matrix-table" data-left
+      ><span class="sr-only">第一档</span><select class="v4-control" aria-controls="plan-matrix-table" data-left
         >{plans.map((p) => <option value={p.id}>{p.label}</option>)}</select
       ></label
     >
     <label
-      >第二档 <select class="v4-control" aria-controls="plan-matrix-table" data-right
+      ><span class="sr-only">第二档</span><select class="v4-control" aria-controls="plan-matrix-table" data-right
         >{
           plans.map((p) => (
             <option value={p.id} selected={p.id === 'plus'}>
@@ -67,17 +63,20 @@ const rows = [
       ></label
     >
     <label><input type="checkbox" checked aria-controls="plan-matrix-table" data-differences /> 仅看差异</label>
+    <span data-matrix-summary role="status"></span>
   </fieldset>
-  <p class="mt-2" data-matrix-summary role="status"></p>
   <div class="v4-scroller matrix-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
     <table id="plan-matrix-table" class="v4-table">
-      <caption>对照购买前要查的条件。用量和地区资格以你的账号为准。</caption>
+      <caption class="sr-only">套餐月费、地区与使用条件</caption>
       <thead
         ><tr
-          ><th scope="col">比较项目</th>{
+          ><th scope="col">套餐</th>{
             plans.map((p, i) => (
               <th scope="col" data-plan={p.id} hidden={i > 1}>
-                <span class="matrix-model">{p.label}</span>
+                <div class="matrix-art">
+                  <ShopSaleArt tier={p.tier} size="compact" eager />
+                </div>
+                <span class="matrix-model">{p.label.replace('ChatGPT ', '')}</span>
                 {selected[i].item ? (
                   <ShopPurchase item={selected[i].item} compact />
                 ) : (
@@ -102,7 +101,7 @@ const rows = [
                         <strong class="matrix-price">{salePrice(item.priceMinor)}</strong>
                         {multiple && ' 起'}
                       </span>{' '}
-                      <small data-live-sales>／1 个月 · {item.region}</small>
+                      <small data-live-sales>{item.region} · 1 个月</small>
                     </>
                   ) : (
                     <a href="#comparison-reference">查看其余规格</a>
@@ -149,7 +148,7 @@ const rows = [
     </table>
   </div>
   <section id="plan-upgrade" class="v4-section v4-body">
-    <h2>从 Go 到 Plus，从 Plus 到 Pro，各看什么？</h2>
+    <h2>什么时候值得升级？</h2>
     <p>
       Go 和 Plus 的区别，先看上传、推理和编码是否是日常必需。轻量问答能做完就不用升档；如果必须使用 Codex Cloud，Go
       不包含该项，先核对 Plus 账号是否符合资格。
@@ -228,15 +227,32 @@ const rows = [
     gap: 0.5rem;
     align-items: center;
   }
+  .matrix-art {
+    width: clamp(44px, 6vw, 70px);
+    margin: 0 auto 4px;
+  }
+  thead th[data-plan],
+  tbody td {
+    text-align: center;
+  }
+  .matrix-scroll thead th {
+    vertical-align: bottom;
+  }
+  .matrix-scroll small {
+    display: block;
+  }
   [data-matrix-controls] {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    min-width: 0;
+    align-items: center;
     gap: 8px 20px;
     padding: 10px 0;
     margin-top: 12px;
   }
   [data-matrix-controls] select {
-    width: auto;
+    width: 100%;
+    min-width: 0;
   }
   .matrix-model {
     display: block;
@@ -260,7 +276,7 @@ const rows = [
   }
   @media (min-width: 48rem) {
     .matrix-scroll {
-      max-height: 34rem;
+      max-height: min(46rem, 80vh);
       overflow: auto;
     }
     thead th {
@@ -271,16 +287,50 @@ const rows = [
       box-shadow: 0 1px var(--v4-edge);
     }
   }
-  @media (max-width: 35rem) {
+  @media (max-width: 45rem) {
+    [data-matrix-controls] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    [data-matrix-controls] label {
+      min-width: 0;
+    }
+    [data-matrix-controls] label:last-of-type {
+      grid-column: 1;
+      min-height: 36px;
+    }
+    [data-matrix-controls] select {
+      padding-inline: 6px 18px;
+      font-size: 14px;
+    }
+    [data-matrix-summary] {
+      text-align: right;
+      margin: 0;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .matrix-scroll table {
+      width: 100%;
+      min-width: 0;
+    }
+    .matrix-scroll :is(td, th) {
+      padding: 10px 4px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .matrix-scroll th :global(.v4-purchase) {
+      min-width: 0;
+      width: 100%;
+      padding: 6px 2px;
+      font-size: 13px;
+    }
+    .matrix-scroll .matrix-price {
+      font-size: clamp(14px, 4vw, 18px);
+      white-space: nowrap;
+    }
+
     thead th:first-child {
-      width: 24%;
-    }
-    th :global(.v4-purchase) {
-      padding-inline: 6px;
-      font-size: 0.875rem;
-    }
-    .matrix-price {
-      font-size: 1.1rem;
+      width: 22%;
     }
   }
 </style>

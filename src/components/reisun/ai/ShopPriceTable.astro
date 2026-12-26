@@ -45,7 +45,10 @@ const eligibleProjection = (item: SaleItem) =>
   rows.length ? (
     <div data-live-sales class:list={['sales-table', { 'credits-table': credits }]}>
       <table role="table">
-        <caption>{caption}。点击购买前往店铺，地区与规格在店内选择。</caption>
+        <caption>
+          {caption}
+          {!landing && '。到店后请选相同的地区和规格。'}
+        </caption>
         <thead role="rowgroup">
           <tr role="row">
             <th role="columnheader" scope="col">

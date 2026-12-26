@@ -58,7 +58,6 @@ const metadata = {
                 <>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
-                  <p class="highlights">{item.highlights.join(' / ')}</p>
                 </>
               </article>
             ))
@@ -96,7 +95,7 @@ const metadata = {
         <h2 id="architecture-title">技术架构</h2>
         <Flow variant={caseStudy.variant} />
         <details>
-          <summary>技术选型与分层职责</summary><p>可选技术：{caseStudy.stack.join('、')}。</p><dl
+          <summary>各部分用什么技术</summary><p>可选技术：{caseStudy.stack.join('、')}。</p><dl
             class="corp-grid2 corp-facts"
           >
             {
@@ -183,7 +182,7 @@ const metadata = {
         </div>
       </section>
     </div>
-    <Cooperate />
+    <Cooperate variant={caseStudy.variant} />
   </Frame>
 </PageLayout>
 
@@ -208,11 +207,6 @@ const metadata = {
   }
   .screens article {
     margin-top: 18px;
-  }
-  .screens .highlights {
-    font-size: 14px;
-    color: var(--corp-blue);
-    margin-top: 4px;
   }
   .architecture :global(.corp-flow) {
     margin-top: 18px;

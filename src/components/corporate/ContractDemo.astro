@@ -15,6 +15,15 @@ import { versions } from '~/data/demos';
             </>
             <p>RS-DEMO-001</p>
             <blockquote>付款条款摘录：{clause}</blockquote>
+            {i > 0 && (
+              <div class="revision">
+                <small>上一版 · {versions[i - 1].version}</small>
+                <p>{versions[i - 1].clause}</p>
+                <p>
+                  {versions[i - 1].delivery} → {delivery}
+                </p>
+              </div>
+            )}
           </div>
           <div>
             <>
@@ -43,11 +52,22 @@ import { versions } from '~/data/demos';
     gap: 24px 6%;
     align-items: center;
   }
+  .revision {
+    border-top: 1px solid #ded7cc;
+    margin-top: 20px;
+    padding-top: 14px;
+  }
+  .revision small {
+    color: #795220;
+    font-weight: 650;
+  }
   .paper {
     border: 1px solid var(--corp-line);
     border-left: 4px solid var(--corp-blue);
     padding: clamp(12px, 3vw, 32px);
-    background: var(--corp-soft);
+    background: #fffdf8;
+    box-shadow: 0 6px 20px #6246190c;
+    overflow-wrap: anywhere;
   }
   .paper p {
     font-size: 14px;

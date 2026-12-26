@@ -46,13 +46,13 @@ const metadata = {
                   <a class="corp-button" href={`/solutions/${item.id}`}>
                     查看方案
                   </a>
-                  <a class="corp-link" href={`/solutions/${item.id}#demo`}>
+                  <a class="corp-link" href={`/cases/${item.caseIds?.[0]}#demo`}>
                     操作演示
                   </a>
                 </>
               </div>
             </div>
-            <a href={`/solutions/${item.id}#demo`} aria-label={`体验${item.title}演示`}>
+            <a href={`/cases/${item.caseIds?.[0]}#demo`} aria-label={`体验${item.title}演示`}>
               <CaseVisual variant={item.variant} compact />
             </a>
           </section>

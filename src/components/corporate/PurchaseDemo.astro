@@ -48,11 +48,66 @@ import { purchases } from '~/data/demos';
             </div>
           </dl>
         </div>
+        <table>
+          <caption>{code} · 收货流水</caption>
+          <thead>
+            <tr>
+              <>
+                <th>批次</th>
+                <th>入库</th>
+                <th>库存结余</th>
+                <th>待收</th>
+              </>
+            </tr>
+          </thead>
+          <tbody>
+            {receipts.length ? (
+              receipts.map((qty, index) => {
+                const total = receipts.slice(0, index + 1).reduce((a, b) => a + b, 0);
+                return (
+                  <tr>
+                    <th scope="row">第 {index + 1} 批</th>
+                    <td>+{qty}</td>
+                    <td>{stock + total}</td>
+                    <td>{ordered - total}</td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colspan="4">暂无入库记录</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </Choice>
     ))
   }
 </div>
 <style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(13px, 1.3vw, 16px);
+  }
+  caption {
+    text-align: left;
+    padding: 18px 0 8px;
+    font-weight: 650;
+  }
+  th,
+  td {
+    padding: 10px 4px;
+    text-align: right;
+    border-bottom: 1px solid #cfdfdb;
+  }
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+  thead {
+    color: #396255;
+  }
   .ledger {
     display: grid;
     gap: 20px 6%;

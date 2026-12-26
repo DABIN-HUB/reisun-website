@@ -137,7 +137,7 @@ const schema = {
         ) : (
           <p>
             <>
-              <span>{isRenewal ? '月卡和自动续费分开办理。' : '暂时无法提供该规格的价格。'}</span>
+              <span>{isRenewal ? '月卡和自动续费分开办理。' : '当前没有在售规格。'}</span>
               <a href="/ai/products">查看其他套餐</a>
             </>
           </p>
@@ -177,23 +177,23 @@ const schema = {
               </a>{' '}
               · <a href="/ai/guides/first-purchase-renewal#renewal-status">首购与续费状态</a>
             </section>
-            <section id="plus-account-ownership">
+            <details id="plus-account-ownership">
               <>
-                <h3>会员会开到哪个账号？</h3>
+                <summary>会员会开到哪个账号？</summary>
                 <p>确认商品会给正在使用的账号充值。另发账号不是原号续费，也不代表聊天记录会迁移。</p>
                 <a href="/ai/guides/account-safety">账号与交付风险</a>
               </>
-            </section>
-            <section id="plus-same-account">
+            </details>
+            <details id="plus-same-account">
               <>
-                <h3>电脑买过 Plus，手机还要再买吗？</h3>
+                <summary>电脑买过 Plus，手机还要再买吗？</summary>
                 <p>
                   同一人用同一账号登录其他设备可以使用原订阅；若手机仍显示
                   Free，先查原订阅绑定的账号，再按原渠道恢复购买。
                 </p>
                 <a href="/ai/guides/arrival-support#confirm-plan">检查订阅状态</a>
               </>
-            </section>
+            </details>
           </div>
         )
       }
@@ -263,7 +263,8 @@ const schema = {
     color: #344054;
   }
   .topic-guidance > section,
-  .plus-notes section {
+  .plus-notes section,
+  .plus-notes details {
     padding-block: 0.95rem;
     border-top: 1px solid #e4e9f2;
   }

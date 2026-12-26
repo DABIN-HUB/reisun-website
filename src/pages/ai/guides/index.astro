@@ -3,7 +3,7 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import { publicGuides } from '~/utils/catalog/guides';
-import { shanghai } from '~/utils/catalog/prices';
+import { calendarDay } from '~/utils/catalog/prices';
 const entries = await publicGuides();
 const groups = [
   {
@@ -15,10 +15,10 @@ const groups = [
   {
     id: 'renew',
     title: '到期后怎么续？',
-    text: '先查原账期和账号状态，不为切换渠道重复订阅。',
+    text: '查看下次扣款日期，避免两边同时续费。',
     slugs: ['first-purchase-renewal'],
   },
-  { id: 'help', title: '付款后没到账？', text: '从原订单和购买账号排查，不再次付款测试。', slugs: ['arrival-support'] },
+  { id: 'help', title: '付款后没到账？', text: '从原订单和购买账号排查，避免重复付款。', slugs: ['arrival-support'] },
 ];
 const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
 ---
@@ -66,7 +66,7 @@ const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
                       <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
                     </h3>
                     <p>{data.summary}</p>
-                    <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
+                    <time datetime={data.updatedAt}>{calendarDay(new Date(data.updatedAt))} 更新</time>
                   </li>
                 ))}
             </ul>
@@ -86,7 +86,7 @@ const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
                       <a href={`/ai/guides/${data.slug}`}>{data.title}</a>
                     </h3>
                     <p>{data.summary}</p>
-                    <time datetime={data.updatedAt}>{shanghai(data.updatedAt)}（北京时间）</time>
+                    <time datetime={data.updatedAt}>{calendarDay(new Date(data.updatedAt))} 更新</time>
                   </li>
                 ))}
             </ul>

@@ -1,10 +1,21 @@
 ---
+import type { CaseVariant } from '~/data/cases';
+const invites = {
+  industrial: ['有哪些设备需要接入？', '提供设备型号、通信协议和几个点位，就能讨论采样频率与看板内容。'],
+  enterprise: ['采购和库存在哪里对不上？', '用一张脱敏采购单说明订购、收货和入库数量。'],
+  contract: ['合同改版后，哪些人需要重新审批？', '告诉我一条审批规则，以及你想跟踪的付款节点。'],
+  mobile: ['预约需要支持改期吗？', '说说门店怎样排班、留位和处理临时取消。'],
+};
 interface Props {
+  variant?: CaseVariant;
   title?: string;
   description?: string;
   headingId?: string;
 }
-const { title = '项目咨询', description = '发一张脱敏的表单或界面截图，标出最想改的地方。', headingId } = Astro.props;
+const { variant, headingId } = Astro.props;
+const [title, description] = variant
+  ? invites[variant]
+  : [Astro.props.title ?? '聊聊你的项目', Astro.props.description ?? '发一张脱敏截图，标出最想改的地方。'];
 ---
 
 <section class="corp-call corp-band" aria-label="项目合作">

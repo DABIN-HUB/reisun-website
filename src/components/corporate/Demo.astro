@@ -36,10 +36,68 @@ const { title, component: View, note } = views[variant];
 
 <section id="demo" data-demo={variant} aria-labelledby="preview-title">
   <header class="corp-spread"><h2 id="preview-title">{title}</h2><p>{caseDemoNotice}</p></header>
-  <View />
+  <div class="workspace"><View /></div>
   <p class="demo-note">{note}</p>
 </section>
+<script>
+  // A link from a solution can address a specific record, including a slot on a different day.
+  function openRecord() {
+    const key = location.hash.slice(1).replace(/-panel$/, '');
+    const input = document.getElementById(key);
+    if (!(input instanceof HTMLInputElement) || !input.matches('#demo input[type=radio]')) return;
+    const parent = input.closest<HTMLElement>('.demo-panel');
+    const day = parent && document.getElementById(parent.dataset.demoPanel ?? '');
+    if (day instanceof HTMLInputElement) day.checked = true;
+    input.checked = true;
+    input.closest('#demo')?.scrollIntoView({ block: 'start' });
+  }
+  document.addEventListener('astro:page-load', openRecord);
+  window.addEventListener('hashchange', openRecord);
+  openRecord();
+</script>
 <style>
+  #demo {
+    scroll-margin-top: 90px;
+  }
+  .workspace {
+    background: #f4f7fb;
+    padding: clamp(10px, 2vw, 26px);
+    border-radius: 10px;
+  }
+  [data-demo='enterprise'] .workspace {
+    --corp-blue: #006958;
+    background: #eef7f4;
+  }
+  [data-demo='contract'] .workspace {
+    --corp-blue: #805524;
+    background: #f7f4ee;
+  }
+  [data-demo='mobile'] .workspace {
+    --corp-blue: #6045ac;
+    background: #f3f1fc;
+  }
+  .workspace :global(.demo-panel > :is(.ledger, .record, .schedule, .reading)) {
+    background: white;
+    padding: clamp(12px, 2vw, 28px);
+    border-radius: 10px;
+  }
+  @media (min-width: 960px) {
+    #demo[data-demo='industrial'] .workspace :global(.demo-options) {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      grid-template-rows: repeat(3, auto) 1fr;
+      align-items: start;
+      column-gap: 24px;
+    }
+    #demo[data-demo='industrial'] .workspace :global(.demo-choice) {
+      grid-column: 1;
+    }
+    #demo[data-demo='industrial'] .workspace :global(.demo-panel) {
+      grid-column: 2;
+      grid-row: 1/5;
+      padding-top: 0;
+    }
+  }
   #demo {
     padding: clamp(14px, 3vw, 36px);
     background: white;
