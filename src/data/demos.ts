@@ -3,6 +3,9 @@ export const stations = [
   {
     label: '上料机',
     metric: '上料速度',
+    protocol: 'Modbus TCP',
+    address: 'HR 0016',
+    type: 'UInt16',
     unit: '件/分',
     readings: [24, 26, 25, 26, 26, 24, 25, 26, 0],
     status: '停机',
@@ -11,6 +14,9 @@ export const stations = [
   {
     label: '加工中心',
     metric: '主轴温度',
+    protocol: 'Modbus TCP',
+    address: 'HR 0032',
+    type: 'Int16 × 0.1',
     unit: '°C',
     readings: [48, 49, 52, 57, 61, 66, 72, 78],
     status: '运行中',
@@ -19,6 +25,9 @@ export const stations = [
   {
     label: '检测工位',
     metric: '抽检合格率',
+    protocol: 'OPC UA',
+    address: 'ns=2;s=QC.Yield',
+    type: 'Float',
     unit: '%',
     readings: [99, 99, 98, 98, 99, 100, 99],
     status: '断线',
@@ -75,15 +84,29 @@ export const shifts = [
     slots: [
       { time: '09:00', staff: '接待 A', booked: 2, capacity: 2, step: 2, note: '已到店，门店正在办理。' },
       { time: '14:00', staff: '接待 B', booked: 1, capacity: 2, step: 1, note: '门店已确认，等待到店。' },
-      { time: '16:00', staff: '接待 A', booked: 1, capacity: 1, step: 0, note: '顾客申请改期，等待门店确认。' },
+      {
+        time: '16:00',
+        staff: '接待 A',
+        booked: 1,
+        capacity: 1,
+        step: 0,
+        note: '预约 A-0610 正在申请改期，原时段仍为顾客保留。',
+      },
     ],
   },
   {
     date: '6 月 11 日',
     slots: [
       { time: '10:00', staff: '接待 B', booked: 1, capacity: 2, step: 3, note: '服务已完成，门店已登记结果。' },
-      { time: '13:00', staff: '接待 A', booked: 2, capacity: 2, step: 1, note: '改期已确认，原时段名额已释放。' },
-      { time: '15:00', staff: '接待 B', booked: 1, capacity: 3, step: 0, note: '已收到预约，等待门店分配接待人员。' },
+      { time: '13:00', staff: '接待 A', booked: 1, capacity: 2, step: 1, note: '已有一笔预约确认，另有一位可供改期。' },
+      {
+        time: '15:00',
+        staff: '接待 B',
+        booked: 1,
+        capacity: 3,
+        step: 0,
+        note: '已收到预约，等待当班店员确认到店时间。',
+      },
     ],
   },
 ];

@@ -47,6 +47,31 @@ import { stations, sampleTime } from '~/data/demos';
             </div>
             <Trend {station} />
           </div>
+          <details class="point">
+            <summary>点位详情 · {station.protocol}</summary>
+            <dl>
+              {[
+                ['点位地址', station.address],
+                ['数据类型', station.type],
+                ['采集周期', '5 分钟'],
+                ['最后有效采样', time],
+                ['数据质量', offline ? '已过期' : '有效'],
+                ['最近通信异常', offline ? '08:35 连接中断' : '本段未记录'],
+              ].map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              {offline
+                ? '08:30 的值可以查历史。08:35 以后没有新读数，不能用 0 填补空档。'
+                : i === 0
+                  ? '08:40 收到了停机信号和速度 0。设备停机时通信仍然正常。'
+                  : '08:35 读到原始值 780，乘以 0.1 后为 78 °C。超温告警不影响这次读数的有效性。'}
+            </p>
+          </details>
           <details>
             <summary>查看采样记录</summary>
             <dl>
@@ -66,6 +91,23 @@ import { stations, sampleTime } from '~/data/demos';
   }
 </div>
 <style>
+  .point dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  }
+  .point dl div {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .point dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .point p {
+    font-size: 15px;
+    margin-top: 12px;
+    color: var(--corp-muted);
+  }
+
   .fleet [data-state] small::before {
     content: '';
     display: inline-block;

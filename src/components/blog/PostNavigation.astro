@@ -2,7 +2,7 @@
 import type { Post } from '~/types';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
-import { formatChineseDate } from './format';
+import { articleLabel, formatChineseDate } from './format';
 
 export interface Props {
   post: Post;
@@ -24,7 +24,7 @@ const next = index > 0 ? posts[index - 1] : undefined;
               上一篇 ·{' '}
               <time datetime={previous.publishDate.toISOString()}>{formatChineseDate(previous.publishDate)}</time>
             </span>
-            <strong>{previous.title}</strong>
+            <strong>{articleLabel(previous)}</strong>
           </a>
         )}
         {next && (
@@ -32,7 +32,7 @@ const next = index > 0 ? posts[index - 1] : undefined;
             <span>
               下一篇 · <time datetime={next.publishDate.toISOString()}>{formatChineseDate(next.publishDate)}</time>
             </span>
-            <strong>{next.title}</strong>
+            <strong>{articleLabel(next)}</strong>
           </a>
         )}
       </nav>

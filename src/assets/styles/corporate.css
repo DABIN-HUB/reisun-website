@@ -355,3 +355,7 @@
   background: #007864;
   border-radius: 5px;
 }
+/* Preserve deep links to headings used before the editorial revision. */
+.corp-article-body > div[id]:empty {
+  scroll-margin-top: 100px;
+}

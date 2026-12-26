@@ -10,11 +10,11 @@ export const formatChineseDate = (date: Date): string =>
 export const formatReadingTime = (minutes?: number): string | undefined =>
   minutes && Number.isFinite(minutes) ? `约 ${Math.max(1, Math.ceil(minutes))} 分钟阅读` : undefined;
 
-// Article metadata, RSS and canonical page headings keep the original titles.
+// Article metadata and RSS keep the original titles.
 const teasers: Record<string, [string, string]> = {
   'java-industrial-collection-architecture': [
     'Java 工业采集系统里的连接、调度与存储',
-    '采集任务跑得好好的，为什么画面上的温度还是昨天的？',
+    '采集器每五秒读一次温度。断网后，画面上的时间为什么还在更新？',
   ],
   'modbus-tcp-opc-ua-integration': [
     'Modbus TCP 和 OPC UA 如何共用一张点位表',
@@ -26,7 +26,7 @@ const teasers: Record<string, [string, string]> = {
   ],
   'enterprise-digital-transformation': [
     '企业数字化改造怎样选第一个试点',
-    '把同一份数据填进两张表的人，往往最清楚哪一步值得改。',
+    '跟着一张采购单走两趟收货流程，再试一次退货。',
   ],
   'spring-boot-enterprise-architecture': [
     'Spring Boot 合同审批的事务和权限设计',

@@ -178,7 +178,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     scope: ['订单与采购协同', '库存与出入库', '经营台账与权限'],
     background: [
-      '如果第二批入库后接口超时，仓库再点一次提交，会不会多出 30 件？我会给每批收货分配单独的流水号。重试沿用原号，查到已入库就返回原单。只用采购单号去重，反而会把第二批正常收货挡掉。',
+      '以 PO-101 为例，如果第二批入库后接口超时，仓库再点一次提交，会不会多出 30 件？我会给每批收货分配单独的流水号。重试沿用原号，查到已入库就返回原单。只用采购单号去重，反而会把第二批正常收货挡掉。',
     ],
     painPoints: [
       {
@@ -239,23 +239,7 @@ export const cases: CaseStudy[] = [
         description: '为财务或第三方系统预留映射和对账边界；演示不连接真实财务、税务或支付服务。',
       },
     ],
-    screens: [
-      {
-        title: '开单时，仓库里还有 24 件',
-        description: 'PO-101 订了 100 件轴承。采购单批下来时，货还在路上，仓库余额仍是 24 件。',
-        highlights: ['岗位待办', '单据入口', '口径说明'],
-      },
-      {
-        title: '第一批到货 50 件',
-        description: '库管员按实收数量入库，库存变成 74 件。采购员打开原单，还能看到有 50 件没到。',
-        highlights: ['状态流转', '关联单据', '变更记录'],
-      },
-      {
-        title: '第二批又到 30 件',
-        description: '两次合计收到 80 件，加上原来的 24 件，库存正好 104 件。剩下的 20 件还在待收清单里。',
-        highlights: ['库存口径', '来源明细', '冲销说明'],
-      },
-    ],
+    screens: [], // The ledger is calculated directly from the purchase receipts.
     value: [
       { title: '统一物料编码', description: '采购和仓库共用一份物料档案，避免同一种零件出现两个编号。' },
       { title: '查库存来源', description: '从库存流水查回采购单、收货批次和冲销凭证。' },
@@ -368,7 +352,8 @@ export const cases: CaseStudy[] = [
       },
       {
         title: '6 月 8 日 · 财务通过',
-        description: '第三稿把付款时间写成“验收通过后 7 日内”。审批通过后还要签署，不能直接记成已经付款。',
+        description:
+          '第三稿写明“验收通过后 7 日内付款”。财务已经审核，合同还在等签署。实际验收日期确定后，才能算出付款日。',
         highlights: ['计划事项', '责任角色', '归档说明'],
       },
     ],
@@ -471,19 +456,19 @@ export const cases: CaseStudy[] = [
     ],
     screens: [
       {
-        title: '6 月 10 日 16:00 · 申请改期',
-        description: '这班只能接待一位。顾客申请改期，门店尚未确认，原来的名额仍然保留。',
-        highlights: ['服务目录', '清晰入口', '模拟门店'],
+        title: '原预约',
+        description: '预约 A-0610 定在 6 月 10 日下午四点。这一班只能接待一位，次日午后还有一个空位。',
+        highlights: ['原时段'],
       },
       {
-        title: '6 月 11 日 13:00 · 改期确认',
-        description: '另一笔改期已经确认。新时段排满两人，原来的时段才把名额让出来。',
-        highlights: ['确认信息', '业务状态', '恢复方向'],
+        title: '申请改期',
+        description: '顾客想改到次日下午一点。店员还没答复，原时段照常保留，新时段也没有提前占位。',
+        highlights: ['等待确认'],
       },
       {
-        title: '6 月 11 日 15:00 · 仍有空位',
-        description: '这班能接待三人，已排一人。顾客可以选剩下的两个名额，提交时还要再查一次。',
-        highlights: ['时段容量', '预约列表', '服务跟进'],
+        title: '门店确认',
+        description: '店员确认时还有空位，A-0610 改到 6 月 11 日 13:00。原时段现在可以接受新预约了。',
+        highlights: ['改期成功'],
       },
     ],
     value: [

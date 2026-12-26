@@ -16,7 +16,7 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
                   <h3>
                     {date} · {time}
                   </h3>
-                  <p>排班：{staff}</p>
+                  <p>当班店员：{staff}</p>
                   <div class="places" aria-hidden="true">
                     {Array.from({ length: capacity }, (_, i) => (
                       <span class:list={[{ taken: i < booked }]} />
@@ -37,7 +37,7 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
                       </li>
                     ))}
                   </ul>
-                  <h4>预约处理</h4>
+                  <h4>这笔预约的进度</h4>
                   <p>{note}</p>
                   <ol role="list" aria-label="预约进度">
                     {steps.map((name, i) => (

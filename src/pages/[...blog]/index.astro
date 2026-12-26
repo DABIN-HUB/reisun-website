@@ -1,4 +1,5 @@
 ---
+import { articleLabel } from '~/components/blog/format';
 import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 
 import merge from 'lodash.merge';
@@ -67,7 +68,7 @@ const imageUrl = typeof image === 'string' ? image : image?.src;
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
-  headline: post.title,
+  headline: articleLabel(post),
   description: post.excerpt,
   datePublished: post.publishDate.toISOString(),
   dateModified: (post.updateDate ?? post.publishDate).toISOString(),
@@ -83,7 +84,7 @@ const breadcrumbs = [
   ...(post.category && isBlogCategoryRouteEnabled
     ? [{ text: post.category.title, href: getPermalink(post.category.slug, 'category') }]
     : []),
-  { text: post.title },
+  { text: articleLabel(post) },
 ];
 ---
 

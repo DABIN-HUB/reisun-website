@@ -7,6 +7,8 @@ import Cooperate from '~/components/corporate/Cooperate.astro';
 import Demo from '~/components/corporate/Demo.astro';
 import Flow from '~/components/corporate/Flow.astro';
 import CaseStage from '~/components/corporate/CaseStage.astro';
+import Choice from '~/components/corporate/DemoChoice.astro';
+import { purchases, shifts } from '~/data/demos';
 import { cases } from '~/data/cases';
 
 import { services } from '~/data/services';
@@ -20,10 +22,12 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { caseStudy } = Astro.props;
 const [reading, question, diagram] = {
   industrial: ['停机和断线，差在最后一条记录', '网关在线，为什么还会漏读？', '一条读数怎样到达看板'],
-  enterprise: ['只收了 80 件，库存怎么有 104 件？', '同一批货提交两次怎么办？', '从采购单查到库存流水'],
+  enterprise: ['这张采购单怎样影响库存？', '同一批货提交两次怎么办？', '从采购单查到库存流水'],
   contract: ['付款期限在哪一稿写清了？', '同名的附件，怎么找回审批原文？', '文件、审批和付款计划'],
   mobile: ['改期时，原来的名额何时放出？', '两个人抢最后一个名额', '顾客和店员看到的预约进度'],
 }[caseStudy.variant];
+const original = shifts[0].slots[2];
+const target = shifts[1].slots[1];
 const nextCase = cases[(cases.findIndex((item) => item.id === caseStudy.id) + 1) % cases.length];
 const relatedCases = cases.filter((item) => item.id !== caseStudy.id && item.id !== nextCase.id);
 const relatedServices = services.filter((item) => caseStudy.serviceIds?.includes(item.id));
@@ -60,19 +64,79 @@ const metadata = {
         <div>
           <h2 id="screens-title">{reading}</h2>
           {
-            caseStudy.screens.map((item) => (
-              <article>
-                <>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </>
-              </article>
-            ))
+            caseStudy.variant === 'enterprise' ? (
+              <div aria-live="polite">
+                {purchases.map((order, index) => (
+                  <div data-ledger={index}>
+                    <article>
+                      <h3>
+                        {order.code} · {order.material}
+                      </h3>
+                      <p>
+                        采购 {order.ordered} 件，开单前仓库有 {order.stock} 件。
+                      </p>
+                      <strong>
+                        {[order.stock, ...(order.receipts.length ? order.receipts : [0])].join(' + ')} = {order.balance}{' '}
+                        件
+                      </strong>
+                      <p>
+                        {order.received === 0
+                          ? '还没有收货记录，账面库存不变。'
+                          : order.waiting === 0
+                            ? '这批货已收齐，采购员可以结单了。'
+                            : '分两批收到 ' +
+                              order.received +
+                              ' 件，还差 ' +
+                              order.waiting +
+                              ' 件。待收的部分不能领用。'}
+                      </p>
+                    </article>
+                  </div>
+                ))}
+                <a href="#demo" class="corp-link">
+                  切换采购单
+                </a>
+              </div>
+            ) : caseStudy.variant === 'mobile' ? (
+              <div class="replay" role="group" aria-label="预约 A-0610 改期回放">
+                {caseStudy.screens.map((item, i) => (
+                  <Choice name="replay" id={`replay-${i}`} selected={i === 1} label={item.title}>
+                    <p>{item.description}</p>
+                    {[original, target].map((slot, j) => {
+                      const booked = slot.booked + (i === 2 ? (j === 0 ? -1 : 1) : 0);
+                      return (
+                        <div class="availability">
+                          <span>
+                            {shifts[j].date} {slot.time}
+                          </span>
+                          <b>余 {slot.capacity - booked} 位</b>
+                          <progress
+                            max={slot.capacity}
+                            value={booked}
+                            aria-label={shifts[j].date + slot.time + ' 已约人数'}
+                          />
+                        </div>
+                      );
+                    })}
+                    <small>色条表示已约人数。上方排班表保留申请时的记录。</small>
+                  </Choice>
+                ))}
+              </div>
+            ) : (
+              caseStudy.screens.map((item) => (
+                <article>
+                  <>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </>
+                </article>
+              ))
+            )
           }
         </div>
       </section>
       <section class="corp-chapter" id="background" aria-labelledby="background-title">
-        <div><h2 id="background-title">{question}</h2><p id="case-overview-title">{caseStudy.scope.join('、')}</p></div>
+        <div id="case-overview-title"><h2 id="background-title">{question}</h2></div>
         <div>
           {caseStudy.background.map((item) => <p>{item}</p>)}
           {
@@ -194,6 +258,48 @@ const metadata = {
 </PageLayout>
 
 <style>
+  [data-ledger] {
+    display: none;
+  }
+  [data-ledger='0'] {
+    display: block;
+  }
+  .case-detail:has(:global(#purchase-1:checked), :global(#purchase-2:checked)) [data-ledger='0'] {
+    display: none;
+  }
+  .case-detail:has(:global(#purchase-1:checked)) [data-ledger='1'],
+  .case-detail:has(:global(#purchase-2:checked)) [data-ledger='2'] {
+    display: block;
+  }
+  [data-ledger] strong {
+    display: block;
+    margin-block: 14px;
+    font-size: clamp(20px, 2vw, 30px);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-ledger] article {
+    margin-bottom: 16px;
+  }
+  .replay {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .availability {
+    margin: 16px 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .availability progress {
+    grid-column: 1/-1;
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent);
+  }
+
   .reading-links {
     display: grid;
     gap: 10px 24px;

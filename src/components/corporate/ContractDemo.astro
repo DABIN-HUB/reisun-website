@@ -6,36 +6,52 @@ import { versions } from '~/data/demos';
 <div class="demo-options" role="group" aria-label="选择合同版本">
   {
     versions.map(({ version, date, status, reviewer, note, clause, delivery, payment, next }, i) => (
-      <Choice name="version" id={`version-${i}`} label={version} selected={i === 2}>
+      <Choice name="version" id={`version-${i}`} label={version} selected={i === versions.length - 1}>
         <div class="record">
           <div class="paper">
             <>
               <p>审批文件 · {date}</p>
               <h3>设备采购合同-{version}.pdf</h3>
             </>
-            <p>RS-DEMO-001</p>
-            <blockquote>
-              付款条款摘录：
-              {i > 0 && clause.includes('7 日内') ? (
+            <dl class="identity">
+              <div>
                 <>
-                  {' '}
-                  {clause.split('7 日内')[0]}
-                  <mark>7 日内</mark>
-                  {clause.split('7 日内')[1]}
+                  <dt>合同编号</dt>
+                  <dd>RS-DEMO-001</dd>
                 </>
-              ) : (
-                clause
-              )}
-            </blockquote>
-            {i > 0 && (
-              <div class="revision">
-                <small>上一版 · {versions[i - 1].version}</small>
-                <p>{versions[i - 1].clause}</p>
-                <p>
-                  {versions[i - 1].delivery} → {delivery}
-                </p>
               </div>
-            )}
+              <div>
+                <>
+                  <dt>含税金额（示例）</dt>
+                  <dd>¥ 86,000.00</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>签署状态</dt>
+                  <dd>尚未签署</dd>
+                </>
+              </div>
+            </dl>
+            <h4>第四条 验收与付款</h4>
+            <div class:list={['clauses', { compare: i > 0 }]}>
+              {i > 0 && (
+                <div>
+                  <small>上一稿 · {versions[i - 1].version}</small>
+                  <p>
+                    <del>{versions[i - 1].clause}</del>
+                  </p>
+                  <p>{versions[i - 1].delivery}</p>
+                </div>
+              )}
+              <div>
+                <small>本稿 · {version}</small>
+                <>
+                  <p>{i === 0 ? clause : <ins>{clause}</ins>}</p>
+                  <p>{delivery}</p>
+                </>
+              </div>
+            </div>
           </div>
           <div>
             <>
@@ -59,12 +75,49 @@ import { versions } from '~/data/demos';
   }
 </div>
 <style>
-  .paper mark {
-    background: #ffedb8;
-    color: #543916;
-    padding: 2px 3px;
+  .identity {
+    margin-top: 20px;
+    border-block: 1px solid #dfd5c4;
+    padding: 8px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
   }
-
+  .identity div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    justify-content: space-between;
+  }
+  .identity dt,
+  .clauses small {
+    color: #73552e;
+  }
+  .clauses {
+    display: grid;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .clauses p {
+    margin-top: 8px;
+    line-height: 1.8;
+  }
+  .clauses del {
+    color: #874239;
+    background: #fff1eb;
+  }
+  .clauses ins {
+    color: #075748;
+    background: #dbf4ea;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 1024px) {
+    .compare {
+      grid-template-columns: 1fr 1fr;
+    }
+    .record {
+      grid-template-columns: 1.7fr 1fr;
+    }
+  }
   .record ol li {
     position: relative;
     padding: 6px 0 6px 20px;
@@ -92,15 +145,6 @@ import { versions } from '~/data/demos';
     gap: 24px 6%;
     align-items: center;
   }
-  .revision {
-    border-top: 1px solid #ded7cc;
-    margin-top: 20px;
-    padding-top: 14px;
-  }
-  .revision small {
-    color: #795220;
-    font-weight: 650;
-  }
   .paper {
     border: 1px solid var(--corp-line);
     border-left: 4px solid var(--corp-blue);
@@ -124,7 +168,7 @@ import { versions } from '~/data/demos';
     display: grid;
     gap: 6px;
   }
-  @media (min-width: 720px) {
+  @media (min-width: 720px) and (max-width: 1023px) {
     .record {
       grid-template-columns: 1fr 1fr;
     }
