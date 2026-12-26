@@ -1,7 +1,7 @@
 {
   "source": "https://www.16688.com.cn/shop/S777854",
-  "observedAt": "2026-12-25T22:51:58.032Z",
-  "validUntil": "2026-12-26T22:51:58.032Z",
+  "observedAt": "2026-12-26T06:13:17.105Z",
+  "validUntil": "2026-12-27T06:13:17.105Z",
   "items": [
     {
       "id": "plus-ph-account",
@@ -39,7 +39,7 @@
       "eligibility": "standard",
       "condition": "仅个人账号，不能覆盖有效订阅。",
       "priceMinor": 62434,
-      "availability": "OUT_OF_STOCK",
+      "availability": "IN_STOCK",
       "legacyIds": ["sc-04"]
     },
     {
@@ -65,7 +65,7 @@
       "eligibility": "standard",
       "condition": "仅个人账号，不能覆盖有效订阅。",
       "priceMinor": 62328,
-      "availability": "OUT_OF_STOCK",
+      "availability": "IN_STOCK",
       "legacyIds": ["sc-06"]
     },
     {
@@ -169,7 +169,7 @@
       "eligibility": "paid",
       "condition": "适用埃及、菲律宾、智利、美国、瑞典的正价付费会员；非月卡，不适用免费账号。",
       "priceMinor": 7155,
-      "availability": "OUT_OF_STOCK",
+      "availability": "IN_STOCK",
       "legacyIds": ["sc-10"]
     },
     {
