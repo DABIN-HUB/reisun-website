@@ -1,3 +1,4 @@
+import { selectedSku, selectionUrl } from '../src/utils/catalog/sale-selection.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import intents from '../src/data/catalog/search-intents.json' with { type: 'json' };
@@ -84,8 +85,9 @@ test('public store quotes keep exact cents, scoped minima and the item-link trus
   );
   assert.deepEqual(topicSales('chatgpt-plus-us', sales), region);
   assert.ok(topicSales('chatgpt-plus-renew', sales).every((item) => ['expired', 'active'].includes(item.eligibility)));
-  assert.equal(salePrice(12340), '123.40');
-  assert.equal(salePrice(68900), '689');
+  assert.equal(salePrice(12340), '¥123.40');
+  assert.equal(salePrice(68900), '¥689.00');
+  assert.equal(salePrice(123456), '¥1,234.56');
   assert.equal(checkDetailLink(SHOP_URL, SHOP_URL, 'plus-ph-account'), false);
   assert.deepEqual(saleCatalog(new Date(storefront.validUntil)), []);
 });
@@ -136,4 +138,53 @@ test('sales exclude unavailable, missing-price and incomparable rows without inv
     topicSales('chatgpt-plus-renew', selected).map((item) => item.id),
     [restricted.id]
   );
+});
+test('SKU selection round-trips on reload and history without discarding unrelated navigation', () => {
+  const url = new URL('https://www.reisun.cn/ai/chatgpt-plus?from=guide#sale-plus-ph-account');
+  const changed = selectionUrl(url, 'plus-us-ios');
+  assert.equal(changed.searchParams.get('from'), 'guide');
+  assert.equal(changed.hash, '');
+  for (const [entry, expected] of [
+    [url, 'plus-ph-account'],
+    [changed, 'plus-us-ios'],
+    [url, 'plus-ph-account'],
+    [changed, 'plus-us-ios'],
+  ]) {
+    assert.equal(selectedSku(new URL(entry), 'default'), expected);
+  }
+  changed.hash = '#topic-faq';
+  assert.equal(selectionUrl(changed, 'plus-ph-account').hash, '#topic-faq');
+  changed.hash = '#item-old';
+  assert.equal(selectedSku(changed, 'default', 'mapped'), 'mapped');
+  assert.equal(selectedSku(changed, 'default'), '');
+});
+
+test('expired or unavailable selections cannot resolve to another market', () => {
+  const at = new Date(storefront.observedAt);
+  const rows = storefront.items.filter((row) => row.tier === 'plus');
+  const current = rows.find((r) => r.id === 'plus-ph-account');
+  assert.ok(current);
+  const single = selectSales(
+    rows.map((r) => ({ ...r, availability: r === current ? 'IN_STOCK' : 'OUT_OF_STOCK' })),
+    storefront,
+    at
+  );
+  assert.deepEqual(
+    single.map((r) => r.id),
+    [current.id]
+  );
+  const id = selectedSku(new URL('https://www.reisun.cn/ai/chatgpt-plus?sku=plus-us-ios'), current.id);
+  assert.equal(
+    single.find((r) => r.id === id),
+    undefined
+  );
+  assert.deepEqual(
+    selectSales(
+      rows.map((r) => ({ ...r, availability: 'OUT_OF_STOCK' })),
+      storefront,
+      at
+    ),
+    []
+  );
+  assert.deepEqual(selectSales(rows, storefront, new Date(storefront.validUntil)), []);
 });

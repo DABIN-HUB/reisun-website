@@ -1,5 +1,5 @@
 ---
-import { lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { productHref, lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
 import { tierLabels } from '~/utils/catalog/shop-view';
 import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
@@ -9,39 +9,51 @@ interface Props {
 }
 const { items } = Astro.props;
 const tiers = ['plus', 'pro100', 'pro200', 'pro500'] as const;
+const uses: Record<string, string> = {
+  plus: '日常办公与学习',
+  pro100: '高频编程与调试',
+  pro200: '较高用量的开发与分析',
+  pro500: '长时间密集任务',
+};
 const cards = tiers.flatMap((tier) => {
-  const item = lowestSale(
-    items.filter((row) => row.tier === tier && row.months === 1 && row.eligibility === 'standard')
-  );
-  return item ? [item] : [];
+  const pool = items.filter((row) => row.tier === tier && row.months === 1 && row.eligibility === 'standard');
+  const item = lowestSale(pool);
+  return item ? [{ ...item, multiple: pool.length > 1 }] : [];
 });
 ---
 
 {
   cards.length > 0 ? (
-    <ul class="tier-showcase" aria-label="ChatGPT 套餐" data-count={cards.length}>
+    <ul data-live-sales class="tier-showcase" aria-label="ChatGPT 套餐" data-count={cards.length}>
       {cards.map((item) => (
         <li class="tier-card" data-v4-sale data-sale-id={item.id} data-commercial-tier={item.tier}>
-          <div class="tier-art">
+          <a
+            class="tier-art"
+            href={productHref(item)}
+            aria-label={`查看 ${item.title}`}
+            data-astro-prefetch="hover"
+            data-stellar-event="product_detail_click"
+          >
             <ShopSaleArt tier={item.tier} />
-          </div>
+          </a>
           <div class="tier-info">
             <h3>
               <a
-                href={item.detailHref}
+                href={productHref(item)}
+                data-astro-prefetch="hover"
                 data-stellar-event="product_detail_click"
                 aria-label={`查看 ${tierLabels[item.tier]} 购买条件`}
               >
                 {tierLabels[item.tier].replace(/^ChatGPT /, '')}
               </a>
             </h3>
-            <p>
-              {item.region}区 · {item.months} 个月
-            </p>
+            <p>{uses[item.tier]}</p>
           </div>
           <div class="tier-actions">
             <p class="tier-price">
-              最低 <strong>{salePrice(item.priceMinor)}</strong> 元
+              <strong>{salePrice(item.priceMinor)}</strong>
+              {item.multiple && ' 起'}
+              <small> / 月</small>
             </p>
             <ShopPurchase {item} compact />
           </div>
@@ -85,19 +97,19 @@ const cards = tiers.flatMap((tier) => {
     grid-template-rows: auto 1fr auto;
     justify-items: center;
     align-items: center;
-    min-height: 328px;
+    min-height: 296px;
     min-width: 0;
     padding: 0.75rem clamp(0.65rem, 1.6vw, 1.5rem) 1.2rem;
     text-align: center;
     border: 1px solid #e3e9f2;
     border-radius: 20px;
     background: #fff;
-    box-shadow: 0 5px 18px #263a6410;
+    box-shadow: 0 2px 6px #263a6408;
   }
   .tier-art {
     display: grid;
     place-items: center;
-    width: min(100%, 176px);
+    width: min(100%, 146px);
     margin-block: -0.45rem -0.55rem;
   }
   .tier-info {
@@ -127,6 +139,9 @@ const cards = tiers.flatMap((tier) => {
     width: min(100%, 208px);
     gap: 0.45rem;
   }
+  .tier-price small {
+    font-size: 0.74rem;
+  }
   .tier-price {
     white-space: nowrap;
     color: #475467;
@@ -137,7 +152,7 @@ const cards = tiers.flatMap((tier) => {
   .tier-price strong {
     color: #101828;
     font-size: clamp(1.45rem, 2.35vw, 2.05rem);
-    font-weight: 800;
+    font-weight: 660;
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .tier-card {
@@ -168,7 +183,7 @@ const cards = tiers.flatMap((tier) => {
       grid-template-columns: 1fr;
     }
     .tier-card {
-      grid-template: auto / minmax(40px, 0.4fr) minmax(88px, 1fr) auto;
+      grid-template: auto / minmax(40px, 0.4fr) minmax(0, 1fr) clamp(8.4rem, 36vw, 10rem);
       justify-items: start;
       gap: 0.45rem;
       min-height: 0;
@@ -193,13 +208,14 @@ const cards = tiers.flatMap((tier) => {
       font-size: 0.75rem;
     }
     .tier-actions {
+      width: 100%;
       text-align: right;
     }
     .tier-price {
       font-size: 0.73rem;
     }
     .tier-price strong {
-      font-size: 1.24rem;
+      font-size: clamp(1rem, 4.6vw, 1.24rem);
     }
   }
   [data-commercial-tier='plus'] {
@@ -241,7 +257,7 @@ const cards = tiers.flatMap((tier) => {
     .tier-card {
       padding-inline: 6px;
       gap: 4px;
-      grid-template-columns: 34px minmax(0, 1fr) auto;
+      grid-template-columns: 34px minmax(0, 1fr) 8rem;
     }
     .tier-info h3 {
       font-size: 0.88rem;
@@ -249,10 +265,10 @@ const cards = tiers.flatMap((tier) => {
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .tier-art {
-      transition: transform 0.3s;
+      transition: transform 200ms;
     }
     .tier-card:hover .tier-art {
-      transform: scale(1.07) rotate(-3deg);
+      transform: scale(1.025);
     }
   }
 </style>

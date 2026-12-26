@@ -32,12 +32,20 @@ const items = inScope(
 );
 if (isCodex) items.sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
 const leadItems = items.filter(({ months, eligibility }) => months === 1 && eligibility === 'standard');
-const pricePool = !isCodex && !isMonthly ? (leadItems.length ? leadItems : items) : [];
-const best = lowestSale(pricePool);
+const best = lowestSale(leadItems) ?? items[0];
 const formerItems = landingItems(page);
 const archiveItems = formerItems.filter(({ id }) => !items.some((item) => item.legacyIds.includes(id)));
 const source = providerSources[page.source];
 const intro: Record<string, string> = {
+  'chatgpt-plus': '适合日常写作、学习和文件分析。',
+  'chatgpt-plus-us': '美国区月卡。请留意原订阅的扣款渠道。',
+  'chatgpt-plus-ph': '菲律宾区月卡。请按账号与付款地区选择。',
+  'chatgpt-go': '日常问答和文件处理，适合轻量使用。',
+  'chatgpt-pro-100': '适合频繁编程、调试和阅读长文档。',
+  'chatgpt-pro-200': '适合需要较高用量的开发和分析任务。',
+  'chatgpt-pro-500': '适合长时间、密集的开发任务。',
+  'gemini-pro': '用于文档整理、写作和日常分析。',
+  'gemini-ultra': '按所需用量和存储空间选择版本。',
   'chatgpt-plus-renew': '自动续费请在原付款渠道管理。到期后重新开通，请查看月卡的账号要求。',
   'chatgpt-price': 'Go、Plus 和 Pro 均按一个月列价。',
   'codex-credits': '按点数购买，价格为整包总价。点数不能抵扣 API 费用。',
@@ -98,13 +106,10 @@ const schema = {
     <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
     <ShopTopicHero
       title={page.nav}
-      description={intro[page.slug]}
+      description={intro[page.slug] ?? page.audience}
       item={best}
-      options={best ? pricePool : []}
-      minimum={pricePool.length > 1}
+      options={items}
       tier={isMonthly ? undefined : page.tiers[0]}
-      count={items.length}
-      credits={isCodex}
     />
     <FormerSales {items} slug={page.slug} /><section id="topic-prices" class="topic-prices">
       <h2>
@@ -128,12 +133,11 @@ const schema = {
               credits={isCodex}
               legacyAnchors={formerItems.map(({ id }) => id)}
             />
-            <p class="purchase-note">进入店铺后，选择对应的地区和规格。</p>
           </>
         ) : (
           <p>
             <>
-              <span>{isRenewal ? '月卡和自动续费分开办理。' : '该规格暂未上架。'}</span>
+              <span>{isRenewal ? '月卡和自动续费分开办理。' : '暂时无法提供该规格的价格。'}</span>
               <a href="/ai/products">查看其他套餐</a>
             </>
           </p>
@@ -142,13 +146,13 @@ const schema = {
     </section>
     <div class="topic-guidance">
       <section id="topic-fit" aria-labelledby="topic-fit-title">
-        <h2 id="topic-fit-title">账号与用量</h2>
+        <h2 id="topic-fit-title">权益与用量</h2>
         <p id={isPlus ? 'plus-start' : undefined}>
           {page.audience}
         </p>
       </section>
       <section id="topic-conditions" aria-labelledby="topic-conditions-title">
-        <h2 id="topic-conditions-title">购买限制</h2>
+        <h2 id="topic-conditions-title">开通条件</h2>
         <ul>{notes.map((note) => <li>{note}</li>)}</ul>
         <p>付款前确认实际结算、交付方式和账号归属。不要提供密码、验证码或登录会话。</p>
       </section>
@@ -212,7 +216,7 @@ const schema = {
         <details><summary>{question}</summary><p>{response[page.slug] ?? page.response}</p></details>
       </section>
       <section id="topic-sources" aria-labelledby="topic-sources-title">
-        <h2 id="topic-sources-title">价格来源</h2>
+        <h2 id="topic-sources-title">价格来源与历史</h2>
         <p>
           此页价格来自店铺公开商品。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
             datetime={providerCheckedOn}>{providerCheckedOn}</time
@@ -252,11 +256,6 @@ const schema = {
   }
   .topic-prices > h2 {
     margin-bottom: 0.65rem;
-  }
-  .purchase-note {
-    margin-top: 0.55rem;
-    color: #475467;
-    font-size: 0.88rem;
   }
   .topic-guidance {
     max-width: 64rem;

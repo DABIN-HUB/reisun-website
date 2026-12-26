@@ -1,7 +1,7 @@
 ---
 import { BUILD_AT } from 'virtual:stellar-build';
 import ShopPurchase from './ShopPurchase.astro';
-import { saleCatalog, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { productHref, saleCatalog, salePrice, type SaleItem } from '~/utils/catalog/sales';
 import type { PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
@@ -43,7 +43,7 @@ const eligibleProjection = (item: SaleItem) =>
 
 {
   rows.length ? (
-    <div class:list={['sales-table', { 'credits-table': credits }]}>
+    <div data-live-sales class:list={['sales-table', { 'credits-table': credits }]}>
       <table role="table">
         <caption>{caption}。点击购买前往店铺，地区与规格在店内选择。</caption>
         <thead role="rowgroup">
@@ -102,7 +102,7 @@ const eligibleProjection = (item: SaleItem) =>
                     <strong>{spec}</strong>
                   ) : (
                     <>
-                      {landing ? <strong>{item.title}</strong> : <a href={item.detailHref}>{item.title}</a>}
+                      {landing ? <strong>{item.title}</strong> : <a href={productHref(item)}>{item.title}</a>}
                       <small>{spec}</small>
                     </>
                   )}
@@ -115,17 +115,17 @@ const eligibleProjection = (item: SaleItem) =>
                   {item.condition}
                 </td>
                 <td role="cell" class="price-cell">
-                  <strong>{salePrice(item.priceMinor)}</strong> 元
+                  <strong>{salePrice(item.priceMinor)}</strong>
                 </td>
                 {estimates && (
                   <>
                     <td role="cell" class="estimate-cell">
                       <span aria-hidden="true">月度费用</span>
-                      {eligibleProjection(item) ? `${salePrice(item.priceMinor)} 元` : '—'}
+                      {eligibleProjection(item) ? salePrice(item.priceMinor) : '—'}
                     </td>
                     <td role="cell" class="estimate-cell">
                       <span aria-hidden="true">恒价年估算</span>
-                      {eligibleProjection(item) ? `${salePrice(item.priceMinor * 12)} 元` : '—'}
+                      {eligibleProjection(item) ? salePrice(item.priceMinor * 12) : '—'}
                     </td>
                   </>
                 )}
@@ -197,9 +197,11 @@ const eligibleProjection = (item: SaleItem) =>
     inset-block-start: 0;
     inset-inline-start: 0;
   }
-  tr:target,
-  tr:has(.item-alias:target) {
+  tr[aria-current='true'],
+  tr:not([aria-current]):target,
+  tr:not([aria-current]):has(.item-alias:target) {
     background: #edf3ff;
+    box-shadow: inset 3px 0 #0057df;
   }
   small {
     display: block;
@@ -212,7 +214,8 @@ const eligibleProjection = (item: SaleItem) =>
     min-width: 7.5rem;
   }
   .condition-cell {
-    width: 35%;
+    width: 40%;
+    text-wrap: balance;
     color: #475467;
   }
   .item-cell a,
@@ -230,7 +233,8 @@ const eligibleProjection = (item: SaleItem) =>
     font-size: 1.3rem;
     font-weight: 790;
   }
-  .purchase-cell {
+  .purchase-cell,
+  thead th:last-child {
     text-align: end;
   }
   .estimate-cell > span {
@@ -279,8 +283,9 @@ const eligibleProjection = (item: SaleItem) =>
       grid-row: 2;
     }
     .condition-cell {
-      grid-column: 1;
+      grid-column: 1 / -1;
       grid-row: 3;
+      padding-top: 0.35rem;
     }
     .price-cell {
       grid-column: 2;
@@ -288,7 +293,7 @@ const eligibleProjection = (item: SaleItem) =>
     }
     .purchase-cell {
       grid-column: 2;
-      grid-row: 2 / 4;
+      grid-row: 2;
     }
     .estimate-cell {
       grid-column: 1 / -1;

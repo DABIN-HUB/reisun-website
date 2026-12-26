@@ -1,4 +1,6 @@
 ---
+import { saleWindow } from '~/utils/catalog/sales';
+import { SHOP_URL } from '~/utils/catalog/links';
 import PageLayout from './PageLayout.astro';
 import type { MetaData } from '~/types';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
@@ -20,9 +22,7 @@ const links = [
   { href: '/ai', label: '商城首页' },
   { href: '/ai/products', label: '全部商品' },
   { href: '/ai/tools/compare', label: '套餐对比' },
-  { href: '/ai/tools/choose', label: '帮我选' },
-  { href: '/ai/guides', label: '订阅指南' },
-  { href: '/ai/price-history', label: '价格档案' },
+  { href: '/ai/guides', label: '购买指南' },
 ];
 const metadata: MetaData = {
   title: exactTitle ? title : `${title}｜${stellarBrand.shopName}`,
@@ -48,13 +48,15 @@ const metadata: MetaData = {
         <nav aria-label={stellarBrand.shopName} class="stellar-nav stellar-desktop-nav">
           {
             links.map(({ href, label }) => (
-              <a href={href} aria-current={path === href ? 'page' : undefined}>
+              <a data-astro-prefetch="hover" href={href} aria-current={path === href ? 'page' : undefined}>
                 {label}
               </a>
             ))
           }
         </nav>
-        <a href="/ai/order-help" class="v4-order-help">订单帮助</a>
+        <a href="https://www.16688.com.cn/order" class="v4-order-help" rel="nofollow noreferrer" data-astro-reload
+          >订单查询 ↗</a
+        >
         <a href="/" class="stellar-return stellar-desktop-return">返回官网 <span aria-hidden="true">↗</span></a>
         <details class="stellar-mobile-nav">
           <summary
@@ -67,7 +69,7 @@ const metadata: MetaData = {
             <nav aria-label={stellarBrand.shopName} class="stellar-nav">
               {
                 links.map(({ href, label }) => (
-                  <a href={href} aria-current={path === href ? 'page' : undefined}>
+                  <a data-astro-prefetch="hover" href={href} aria-current={path === href ? 'page' : undefined}>
                     {label}
                   </a>
                 ))
@@ -82,6 +84,16 @@ const metadata: MetaData = {
     </reisun-stellar-mast>
   </Fragment>
   <div class:list={['stellar', { 'commercial-store': landing }]} data-stellar>
+    <sale-validity
+      data-preview={import.meta.env.MODE === 'preview' ? '' : undefined}
+      data-start={saleWindow.start}
+      data-end={saleWindow.end}
+      hidden
+      role="status"
+      class="v4-wrap"
+      >页面价格已失效，请到<a href={SHOP_URL} rel="nofollow noreferrer" data-astro-reload>店铺查看当前商品</a
+      >。</sale-validity
+    >
     <slot />
   </div>
   <footer slot="footer" class="stellar stellar-footer v4-shop-footer">
@@ -90,7 +102,9 @@ const metadata: MetaData = {
         <strong>{stellarBrand.shopName}</strong>
         <p>AI 会员订阅与价格查询。已付款、退款和交易纠纷请优先联系原购买渠道。</p>
         <nav aria-label="商城页脚" class="stellar-footer-links">
-          <a href="/ai/about">关于商城</a>
+          <a href="/ai/order-help">订单帮助</a><a href="/ai/tools/choose">帮我选</a><a href="/ai/price-history"
+            >价格档案</a
+          ><a href="/ai/about">关于商城</a>
           <a href="/ai/products">全部商品</a>
           <a href="/ai/guides/account-safety">账号安全</a>
           <a href="/ai/troubleshoot">订阅故障诊断</a>
@@ -108,6 +122,59 @@ const metadata: MetaData = {
 <script is:inline src="/ai/stellar-events.js"></script>
 
 <script>
+  class SaleValidity extends HTMLElement {
+    private scope?: AbortController;
+    private timer?: number;
+    connectedCallback() {
+      this.scope?.abort();
+      this.scope = new AbortController();
+      const { signal } = this.scope;
+      const root = this.parentElement;
+      if (!root) return;
+      const check = () => {
+        clearTimeout(this.timer);
+        if (!root.querySelector('[data-purchase], [data-live-sales], [name="preset"] option[value]:not([value=""])'))
+          return;
+        const now = Date.now();
+        const remaining = Date.parse(this.dataset.end ?? '') - now;
+        if (now >= Date.parse(this.dataset.start ?? '') && remaining > 0) {
+          this.timer = window.setTimeout(check, Math.min(remaining, 2147483647));
+          return;
+        }
+        root.dataset.expired = '';
+        root.querySelectorAll('[data-live-sales], [data-purchase]').forEach((el) => el.remove());
+        const preset = root.querySelector<HTMLSelectElement>('[name="preset"]');
+        if (preset) {
+          if (preset.value) {
+            preset.form?.reset();
+            const output = root.querySelector<HTMLOutputElement>('stellar-cost output');
+            if (output) output.value = '';
+          }
+          preset.querySelectorAll('option:not([value=""])').forEach((el) => el.remove());
+        }
+        this.hidden = false;
+      };
+      window.addEventListener('pageshow', check, { signal });
+      document.addEventListener('visibilitychange', check, { signal });
+      document.addEventListener('astro:page-load', check, { signal });
+      root.addEventListener(
+        'click',
+        (event) => {
+          if (event.target instanceof Element && event.target.closest('[data-purchase]')) {
+            check();
+            if (root.hasAttribute('data-expired')) event.preventDefault();
+          }
+        },
+        { capture: true, signal }
+      );
+      check();
+    }
+    disconnectedCallback() {
+      this.scope?.abort();
+      clearTimeout(this.timer);
+    }
+  }
+  if (!customElements.get('sale-validity')) customElements.define('sale-validity', SaleValidity);
   class ReisunStellarMast extends HTMLElement {
     private scope?: AbortController;
 
@@ -166,6 +233,15 @@ const metadata: MetaData = {
 </script>
 
 <style>
+  sale-validity:not([hidden]) {
+    display: block;
+    padding: 1rem;
+    background: var(--v4-cloud);
+  }
+  sale-validity a {
+    color: var(--v4-action-hover);
+    text-decoration: underline;
+  }
   .stellar,
   .v4-shop-mast {
     --stellar-paper: #fff;

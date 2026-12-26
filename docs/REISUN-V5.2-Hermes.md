@@ -46,12 +46,12 @@
 
 - [ ] 重构 `/solutions`、`/cases` 和下表八个内页。方案页说明业务问题、解决办法、可操作演示、主要功能、架构、交付与咨询。案例页突出实际操作、大图和关键界面。避免八页只换标题与图片。
 
-| 方案页 | 案例页 | 演示验收动作 |
-| --- | --- | --- |
+| 方案页                | 案例页                           | 演示验收动作                                             |
+| --------------------- | -------------------------------- | -------------------------------------------------------- |
 | /solutions/industrial | /cases/industrial-iot-monitoring | 切换工位，联动读数、采样时间、趋势和告警，分清停机与断线 |
-| /solutions/enterprise | /cases/enterprise-erp | 选采购单，查看实收、待收和库存变化 |
-| /solutions/contract | /cases/contract-workflow | 切换合同版本，查看当时审批文件和履约节点 |
-| /solutions/mobile | /cases/mobile-service | 切换日期、时段，查看排班、预约处理和进度 |
+| /solutions/enterprise | /cases/enterprise-erp            | 选采购单，查看实收、待收和库存变化                       |
+| /solutions/contract   | /cases/contract-workflow         | 切换合同版本，查看当时审批文件和履约节点                 |
+| /solutions/mobile     | /cases/mobile-service            | 切换日期、时段，查看排班、预约处理和进度                 |
 
 - [ ] 仅用本地模拟数据。保留一次清晰声明“本页面为自主设计的系统演示，使用模拟数据。”具体限制放对应功能旁。压缩工业案例原约 5102px 的重复说明，保留有用内容与旧锚点，不以固定高度裁掉正文。不同场景配独立可读架构图，手机端也能操作。
 

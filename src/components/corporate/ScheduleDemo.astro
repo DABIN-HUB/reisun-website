@@ -1,0 +1,98 @@
+---
+import Choice from './DemoChoice.astro';
+import { shifts } from '~/data/demos';
+const steps = ['待确认', '已确认', '服务中', '已完成'];
+---
+
+<div class="demo-options" role="group" aria-label="选择预约日期">
+  {
+    shifts.map(({ date, slots }, day) => (
+      <Choice name="date" id={`date-${day}`} label={date} selected={!day}>
+        <div class="demo-options" role="group" aria-label="选择预约时段">
+          {slots.map(({ time, staff, capacity, booked, step, note }, slot) => (
+            <Choice name={`slot-${day}`} id={`slot-${day}-${slot}`} label={time} selected={!slot}>
+              <div class="schedule">
+                <div class="shift">
+                  <h3>
+                    {date} · {time}
+                  </h3>
+                  <p>排班：{staff}</p>
+                  <div class="places" aria-hidden="true">
+                    {Array.from({ length: capacity }, (_, i) => (
+                      <span class:list={[{ taken: i < booked }]} />
+                    ))}
+                  </div>
+                  <p>
+                    已排 {booked} / {capacity} 位 · {capacity === booked ? '满员' : `余 ${capacity - booked} 位`}
+                  </p>
+                </div>
+                <div>
+                  <h3>预约处理</h3>
+                  <p>{note}</p>
+                  <ol role="list" aria-label="预约进度">
+                    {steps.map((name, i) => (
+                      <li class:list={[{ done: i <= step }]} aria-current={i === step ? 'step' : undefined}>
+                        {name}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </Choice>
+          ))}
+        </div>
+      </Choice>
+    ))
+  }
+</div>
+<style>
+  .schedule {
+    display: grid;
+    gap: 20px 5%;
+    align-items: center;
+  }
+  .shift {
+    padding: 18px;
+    background: var(--corp-soft);
+    border-radius: 10px;
+  }
+  .places {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0 6px;
+  }
+  .places span {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #c9d4e5;
+  }
+  .places .taken {
+    background: var(--corp-blue);
+  }
+  .schedule ol {
+    display: flex;
+    margin-top: 20px;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--corp-muted);
+  }
+  li {
+    flex: 1;
+    text-align: center;
+    padding-top: 8px;
+    border-top: 3px solid var(--corp-line);
+  }
+  .done {
+    border-color: var(--corp-blue);
+  }
+  li[aria-current] {
+    color: var(--corp-blue);
+    font-weight: 700;
+  }
+  @media (min-width: 720px) {
+    .schedule {
+      grid-template-columns: 1fr 1.4fr;
+    }
+  }
+</style>

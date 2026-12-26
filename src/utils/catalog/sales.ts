@@ -131,7 +131,15 @@ export function topicSales<T extends SaleRow>(slug: string, items: readonly T[])
   return items.filter(({ tier }) => topicByTier[tier] === slug);
 }
 
-export const salePrice = (minor: number) => (minor / 100).toFixed(minor % 100 ? 2 : 0);
+const currency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'CNY',
+  currencyDisplay: 'narrowSymbol',
+});
+export const salePrice = (minor: number) => currency.format(minor / 100);
+export const saleWindow = { start: catalogue.observedAt, end: catalogue.validUntil };
+export const productHref = (item: SaleItem) =>
+  item.detailHref.startsWith('/ai/products#') ? item.detailHref : item.detailHref.split('#')[0];
 
 /** Preserve bookmarked sale anchors without displaying stale amounts or purchase actions. */
 export function formerSales(items: readonly SaleItem[], slug?: string) {

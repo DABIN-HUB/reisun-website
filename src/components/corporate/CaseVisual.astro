@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import SystemPreview from '~/components/reisun/SystemPreview.astro';
+import { purchases, versions, shifts, stations } from '~/data/demos';
+import Trend from './Trend.astro';
+
 import industrial from '~/assets/commercial/case-industrial.webp';
 import type { CaseVariant } from '~/data/cases';
 
@@ -10,21 +12,169 @@ interface Props {
   priority?: boolean;
 }
 const { variant, compact = false, priority = false } = Astro.props;
+const station = stations[1];
 ---
 
 <div class="corp-case-picture">
   {
-    variant === 'industrial' ? (
+    variant === 'industrial' && !compact ? (
       <Image
         src={industrial}
-        widths={[400, 640, 900, 1248]}
-        sizes={compact ? '(max-width: 720px) 100vw, 50vw' : '(max-width: 1288px) 100vw, 1248px'}
+        widths={[400, 640, 900, 1248, 1585]}
+        sizes="(max-width:720px) 100vw, 840px"
         alt="工业设备采集与监控工作台概念图"
         loading={priority ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : 'auto'}
       />
     ) : (
-      <SystemPreview {variant} {compact} />
+      <div class:list={['snapshot', { compact }]}>
+        {variant === 'industrial' && (
+          <>
+            <div class="summary">
+              <strong>{station.label}</strong>
+              <b>{station.readings.at(-1)} °C</b>
+            </div>
+            <Trend {station} compact />
+            <div class="alert">{station.event}</div>
+          </>
+        )}
+        {variant === 'enterprise' && (
+          <>
+            <strong>仓库收货台账</strong>
+            <div class="line">
+              <span>采购单</span>
+              <span>实收 / 订购</span>
+              <span>待收</span>
+            </div>
+            {purchases.map((p) => (
+              <div class="line">
+                <b>{p.code}</b>
+                <span>
+                  {p.received} / {p.ordered}
+                </span>
+                <span>{p.waiting} 件</span>
+                <progress aria-label={`${p.code} 已收货比例`} value={p.received} max={p.ordered} />
+              </div>
+            ))}
+          </>
+        )}
+        {variant === 'contract' && (
+          <>
+            <strong>设备采购合同</strong>
+            <span>RS-DEMO-001</span>
+            {versions.map((v) => (
+              <div class="revision">
+                <b>{v.version}</b>
+                <div>
+                  {v.reviewer}
+                  <small>{v.note}</small>
+                </div>
+                <span>{v.status}</span>
+              </div>
+            ))}
+          </>
+        )}
+        {variant === 'mobile' && (
+          <>
+            <strong>门店排班表</strong>
+            <div class="days">
+              {shifts.map((day) => (
+                <div>
+                  <b>{day.date}</b>
+                  {day.slots.map((slot) => (
+                    <div class="slot">
+                      {slot.time}
+                      <small>
+                        {slot.staff} · {slot.capacity === slot.booked ? '满员' : `余 ${slot.capacity - slot.booked} 位`}
+                      </small>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     )
   }
 </div>
+<style>
+  .snapshot {
+    padding: clamp(14px, 3vw, 30px);
+    background: white;
+    border: 1px solid var(--corp-line);
+    border-radius: 12px;
+    font-size: clamp(16px, 1.5vw, 20px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    color: var(--corp-ink);
+  }
+  .compact {
+    font-size: 15px;
+    padding: clamp(12px, 2vw, 22px);
+  }
+  strong {
+    font-size: 1.2em;
+    display: block;
+  }
+  b {
+    color: var(--corp-blue);
+    font-weight: 650;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .summary b {
+    font-size: 1.55em;
+    color: #984000;
+  }
+  .alert {
+    margin-top: 10px;
+    color: #984000;
+    border-top: 1px solid var(--corp-line);
+    padding-top: 10px;
+  }
+  .line,
+  .revision {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 0.7fr;
+    gap: 5px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .line span:last-of-type {
+    text-align: right;
+  }
+  progress {
+    accent-color: var(--corp-blue);
+    grid-column: 1/-1;
+    width: 100%;
+    height: 8px;
+  }
+  .revision {
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    border-top: 1px solid var(--corp-line);
+    padding-top: 8px;
+  }
+  small {
+    display: block;
+    color: var(--corp-muted);
+    font-size: 0.94em;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .slot {
+    margin-top: 6px;
+    border-left: 3px solid var(--corp-blue);
+    padding: 3px 8px;
+    background: var(--corp-soft);
+  }
+</style>

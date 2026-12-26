@@ -1,0 +1,104 @@
+---
+import Choice from './DemoChoice.astro';
+import { purchases } from '~/data/demos';
+---
+
+<div class="demo-options" role="group" aria-label="选择采购单">
+  {
+    purchases.map(({ code, material, ordered, received, waiting, stock, balance, receipts }, i) => (
+      <Choice name="purchase" id={`purchase-${i}`} label={code} selected={!i}>
+        <div class="ledger">
+          <div>
+            <h3>
+              {material}采购单 · {code}
+            </h3>
+            <dl class="quantities">
+              {['订购', '实收', '待收'].map((label, j) => (
+                <div>
+                  <dt>{label}（件）</dt>
+                  <dd>{[ordered, received, waiting][j]}</dd>
+                </div>
+              ))}
+            </dl>
+            <progress value={received} max={ordered} aria-label="已收货比例" />
+            <p>
+              {receipts.length
+                ? `收货记录：${receipts.map((qty, n) => `第 ${n + 1} 批 ${qty} 件`).join('、')}`
+                : '尚未收货，库存不变。'}
+            </p>
+          </div>
+          <dl class="stock">
+            <div>
+              <>
+                <dt>入库前库存</dt>
+                <dd>{stock} 件</dd>
+              </>
+            </div>
+            <div>
+              <>
+                <dt>本单入库</dt>
+                <dd>+{received} 件</dd>
+              </>
+            </div>
+            <div>
+              <>
+                <dt>入库后库存</dt>
+                <dd>{balance} 件</dd>
+              </>
+            </div>
+          </dl>
+        </div>
+      </Choice>
+    ))
+  }
+</div>
+<style>
+  .ledger {
+    display: grid;
+    gap: 20px 6%;
+    align-items: center;
+  }
+  .ledger .quantities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 16px;
+  }
+  .quantities dt {
+    color: var(--corp-muted);
+    font-size: 14px;
+  }
+  .quantities dd {
+    font-size: clamp(26px, 3vw, 38px);
+    color: var(--corp-ink);
+    font-weight: 600;
+  }
+  progress {
+    width: 100%;
+    height: 12px;
+    accent-color: var(--corp-blue);
+    margin-bottom: 12px;
+  }
+  .stock {
+    padding: 8px 18px;
+    background: var(--corp-soft);
+    border-radius: 8px;
+  }
+  .stock div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .stock div:last-child {
+    border-top: 1px solid var(--corp-line);
+    font-weight: 650;
+  }
+  .stock dd {
+    color: var(--corp-blue);
+  }
+  @media (min-width: 720px) {
+    .ledger {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+</style>

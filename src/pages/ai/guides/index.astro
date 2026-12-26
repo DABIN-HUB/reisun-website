@@ -8,17 +8,17 @@ const entries = await publicGuides();
 const groups = [
   {
     id: 'buy',
-    title: '选购与开通',
+    title: '该选哪一档？',
     text: '比较套餐、地区和交付方式，再确认需要哪种订阅。',
     slugs: ['compare-pro-tiers', 'philippines-vs-us', 'price-differences', 'account-safety'],
   },
   {
     id: 'renew',
-    title: '开通与续费',
+    title: '到期后怎么续？',
     text: '先查原账期和账号状态，不为切换渠道重复订阅。',
     slugs: ['first-purchase-renewal'],
   },
-  { id: 'help', title: '支付与售后', text: '从原订单和购买账号排查，不再次付款测试。', slugs: ['arrival-support'] },
+  { id: 'help', title: '付款后没到账？', text: '从原订单和购买账号排查，不再次付款测试。', slugs: ['arrival-support'] },
 ];
 const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
 ---

@@ -10,7 +10,9 @@ const year = new Date().getFullYear();
   <div class="rs-container">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="/" aria-label="REISUN 小斌opc 首页"><Logo /></a><p>{brand.tagline}</p><span>{brand.positioning}</span>
+        <a href="/" aria-label="REISUN 小斌opc 首页"><Logo /></a><p>{brand.tagline}</p><span
+          >个人开发者：{brand.name}</span
+        ><a class="store" href="/ai">星核 AI 商城</a>
       </div>
       {
         footerData.links.map((group) => (
@@ -30,7 +32,7 @@ const year = new Date().getFullYear();
       }
     </div>
     <div class="footer-bottom">
-      <span>© {year} {brand.name}. 原创内容版权保留。</span><span>部分案例为概念演示，第三方资源保留原许可</span><div>
+      <span>© {year} {brand.name}. 原创内容版权保留。</span><span>第三方资源保留原许可</span><div>
         {icpNumber && <span>{icpNumber}</span>}<a href="/rss.xml">RSS 订阅</a>
       </div>
     </div>
@@ -38,8 +40,8 @@ const year = new Date().getFullYear();
 </footer>
 <style>
   .rs-footer {
-    background: var(--v4-cloud);
-    color: var(--v4-muted);
+    background: #f5f7fa;
+    color: #60646c;
     border-top: 1px solid var(--v4-rule);
   }
   .rs-container {
@@ -52,18 +54,18 @@ const year = new Date().getFullYear();
     padding-block: 48px 36px;
   }
   .footer-brand p {
-    color: var(--crystal-ink);
+    color: #1d1d1f;
     margin-top: 23px;
     font-size: 20px;
     letter-spacing: 0.02em;
   }
   .footer-brand > span {
     display: block;
-    font-size: 13px;
+    font-size: 15px;
     margin-top: 9px;
   }
   h2 {
-    color: var(--crystal-ink);
+    color: #1d1d1f;
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 16px;
@@ -76,7 +78,13 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 13px;
+    font-size: 15px;
+  }
+  .store {
+    color: var(--v4-action);
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
   }
   a:hover {
     color: var(--crystal-blue-dark);
@@ -88,7 +96,7 @@ const year = new Date().getFullYear();
     gap: 12px 24px;
     padding-block: 22px 28px;
     border-top: 1px solid var(--v4-rule);
-    font-size: 12px;
+    font-size: 14px;
   }
   .footer-bottom > div {
     display: flex;

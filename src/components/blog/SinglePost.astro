@@ -139,7 +139,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     padding-bottom: 22px;
   }
   .article-intro h1 {
-    text-wrap: pretty;
+    text-wrap: balance;
     font-size: clamp(30px, 4vw, 49px);
   }
   .article-meta {
@@ -166,7 +166,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
   .article-cover figcaption {
     margin-top: 7px;
     color: var(--corp-muted);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
   }
   .article-grid {
     display: grid;
@@ -226,6 +226,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
   }
   .blog-post-body :global(pre) {
     overscroll-behavior-x: contain;
+    line-height: 1.65;
     white-space: pre;
     font-size: 0.875rem;
   }

@@ -75,14 +75,15 @@ const fields = [
 ];
 ---
 
-<shop-sale-directory id={directory ? 'catalog-filters' : undefined}>
+<shop-sale-directory data-live-sales={items.length ? true : undefined} id={directory ? 'catalog-filters' : undefined}>
   {items.length > 0 && <ShopDirectoryControls {fields} count={items.length} />}
   {
     items.length ? (
       <>
         <ul class="shop-grid" data-shop-grid aria-label="可选商品">
-          {rows.map(({ item, aliases, oldCategories }) => (
+          {rows.map(({ item, aliases, oldCategories }, index) => (
             <ShopCard
+              eager={index === 0}
               {item}
               {aliases}
               platform={platform(item)}
@@ -100,7 +101,11 @@ const fields = [
       </>
     ) : (
       <p class="directory-empty">
-        此目录目前没有可购买的商品。<a href="/ai/guides">查看选购指南</a>
+        暂时没有可展示的报价。
+        <a href="https://www.16688.com.cn/shop/S777854" rel="nofollow noreferrer" data-astro-reload>
+          前往店铺查询
+        </a>{' '}
+        · <a href="/ai/guides">查看选购指南</a>
       </p>
     )
   }
@@ -260,7 +265,7 @@ const fields = [
           },
           { signal }
         );
-      form.hidden = false;
+      form.inert = false;
       restoreAndPaint();
       search.addEventListener(
         'input',

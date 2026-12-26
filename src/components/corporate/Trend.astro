@@ -1,0 +1,48 @@
+---
+import { sampleTime, type stations } from '~/data/demos';
+interface Props {
+  station: (typeof stations)[number];
+  compact?: boolean;
+}
+const { station, compact = false } = Astro.props;
+const { label, unit, readings } = station;
+const min = Math.min(...readings) - 1;
+const max = Math.max(...readings) + 1;
+const points = readings.map((value, i) => [
+  8 + (424 * i) / (readings.length - 1),
+  116 - (108 * (value - min)) / (max - min),
+]);
+---
+
+<figure>
+  <svg viewBox="0 0 440 124" role="img" aria-label={`${label}趋势，每五分钟读数 ${readings.join('、')} ${unit}`}>
+    {[8, 62, 116].map((y) => <path d={`M8 ${y}h424`} stroke="var(--corp-line)" stroke-dasharray="4 4" />)}
+    <polygon points={`8,116 ${points.map((p) => p.join(',')).join(' ')} 432,116`} fill="currentColor" opacity=".07"
+    ></polygon>
+    <polyline points={points.map((p) => p.join(',')).join(' ')} stroke="currentColor" stroke-width="3" fill="none"
+    ></polyline>
+    {points.map(([x, y]) => <circle cx={x} cy={y} r="4" fill="white" stroke="currentColor" stroke-width="2.5" />)}
+  </svg>
+  <figcaption>
+    08:00 <span>{compact ? station.metric : '每 5 分钟采样'}</span>{sampleTime(readings.length - 1)}
+  </figcaption>
+</figure>
+<style>
+  figure {
+    min-width: 0;
+  }
+  svg {
+    display: block;
+    color: var(--corp-blue);
+    width: 100%;
+  }
+  figure figcaption {
+    display: flex;
+    justify-content: space-between;
+    color: var(--corp-muted);
+    font-size: 14px;
+    margin-top: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+</style>

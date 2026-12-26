@@ -10,8 +10,10 @@
     'troubleshooting_use',
     'github_project_click',
   ]);
-  const emit = (event) =>
-    window.dispatchEvent(new CustomEvent('stellar:conversion', { detail: Object.freeze({ event, version: 1 }) }));
+  const emit = (event, fields = {}) =>
+    window.dispatchEvent(
+      new CustomEvent('stellar:conversion', { detail: Object.freeze({ event, version: 1, ...fields }) })
+    );
   const embedded = location.pathname.replace(/\/$/, '') === '/ai/embed/calculator';
   let copyObserver;
   document.addEventListener(
@@ -20,7 +22,21 @@
       if (!event.isTrusted || !(event.target instanceof Element)) return;
       const action = event.target.closest('a[data-stellar-event], summary[data-stellar-event]');
       const name = action?.dataset.stellarEvent;
-      if (clickNames.has(name) && !action.matches('details[open] > summary')) emit(name);
+      if (name === 'product_purchase_click') {
+        const { saleId, saleMinor } = action.dataset;
+        const validity = action.closest('[data-stellar]')?.querySelector('sale-validity');
+        const now = Date.now();
+        if (
+          validity &&
+          !validity.hasAttribute('data-preview') &&
+          now >= Date.parse(validity.dataset.start) &&
+          now < Date.parse(validity.dataset.end) &&
+          saleId &&
+          Number.isSafeInteger(Number(saleMinor)) &&
+          Number(saleMinor) > 0
+        )
+          emit(name, { saleId, priceMinor: Number(saleMinor) });
+      } else if (clickNames.has(name) && !action.matches('details[open] > summary')) emit(name);
       if (!embedded || !event.target.closest('#copy')) return;
       const notice = document.getElementById('notice');
       if (!notice) return;

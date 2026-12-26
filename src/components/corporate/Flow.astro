@@ -1,92 +1,154 @@
 ---
 import { Icon } from 'astro-icon/components';
-import type { Solution, SolutionVariant } from '~/data/solutions';
+import type { SolutionVariant } from '~/data/solutions';
 interface Props {
-  solution: Solution;
+  variant: SolutionVariant;
 }
-const { solution } = Astro.props;
-const labels: Record<SolutionVariant, string[]> = {
-  industrial: ['现场设备', '采集网关', '数据平台', '监控看板'],
-  enterprise: ['业务录入', '跨部门协同', '共享数据', '经营跟踪'],
-  contract: ['合同起草', '审批签署', '履约跟踪', '归档查询'],
-  mobile: ['用户进入', '办理业务', '进度反馈', '后台处理'],
+const { variant } = Astro.props;
+// Each edge names what crosses the boundary, rather than numbering unrelated layers.
+const diagrams = {
+  industrial: [
+    ['cpu', 'PLC 与仪表', '设备点位表', '只读采样'],
+    ['router', '采集网关', '协议转换、断线重试', '带时间戳的读数'],
+    ['server', '数据服务', '历史存储、阈值判断', '趋势与事件'],
+    ['device-desktop-analytics', '监控看板', '告警确认与追溯', ''],
+  ],
+  enterprise: [
+    ['building-community', '采购与审批', '岗位权限、审批条件', '采购单号'],
+    ['package', '仓库收货', '分批收货、校验余量', '实际入库量'],
+    ['database', '库存台账', '库存流水与来源单据', '对账明细'],
+    ['server-cog', 'ERP 接口', '编码映射、同步重试', ''],
+  ],
+  contract: [
+    ['files', '文件版本库', '原文与修订记录', '版本快照'],
+    ['checklist', '审批引擎', '审批条件与角色权限', '审核记录'],
+    ['file-check', '合同台账', '签署状态与文件归档', '生效条款'],
+    ['bell', '履约计划', '到期提醒与跟进记录', ''],
+  ],
+  mobile: [
+    ['device-mobile', '微信小程序', '选服务、查时段', '预约申请'],
+    ['server', '预约接口', '核对身份、防止重复', '时段占位'],
+    ['calendar', '排班与容量', '改期、取消与名额释放', '预约单'],
+    ['users', '门店工作台', '接待安排与处理结果', ''],
+  ],
 };
 ---
 
-<ol class="corp-flow" aria-label="业务路径" role="list">
-  {
-    labels[solution.variant].map((title, index) => (
-      <li>
-        <span class="flow-number" aria-hidden="true">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-        {solution.variant === 'industrial' && (
-          <Icon
-            name={['tabler:cpu', 'tabler:router', 'tabler:server', 'tabler:device-desktop-analytics'][index]}
-            width="34"
-            height="34"
-            aria-hidden="true"
-          />
-        )}
-        <strong>{title}</strong>
-        {index < labels[solution.variant].length - 1 && (
-          <span class="flow-arrow" aria-hidden="true">
-            →
-          </span>
-        )}
-      </li>
-    ))
-  }
-</ol>
-
+<figure class="corp-flow" aria-label="系统架构图">
+  <ol role="list">
+    {
+      diagrams[variant].map(([icon, name, work, edge]) => (
+        <li>
+          <div class="node">
+            <>
+              <Icon name={`tabler:${icon}`} width="26" height="26" aria-hidden="true" />
+              <strong>{name}</strong>
+              <span>{work}</span>
+            </>
+          </div>
+          {edge && (
+            <div class="edge">
+              <span>{edge}</span>
+              <i aria-hidden="true" />
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  {variant === 'mobile' && <figcaption>处理结果按预约单号返回小程序，顾客可查询最新进度。</figcaption>}
+</figure>
 <style>
-  .corp-flow[role='list'] {
+  .corp-flow {
+    padding: clamp(12px, 2vw, 26px);
+    background: var(--corp-soft);
+    border-radius: 12px;
+  }
+  .node {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    padding: 16px;
-    background: #eaf1fb;
-    border: 1px solid #d4e0f1;
-    border-radius: 14px;
-  }
-  .corp-flow li {
-    min-width: 0;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    background: white;
+    gap: 0 12px;
+    border: 1px solid var(--corp-line);
+    border-radius: 8px;
     padding: 14px;
-    min-height: 90px;
-    border: 1px solid #d4e0f1;
-    border-radius: 9px;
-    background: #fff;
   }
-  .flow-number {
+  .node svg {
     color: var(--corp-blue);
-    font-size: 0.8rem;
-    font-weight: 700;
+    grid-row: span 2;
   }
-  .flow-arrow {
+  .node span,
+  .edge,
+  figcaption {
+    font-size: 14px;
+    color: var(--corp-muted);
+  }
+  .edge {
+    position: relative;
+    padding: 8px 0 8px 56px;
+    color: var(--corp-blue);
+  }
+  i {
     position: absolute;
-    inset: 50% auto auto calc(100% + 8px);
-    transform: translate(-50%, -50%);
-    color: var(--corp-blue);
-    font-weight: 750;
+    left: 28px;
+    top: 0;
+    height: calc(100% - 3px);
+    width: 1px;
+    background: currentColor;
   }
-  @media (max-width: 600px) {
-    .corp-flow[role='list'] {
-      grid-template-columns: minmax(0, 1fr);
+  i:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  figcaption {
+    margin-top: 12px;
+    text-align: center;
+  }
+  @media (min-width: 1000px) {
+    ol {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1.6fr)) minmax(0, 1fr);
     }
-    .corp-flow li {
-      flex-direction: row;
-      align-items: center;
-      gap: 12px;
-      min-height: 45px;
-      padding-block: 10px;
+    li {
+      display: grid;
+      grid-template-columns: 1fr 0.6fr;
     }
-    .flow-arrow {
-      inset: calc(100% + 8px) auto auto 23px;
-      transform: translate(-50%, -50%) rotate(90deg);
+    li:last-child {
+      grid-template-columns: 1fr;
+    }
+    .node {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 20px 8px;
+      text-wrap: balance;
+    }
+    .edge {
+      text-align: center;
+      align-self: center;
+      padding: 0 3px 8px;
+      text-wrap: balance;
+    }
+    i {
+      inset: auto 3px 0 0;
+      width: auto;
+      height: 1px;
+    }
+    i:after {
+      left: auto;
+      right: 0;
+      bottom: -3px;
+      transform: rotate(-45deg);
     }
   }
 </style>

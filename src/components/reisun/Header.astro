@@ -42,8 +42,7 @@ const active = (href: string) =>
           href={contact.href}
           class="rs-button nav-cta"
           aria-current={active(contact.href) ? 'page' : undefined}
-          title={hasConfirmedContact() ? '了解合作与正式联系渠道' : '了解合作方式，正式联系渠道待配置'}
-          >联系合作 <span aria-hidden="true">↗</span></a
+          title={hasConfirmedContact() ? '联系小斌opc 讨论项目' : '了解合作方式，正式联系渠道待配置'}>咨询开发</a
         >
       </nav>
     </div>
@@ -64,10 +63,16 @@ const active = (href: string) =>
         button.setAttribute('aria-label', open ? '关闭导航菜单' : '展开导航菜单');
         if (focus) button.focus();
       };
-      button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
-      nav.addEventListener('click', (event) => {
+      const toggle = () => {
+        const opening = button.getAttribute('aria-expanded') !== 'true';
+        setOpen(opening);
+        if (opening) nav.querySelector<HTMLAnchorElement>('a')?.focus();
+      };
+      button.addEventListener('click', toggle);
+      const navigate = (event: MouseEvent) => {
         if ((event.target as Element).closest('a')) setOpen(false);
-      });
+      };
+      nav.addEventListener('click', navigate);
       const key = (event: KeyboardEvent) => {
         if (event.key === 'Escape' && this.classList.contains('is-open')) setOpen(false, true);
       };
@@ -89,6 +94,8 @@ const active = (href: string) =>
       media.addEventListener('change', resize);
       scroll();
       this.cleanup = () => {
+        button.removeEventListener('click', toggle);
+        nav.removeEventListener('click', navigate);
         document.removeEventListener('keydown', key);
         document.removeEventListener('click', outside);
         window.removeEventListener('scroll', scroll);
@@ -111,13 +118,7 @@ const active = (href: string) =>
     border-bottom: 1px solid var(--v4-rule);
   }
   reisun-header.is-scrolled {
-    box-shadow: 0 6px 18px #14284712;
-  }
-  @supports (backdrop-filter: blur(1px)) {
-    reisun-header.is-scrolled {
-      background: #ffffffd6;
-      backdrop-filter: blur(12px);
-    }
+    border-color: #cad2de;
   }
   .header-inner {
     width: min(var(--v4-width), calc(100% - 2 * var(--v4-gutter)));
@@ -137,7 +138,7 @@ const active = (href: string) =>
     align-items: center;
     min-height: 48px;
     gap: 0.6rem;
-    color: var(--crystal-ink);
+    color: #1d1d1f;
     font-size: 1.22rem;
     font-weight: 760;
   }
@@ -153,9 +154,9 @@ const active = (href: string) =>
   li a {
     display: flex;
     align-items: center;
-    font-size: clamp(13px, 0.99vw, 16px);
+    font-size: clamp(15px, 1.1vw, 16px);
     font-weight: 550;
-    color: var(--crystal-ink);
+    color: #1d1d1f;
     min-height: 48px;
     position: relative;
     white-space: nowrap;
@@ -177,7 +178,7 @@ const active = (href: string) =>
     color: var(--rs-blue);
   }
   .nav-cta {
-    font-size: clamp(13px, 0.99vw, 16px);
+    font-size: clamp(15px, 1.1vw, 16px);
     padding-inline: 1.15rem;
     min-height: 44px;
     white-space: nowrap;
@@ -225,6 +226,11 @@ const active = (href: string) =>
     }
     .enhanced:not(.is-open) nav {
       display: none;
+    }
+    @media (scripting: enabled) {
+      reisun-header:not(.enhanced) nav {
+        display: none;
+      }
     }
     ul {
       display: grid;

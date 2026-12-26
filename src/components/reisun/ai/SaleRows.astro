@@ -1,7 +1,7 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
 import { shanghai } from '~/utils/catalog/prices';
-import { salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { productHref, salePrice, type SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
   items: readonly SaleItem[];
@@ -15,12 +15,7 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
 
 {
   items.length > 0 && (
-    <div
-      class:list={['v4-scroller', 'sale-results', { 'assistant-results': assistant }]}
-      role="region"
-      aria-label={caption}
-      tabindex="0"
-    >
+    <div data-live-sales class="v4-scroller sale-results" role="region" aria-label={caption} tabindex="0">
       <table class="v4-table" role="table">
         <caption>
           {caption} · <time datetime={items[0].observedAt}>{shanghai(items[0].observedAt)}</time>
@@ -61,7 +56,7 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
               data-month={item.months ?? 0}
             >
               <th scope="row" role="rowheader">
-                {linkDetail ? <a href={item.detailHref}>{item.title}</a> : item.title}
+                {linkDetail ? <a href={productHref(item)}>{item.title}</a> : item.title}
               </th>
               <td role="cell" class="sale-terms">
                 <strong>
@@ -72,11 +67,12 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
                 </p>
               </td>
               <td role="cell" class="sale-amount">
-                <strong>{salePrice(item.priceMinor)}</strong> 元
+                <strong>{salePrice(item.priceMinor)}</strong>
               </td>
               {estimates && (
-                <td role="cell" class="sale-amount">
-                  {item.months === 1 && item.eligibility === 'standard' ? `${salePrice(item.priceMinor * 12)} 元` : '—'}
+                <td role="cell" class="sale-amount sale-year">
+                  <span aria-hidden="true">同价续订年估算 </span>
+                  {item.months === 1 && item.eligibility === 'standard' ? salePrice(item.priceMinor * 12) : '—'}
                 </td>
               )}
               <td role="cell" class="sale-next">
@@ -97,6 +93,7 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
 
 <style>
   .sale-results {
+    container-type: inline-size;
     margin-block: 14px 24px;
   }
   table {
@@ -129,39 +126,61 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
   .sale-next :global(a[data-purchase][hidden]) {
     display: none;
   }
-  @media (max-width: 42rem) {
-    .assistant-results table,
-    .assistant-results tbody {
+  .sale-year span {
+    display: none;
+  }
+  @container (max-width: 52rem) {
+    .sale-results table,
+    .sale-results tbody {
       display: block;
       min-width: 0;
     }
-    .assistant-results caption {
+    .sale-results caption {
       display: block;
     }
-    .assistant-results thead {
+    .sale-results thead {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .assistant-results tbody tr:not([hidden]) {
+    .sale-results tbody tr:not([hidden]) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      padding: 12px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 8px;
+      padding: 14px 12px;
       border-top: 1px solid var(--v4-edge);
     }
-    .assistant-results tbody :where(th, td) {
+    .sale-results .v4-table tbody :is(th, td) {
+      min-width: 0;
       padding: 3px 0;
       border: 0;
     }
-    .assistant-results tbody th,
-    .assistant-results .sale-terms {
+    .sale-results tbody th,
+    .sale-results .sale-terms {
       grid-column: 1 / -1;
     }
-    .assistant-results .sale-next {
+    .sale-year {
+      grid-column: 1;
+      color: var(--v4-muted);
+      font-size: 0.875rem;
+    }
+    .sale-year span {
+      display: block;
+    }
+    .sale-results .sale-next {
+      grid-column: 2;
+      grid-row: 3;
       width: auto;
       text-align: right;
+    }
+    .sale-year + .sale-next {
+      grid-row: 3 / span 2;
+    }
+    .sale-fit {
+      max-width: 8rem;
     }
   }
 </style>

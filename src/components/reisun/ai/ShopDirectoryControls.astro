@@ -13,7 +13,7 @@ interface Props {
 const { fields, count } = Astro.props;
 ---
 
-<form aria-label="筛选商品" hidden data-shop-controls>
+<form aria-label="筛选商品" inert data-shop-controls>
   <label class="search">
     <span>搜索商品</span>
     <span class="search-input">
@@ -31,29 +31,49 @@ const { fields, count } = Astro.props;
     }
   </div>
   <details>
-    <summary>筛选与排序 <span data-filter-count></span></summary>
+    <summary>地区、资格与排序 <span data-filter-count></span></summary>
     <div class="advanced">
       {
-        fields.map(({ name, label, prompt, options }) => (
-          <label>
-            <span>{label}</span>
-            <select {name}>
-              <option value="">{prompt}</option>
-              {options.map(({ value, label }) => (
-                <option {value}>{label}</option>
-              ))}
-            </select>
-          </label>
-        ))
+        fields
+          .filter((field) => field.name !== 'sort')
+          .map(({ name, label, prompt, options }) => (
+            <label>
+              <span>{label}</span>
+              <select {name}>
+                <option value="">{prompt}</option>
+                {options.map(({ value, label }) => (
+                  <option {value}>{label}</option>
+                ))}
+              </select>
+            </label>
+          ))
       }
     </div>
   </details><div class="form-footer">
     <output aria-live="polite" aria-atomic="true">{count} 款商品</output>
-    <button type="reset">清除筛选</button>
+    <label
+      ><span>按总价排序</span><select name="sort"
+        ><option value="">默认顺序</option>{
+          fields
+            .find((field) => field.name === 'sort')
+            ?.options.map(({ value, label }) => <option {value}>{label}</option>)
+        }</select
+      ></label
+    >
+    <button type="reset">清空条件</button>
   </div>
 </form>
 
 <style>
+  .form-footer label {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .form-footer select {
+    width: auto;
+  }
   form {
     display: grid;
 
@@ -98,6 +118,8 @@ const { fields, count } = Astro.props;
     pointer-events: none;
   }
   .form-footer {
+    gap: 8px;
+    flex-wrap: wrap;
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
@@ -112,8 +134,13 @@ const { fields, count } = Astro.props;
     text-decoration: underline;
     cursor: pointer;
   }
-  form[hidden] {
-    display: none;
+  form[inert] {
+    visibility: hidden;
+  }
+  @media (scripting: none) {
+    form[inert] {
+      display: none;
+    }
   }
   form {
     grid-template-columns: minmax(180px, 1fr) auto;
@@ -187,16 +214,21 @@ const { fields, count } = Astro.props;
     .advanced {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    details:not([open]) + .form-footer {
-      grid-row: 3;
+    details:not([open]) + .form-footer,
+    .form-footer {
+      grid-row: auto;
       grid-column: 1;
-      margin-left: 43%;
-      pointer-events: none;
+      justify-content: space-between;
       gap: 6px;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
     }
-    .form-footer button {
-      pointer-events: auto;
+    .form-footer label span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .form-footer select {
+      padding-inline: 4px;
+      font-size: 0.8125rem;
     }
     summary {
       font-size: 0.81rem;

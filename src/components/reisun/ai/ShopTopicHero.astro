@@ -7,18 +7,26 @@ interface Props {
   title: string;
   description?: string;
   item?: SaleItem;
-  options?: SaleItem[];
+  options: SaleItem[];
   tier?: SaleItem['tier'];
-  count: number;
-  minimum?: boolean;
-  credits?: boolean;
 }
-const { options = [], item, tier, title, description, count, minimum = false, credits = false } = Astro.props;
+const { options, item, tier, title, description } = Astro.props;
+const spec = (row: SaleItem) =>
+  `${row.region} · ${row.points ? `${row.points} 点整包` : `${row.months} 个月`} · ${row.delivery}`;
+const choices = options.map((row) => ({
+  id: row.id,
+  title: row.title,
+  price: salePrice(row.priceMinor),
+  minor: row.priceMinor,
+  spec: spec(row),
+  condition: row.condition,
+}));
+const groups = new Set(options.map((row) => row.tier)).size > 1;
 ---
 
-<header class:list={['topic-opening', { 'with-art': tier && !credits }]}>
+<header class:list={['topic-opening', { 'with-art': tier }]}>
   {
-    tier && !credits && (
+    tier && (
       <div class="topic-art">
         <ShopSaleArt {tier} size="hero" />
       </div>
@@ -29,107 +37,155 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
     {description && <p class="intro">{description}</p>}
     {
       item ? (
-        <div class="decision-buy" data-sale-primary>
-          {options.length > 1 && (
-            <shop-region hidden>
-              <label>
-                地区与渠道
-                <select>
+        <div class="decision-buy" data-sale-primary data-live-sales>
+          <p class="decision-price" aria-live="polite">
+            <strong>{salePrice(item.priceMinor)}</strong>
+          </p>
+          <shop-region inert data-default={item.id} data-choices={JSON.stringify(choices)}>
+            <p data-reselect role="alert" hidden>
+              原规格已不可选，请重新选择。
+            </p>
+            {choices.length <= 4 ? (
+              <fieldset>
+                <legend>{item.points ? '点数包' : '地区与交付方式'}</legend>
+                <div class="segments">
                   {options.map((row) => (
-                    <option
-                      value={row.id}
-                      selected={row.id === item.id}
-                      data-price={salePrice(row.priceMinor)}
-                      data-minor={row.priceMinor}
-                      data-region={row.region}
-                      data-condition={row.condition}
-                      data-spec={row.region + ' · ' + row.months + ' 个月 · ' + row.delivery}
-                      data-title={row.title + ' · ' + row.region}
-                    >
-                      {row.region} · {row.delivery}
+                    <label>
+                      <input type="radio" name="sku" value={row.id} checked={row.id === item.id} />
+                      <span>
+                        {row.variant ?? (row.points ? `${row.points} 点` : row.region)} · {row.delivery}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <label>
+                选择规格
+                <select autocomplete="off">
+                  <option value="" disabled>
+                    请选择
+                  </option>
+                  {options.map((row) => (
+                    <option value={row.id} selected={row.id === item.id}>
+                      {groups ? `${row.title} · ` : ''}
+                      {spec(row)}
                     </option>
                   ))}
                 </select>
               </label>
-            </shop-region>
-          )}
-          <div>
-            <p class="decision-price" aria-live="polite">
-              {minimum && <span>最低 </span>}
-              <strong>{salePrice(item.priceMinor)}</strong> 元
-            </p>
-            <p class="decision-spec">
-              {item.region} · {item.months} 个月 · {item.delivery}
-            </p>
-          </div>
-          <>
-            <p data-condition-copy>{item.condition}</p>
-            <div class="decision-actions">
+            )}
+          </shop-region>
+          <p class="decision-spec">{spec(item)}</p>
+          <p data-condition-copy>{item.condition}</p>
+          <div class="decision-actions">
+            <>
               <ShopPurchase {item} />
-              <a href="#topic-prices">查看规格</a>
-            </div>
-          </>
+              <a href="/ai/order-help">订单帮助</a>
+            </>
+          </div>
+          <small>进入店铺后，请重新选择相同地区与规格。</small>
         </div>
-      ) : count ? (
-        <a class="topic-next" href="#topic-prices">
-          {credits ? '查看点数规格与价格' : '查看各规格和价格'}
-        </a>
       ) : (
         <p class="topic-next">
-          <a href="/ai/products">查看在售套餐</a>
+          请到<a href="/ai/products">商品目录</a>查看可选规格。
         </p>
       )
     }
   </div>
 </header>
-
 {
   item && (
-    <shop-mobile-purchase hidden>
+    <shop-mobile-purchase data-live-sales hidden>
       <div>
-        <p class="dock-title">
-          {item.title} · {item.region}
-        </p>
-        <p class="dock-price">
-          {minimum && <span>最低 </span>}
-          <strong>{salePrice(item.priceMinor)}</strong> 元
-        </p>
+        <>
+          <p class="dock-title">
+            {item.title} · {spec(item)}
+          </p>
+          <p class="dock-price">
+            <strong>{salePrice(item.priceMinor)}</strong>
+          </p>
+        </>
       </div>
       <ShopPurchase {item} compact />
     </shop-mobile-purchase>
   )
 }
-
 <script>
+  import { selectedSku, selectionUrl } from '~/utils/catalog/sale-selection';
   class ShopRegion extends HTMLElement {
+    private scope?: AbortController;
     connectedCallback() {
-      const field = this.querySelector('select');
-      const scope = this.closest('.topic-opening')?.parentElement;
-      if (!field || !scope) return;
-      const sync = () => {
-        const row = field.selectedOptions[0];
-        if (!row) return;
-        const set = (selector: string, value: string | undefined) =>
-          scope.querySelectorAll<HTMLElement>(selector).forEach((node) => (node.textContent = value ?? ''));
-        set('.decision-price strong, .dock-price strong', row.dataset.price);
-        set('.decision-price span, .dock-price span', '');
-        set('.decision-spec', row.dataset.spec);
-        set('.dock-title', row.dataset.title);
-        set('[data-condition-copy]', row.dataset.condition);
-        for (const link of scope.querySelectorAll<HTMLElement>(
-          '[data-sale-primary] [data-purchase],shop-mobile-purchase [data-purchase]'
-        )) {
-          link.dataset.saleId = row.value;
-          link.dataset.saleMinor = row.dataset.minor;
-          link.setAttribute('aria-label', '立即购买 ' + row.dataset.title + '（前往店铺后选择规格）');
-        }
+      this.scope?.abort();
+      this.scope = new AbortController();
+      const { signal } = this.scope;
+      const root = this.closest('article');
+      if (!root) return;
+      const choices: { id: string; title: string; price: string; minor: number; spec: string; condition: string }[] =
+        JSON.parse(this.dataset.choices ?? '[]');
+      const restore = () => {
+        const alias = document.getElementById(location.hash.slice(1))?.closest<HTMLElement>('tr[data-sale-id]');
+        const id = selectedSku(
+          new URL(location.href),
+          this.dataset.default ?? '',
+          alias && root.contains(alias) ? alias.dataset.saleId : undefined
+        );
+        const selected = choices.find((row) => row.id === id);
+        const notice = this.querySelector<HTMLElement>('[data-reselect]');
+        if (notice) notice.hidden = !!selected;
+        const select = this.querySelector('select');
+        if (select) select.value = selected?.id ?? '';
+        this.querySelectorAll('input').forEach((input) => (input.checked = input.value === selected?.id));
+        root
+          .querySelectorAll<HTMLElement>('#topic-prices tr[data-sale-id]')
+          .forEach((row) => row.setAttribute('aria-current', String(row.dataset.saleId === selected?.id)));
+        const render = (selector: string, text?: string) =>
+          root.querySelectorAll<HTMLElement>(selector).forEach((el) => (el.textContent = text ?? ''));
+        render('.decision-price strong, .dock-price strong', selected?.price);
+        render('.decision-spec', selected?.spec);
+        render('[data-condition-copy]', selected?.condition);
+        render('.dock-title', selected && `${selected.title} · ${selected.spec}`);
+        root
+          .querySelectorAll<HTMLAnchorElement>(
+            '[data-sale-primary] [data-purchase],shop-mobile-purchase [data-purchase]'
+          )
+          .forEach((link) => {
+            link.hidden = !selected;
+            if (!selected) {
+              link.removeAttribute('href');
+              link.removeAttribute('aria-label');
+              delete link.dataset.saleId;
+              delete link.dataset.saleMinor;
+              return;
+            }
+            const source = document
+              .getElementById(`sale-${selected.id}`)
+              ?.querySelector<HTMLAnchorElement>('[data-purchase]');
+            if (source) link.href = source.href;
+            link.dataset.saleId = selected.id;
+            link.dataset.saleMinor = String(selected.minor);
+            link.setAttribute('aria-label', `立即购买 ${selected.title} ${selected.spec}（到店重选规格）`);
+          });
+        window.dispatchEvent(new Event('stellar:selection'));
       };
-      const hash = location.hash.slice(1);
-      const selected = [...field.options].find((option) => 'sale-' + option.value === hash);
-      if (selected) field.value = selected.value;
-      field.onchange = sync;
-      this.hidden = false;
-      sync();
+      this.addEventListener(
+        'change',
+        (event) => {
+          const input = event.target;
+          if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement)) return;
+          const next = selectionUrl(new URL(location.href), input.value);
+          if (next.href !== location.href) history.pushState({ ...history.state }, '', next);
+          restore();
+        },
+        { signal }
+      );
+      for (const event of ['popstate', 'hashchange', 'pageshow']) window.addEventListener(event, restore, { signal });
+      document.addEventListener('astro:page-load', restore, { signal });
+      this.inert = false;
+      restore();
+    }
+    disconnectedCallback() {
+      this.scope?.abort();
     }
   }
   if (!customElements.get('shop-region')) customElements.define('shop-region', ShopRegion);
@@ -142,7 +198,7 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
       this.controller = new AbortController();
       const { signal } = this.controller;
       const scope = this.parentElement;
-      const lead = scope?.querySelector('[data-sale-primary]');
+      const lead = scope?.querySelector<HTMLAnchorElement>('[data-sale-primary] [data-purchase]');
       const end = scope?.querySelector('[data-sale-end]');
       if (!lead || !end) return;
       const narrow = matchMedia('(max-width: 640px)');
@@ -153,6 +209,8 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
         const outsideKeyFocus = active?.matches(':focus-visible') && !this.contains(active) && active !== document.body;
         const visible =
           narrow.matches &&
+          !lead.hidden &&
+          !document.querySelector('.stellar-mobile-nav[open]') &&
           lead.getBoundingClientRect().bottom <= 70 &&
           end.getBoundingClientRect().top >= window.innerHeight - 75 &&
           !outsideKeyFocus;
@@ -162,8 +220,9 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
       const schedule = () => {
         if (!frame) frame = requestAnimationFrame(update);
       };
-      for (const event of ['scroll', 'resize', 'focusin', 'focusout'])
+      for (const event of ['scroll', 'resize', 'focusin', 'focusout', 'stellar:selection'])
         window.addEventListener(event, schedule, { passive: true, signal });
+      document.querySelector('.stellar-mobile-nav')?.addEventListener('toggle', schedule, { signal });
       signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
       schedule();
     }
@@ -183,7 +242,7 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
     min-width: 0;
   }
   .topic-opening.with-art {
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
     gap: clamp(1.35rem, 5vw, 4rem);
   }
   .topic-art {
@@ -191,7 +250,7 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
     place-items: center;
     min-width: 0;
     border-radius: 22px;
-    background: radial-gradient(ellipse at 50% 64%, #e5ecf6, transparent 70%);
+    background: var(--v4-cloud);
   }
   .decision {
     padding-block: 0.85rem;
@@ -268,14 +327,14 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
       gap: 0.1rem;
     }
     .topic-art {
-      height: 7rem;
+      height: 5.75rem;
       border-radius: 14px;
     }
     .topic-art :global(.sale-art) {
-      width: 6.9rem;
+      width: 5.7rem;
     }
     .decision h1 {
-      font-size: clamp(1.66rem, 6.75vw, 2.4rem);
+      font-size: clamp(1.875rem, 7.7vw, 2.4rem);
     }
     .decision-buy {
       margin-top: 0.8rem;
@@ -306,8 +365,60 @@ const { options = [], item, tier, title, description, count, minimum = false, cr
       font-size: 1.22rem;
     }
   }
-  shop-region:not([hidden]) {
+  shop-region[inert] {
+    visibility: hidden;
+  }
+  @media (scripting: none) {
+    shop-region[inert],
+    .decision-buy {
+      display: none;
+    }
+  }
+  shop-region {
     display: block;
+  }
+  .segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .segments label {
+    position: relative;
+    flex: 1 1 9rem;
+    cursor: pointer;
+  }
+  .segments input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .segments span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid #c7cfdb;
+    border-radius: 10px;
+    font-size: 0.875rem;
+  }
+  .segments :checked + span {
+    color: #0047b8;
+    background: #eff6ff;
+    border-color: #0057df;
+    box-shadow: inset 0 0 0 1px #0057df;
+  }
+  .segments :focus-visible + span {
+    outline: 2px solid #0057df;
+    outline-offset: 3px;
+  }
+  [data-reselect] {
+    color: #973f06;
+    margin-bottom: 8px;
   }
   shop-region select {
     display: block;

@@ -24,14 +24,14 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       <AiBreadcrumb items={[{ text: '选购助手' }]} />
       <h1>订阅选购助手</h1>
       <p class="v4-lead">
-        按预算、用途、地区和账号条件逐步缩小范围。你也可以直接<a href="/ai/products">查看全部套餐</a>。
+        两步筛选：填写预算和用途，再选地区与账号条件。你也可以直接<a href="/ai/products">查看全部套餐</a>。
       </p>
     </header>
-    <stellar-v4-chooser>
+    <stellar-v4-chooser data-live-sales={items.length ? true : undefined}>
       <form hidden data-shop-controls data-assistant="yes" novalidate>
         <p data-progress class="progress" aria-live="polite"></p>
         <fieldset data-question>
-          <legend tabindex="-1">每月最多愿意花多少？</legend>
+          <legend tabindex="-1">预算和用途</legend>
           <p>留空不限制预算。输入 0 元可以判断是否先用免费方案。</p>
           <label
             >每月预算（元）<input
@@ -43,9 +43,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
               placeholder="不限"
             /></label
           >
-        </fieldset>
-        <fieldset data-question hidden>
-          <legend tabindex="-1">你主要拿它做什么？</legend>
+
           <label
             >使用需求<select class="v4-control" name="use">
               <option value="">不限</option><option value="daily">日常问答与文档</option>
@@ -54,15 +52,13 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
           >
         </fieldset>
         <fieldset data-question hidden>
-          <legend tabindex="-1">需要比较哪个地区？</legend>
+          <legend tabindex="-1">地区、账号与套餐</legend>
           <label
             >地区<select class="v4-control" name="region"
               ><option value="">不限</option>{regions.map((region) => <option>{region}</option>)}</select
             ></label
           >
-        </fieldset>
-        <fieldset data-question hidden>
-          <legend tabindex="-1">你是首购还是续费？</legend>
+
           <label
             >开通或续费<select class="v4-control" name="eligibility">
               <option value="">不限</option><option value="new">首次开通</option><option value="expired"
@@ -71,9 +67,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
               <option value="active">未到期续费</option><option value="discount">有优惠资格</option>
             </select></label
           >
-        </fieldset>
-        <fieldset data-question hidden>
-          <legend tabindex="-1">有想看的套餐吗？</legend>
+
           <label
             >套餐<select class="v4-control" name="tier">
               <option value="">全部套餐</option>
@@ -267,6 +261,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         { signal }
       );
       showAll?.addEventListener('change', renderMatches, { signal });
+      if (!rows.length) return;
       form.hidden = false;
       render(false);
     }

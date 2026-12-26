@@ -5,14 +5,18 @@ interface Props {
   compact?: boolean;
 }
 const { compact = false } = Astro.props;
-const { wechat, qrImage } = stellarBrand.support;
+const { wechat, email, qrImage } = stellarBrand.support;
 ---
 
 <stellar-support class:list={['stellar-support', { compact }]}>
   <p><strong>联系客服</strong></p>
   <div class="support-row">
     <p>微信：<span data-support-wechat>{wechat}</span></p>
-    <button type="button" class="support-copy" hidden>复制微信号</button>
+    <button type="button" class="support-copy" data-channel="微信号" hidden>复制微信号</button>
+  </div>
+  <div class="support-row">
+    <p>邮箱：<span data-support-email>{email}</span></p>
+    <button type="button" class="support-email-copy" data-channel="邮箱" hidden>复制邮箱</button>
   </div>
   <p class="support-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p class="support-safety">请勿提供密码、验证码、Cookie 或其他登录凭据。</p>
@@ -30,32 +34,29 @@ const { wechat, qrImage } = stellarBrand.support;
       this.controller?.abort();
       const controller = new AbortController();
       this.controller = controller;
-      const number = this.querySelector('[data-support-wechat]');
-      const value = number?.textContent;
       const status = this.querySelector('[role="status"]');
-      const copy = this.querySelector('button');
-      if (!number || !value || !status || !copy) return;
-      copy.hidden = false;
-      copy.addEventListener(
-        'click',
-        async () => {
-          status.textContent = '';
-          try {
-            await navigator.clipboard.writeText(value);
-            if (!controller.signal.aborted) status.textContent = '微信号已复制。';
-          } catch {
-            if (controller.signal.aborted) return;
-            // Leave the public number visible; select it if automatic copy is unavailable.
-            const selection = window.getSelection();
-            const range = document.createRange();
-            range.selectNodeContents(number);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
-            status.textContent = '未能自动复制，请长按或选中微信号手动复制。';
-          }
-        },
-        { signal: controller.signal }
-      );
+      if (!status) return;
+      for (const copy of this.querySelectorAll<HTMLButtonElement>('button[data-channel]')) {
+        const source = copy.closest('.support-row')?.querySelector('span');
+        const value = source?.textContent;
+        if (!source || !value) continue;
+        copy.hidden = false;
+        copy.addEventListener(
+          'click',
+          async () => {
+            status.textContent = '';
+            try {
+              await navigator.clipboard.writeText(value);
+              if (!controller.signal.aborted) status.textContent = `${copy.dataset.channel}已复制。`;
+            } catch {
+              if (controller.signal.aborted) return;
+              window.getSelection()?.selectAllChildren(source);
+              status.textContent = `未能自动复制，请长按或选中${copy.dataset.channel}手动复制。`;
+            }
+          },
+          { signal: controller.signal }
+        );
+      }
     }
     disconnectedCallback() {
       this.controller?.abort();
@@ -74,12 +75,12 @@ const { wechat, qrImage } = stellarBrand.support;
     flex-wrap: wrap;
     gap: 0.25rem 0.65rem;
   }
-  [data-support-wechat] {
+  .support-row span {
     font-weight: 750;
     font-variant-numeric: tabular-nums;
     user-select: text;
   }
-  .support-copy {
+  .support-row button {
     min-height: 44px;
     padding-inline: 0.6rem;
     border: 1px solid currentColor;
@@ -87,7 +88,7 @@ const { wechat, qrImage } = stellarBrand.support;
     font-size: 0.86rem;
     cursor: pointer;
   }
-  .support-copy[hidden] {
+  .support-row button[hidden] {
     display: none;
   }
   .support-status:empty {

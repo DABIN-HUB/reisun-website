@@ -6,11 +6,11 @@ import StructuredData from '~/components/common/StructuredData.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import CaseVisual from '~/components/corporate/CaseVisual.astro';
-import ListItem from '~/components/blog/ListItem.astro';
+import Demo from '~/components/corporate/Demo.astro';
+import { formatChineseDate } from '~/components/blog/format';
 import factory from '~/assets/commercial/factory.webp';
 import factorySmall from '~/assets/commercial/factory-800.webp';
-import consoleArt from '~/assets/commercial/console.webp';
-import consoleSmall from '~/assets/commercial/console-800.webp';
+
 import enterprise from '~/assets/commercial/enterprise.webp';
 import iot from '~/assets/commercial/iot.webp';
 import integration from '~/assets/commercial/integration.webp';
@@ -18,7 +18,7 @@ import { brand } from '~/data/brand';
 import { cases } from '~/data/cases';
 import { services } from '~/data/services';
 import { findLatestPosts } from '~/utils/blog';
-import { getBlogPermalink } from '~/utils/permalinks';
+import { getBlogPermalink, getPermalink } from '~/utils/permalinks';
 
 const posts = await findLatestPosts({ count: 3 });
 const project = cases[0];
@@ -49,11 +49,12 @@ const websiteSchema = {
     <section class="corp-band home-hero" aria-labelledby="showcase-heading">
       <div class="corp-width home-hero-layout">
         <div class="home-copy">
-          <h1 id="showcase-heading">工业数据采集<br /><span>与软件定制</span></h1>
-          <p>接入 PLC 和仪表，开发生产看板、告警和报表。</p>
+          <h1 id="showcase-heading">工业数据采集<br /><span>与企业软件开发</span></h1>
+          <p>PLC 设备接入、生产监控与企业管理系统定制。</p>
           <div class="corp-actions">
-            <a class="corp-button" href="/contact">聊聊项目</a><a class="corp-button corp-button-outline" href="/cases"
-              >查看案例</a
+            <a class="corp-button" href="/cases">查看项目案例</a><a
+              class="corp-button corp-button-outline"
+              href="/contact">咨询开发</a
             >
           </div>
         </div>
@@ -62,25 +63,16 @@ const websiteSchema = {
             class="home-factory"
             src={factory.src}
             srcset={`${factorySmall.src} ${factorySmall.width}w, ${factory.src} ${factory.width}w`}
-            sizes="(max-width: 720px) calc(100vw - 38px), (max-width: 1360px) 68vw, 1150px"
+            sizes="(max-width: 800px) 140vw, 90vw"
             width={factory.width}
             height={factory.height}
-            alt=""
+            alt="自动化产线机械臂"
             loading="eager"
             fetchpriority="high"
           />
           <div class="home-console">
-            <img
-              src={consoleArt.src}
-              srcset={`${consoleSmall.src} ${consoleSmall.width}w, ${consoleArt.src} ${consoleArt.width}w`}
-              sizes="(max-width: 720px) 65vw, 450px"
-              width={consoleArt.width}
-              height={consoleArt.height}
-              alt="工业数据采集工作台"
-              decoding="async"
-            />
+            <CaseVisual variant="industrial" compact /><div class="console-label">产线监控 · 模拟数据</div>
           </div>
-          <figcaption>模拟数据</figcaption>
         </figure>
       </div>
     </section>
@@ -115,19 +107,15 @@ const websiteSchema = {
     <section class="corp-band corp-section" aria-labelledby="home-case-heading">
       <div class="corp-width">
         <div class="corp-spread home-section-heading">
-          <h2 id="home-case-heading">产线监控演示</h2><a class="corp-link" href="/cases"
-            >全部案例 <span aria-hidden="true">↗</span></a
+          <h2 id="home-case-heading">切换工位，查看产线状态</h2><a class="corp-link" href="/cases">全部案例</a>
+        </div>
+        <Demo variant="industrial" />
+        <div class="corp-actions">
+          <a class="corp-link" href={`/cases/${project.id}`}>查看工业监控案例</a><a
+            class="corp-link"
+            href="/solutions/industrial">了解设备接入方案</a
           >
         </div>
-        <article class="home-project">
-          <CaseVisual variant={project.variant} compact />
-          <div>
-            <p class="corp-label">工业物联网 / 概念演示</p><h3>{project.title}</h3><p>{project.summary}</p><a
-              class="corp-link"
-              href={`/cases/${project.id}`}>查看案例详情 <span aria-hidden="true">→</span></a
-            >
-          </div>
-        </article>
       </div>
     </section>
 
@@ -137,212 +125,206 @@ const websiteSchema = {
           >全部文章 <span aria-hidden="true">↗</span></a
         >
       </div>
-      <div class="corp-grid3">{posts.map((post) => <ListItem {post} headingLevel="h3" compact />)}</div>
+      <ul role="list" class="corp-rows home-posts">
+        {
+          posts.map((post) => (
+            <li>
+              <a href={getPermalink(post.permalink, 'post')}>
+                <>
+                  <time datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time>
+                  <h3>{post.title}</h3>
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
     <Cooperate />
   </Frame>
 </Layout>
 
 <style>
-  .home-hero-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.3fr);
-    align-items: center;
-    gap: clamp(16px, 2vw, 30px);
-    padding-block: clamp(28px, 3.4vw, 58px);
+  .home-hero {
+    background: var(--corp-soft);
+    overflow: clip;
+  }
+  .home-copy {
+    padding-block: 38px 16px;
+    position: relative;
+    z-index: 1;
   }
   .home-copy h1 {
-    font-size: clamp(36px, 4.85vw, 70px);
-    line-height: 1.16;
-    letter-spacing: -0.045em;
-    max-inline-size: 7em;
-    text-wrap: balance;
+    font-size: clamp(32px, 9.2vw, 38px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.21;
+  }
+  .home-copy h1 span {
+    display: inline-block;
   }
   .home-copy p {
-    margin-top: 18px;
-    max-width: 21em;
-    text-wrap: pretty;
-    font-size: clamp(16px, 1.6vw, 23px);
+    font-size: clamp(16px, 1.42vw, 20px);
+    margin-block: 15px 22px;
+    text-wrap: balance;
+    color: #434952;
   }
   .home-copy .corp-actions {
-    margin-top: 23px;
+    gap: 10px;
+  }
+  .home-copy .corp-button {
+    padding-inline: clamp(14px, 1.7vw, 26px);
   }
   .home-hero .home-visual {
     position: relative;
-    margin: 0;
-    min-width: 0;
-    align-self: center;
-    animation: enter 500ms ease-out both;
+    margin-inline: calc(-1 * var(--corp-edge));
+    isolation: isolate;
   }
   .home-factory {
-    display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1.8;
+    aspect-ratio: 1.35;
     object-fit: cover;
-    object-position: 58% center;
-    border-radius: 16px;
+    object-position: 64% center;
+    mask-image: linear-gradient(transparent, #000 18%);
   }
   .home-console {
     position: absolute;
-    inset: auto 4% 11% auto;
-    width: 51%;
-    border: 1px solid #bdcce0;
-    border-radius: 9px;
+    right: var(--corp-edge);
+    bottom: 6%;
+    width: min(60%, 330px);
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 7px 26px #14284721;
     overflow: hidden;
-    box-shadow: 0 10px 25px #14294a30;
   }
-  .home-console img {
-    display: block;
-    width: 100%;
-    height: auto;
+  .home-console :global(.snapshot) {
+    border: 0;
+    padding-bottom: 4px;
   }
-  .home-visual figcaption {
-    position: absolute;
-    inset: auto 4% 3% auto;
-    border-radius: 4px;
-    padding: 2px 6px;
-    background: #fff;
-    color: #344054;
-    font-size: 12px;
+  .home-console :global(.alert) {
+    display: none;
+  }
+  .home-console .console-label {
+    text-align: center;
+    font-size: 13px;
+    color: var(--corp-muted);
+    padding: 4px 8px 10px;
   }
   .home-section-heading {
     margin-bottom: clamp(12px, 2vw, 24px);
   }
-  @media (min-width: 721px) {
-    #services {
-      padding-block: clamp(32px, 3.3vw, 54px);
-    }
-  }
   .home-services-grid article {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    border-bottom: 1px solid var(--corp-line);
-    padding: 14px 20px 20px;
-    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(68px, 25%) 1fr;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
   }
   .home-services-grid article > :global(img) {
-    width: min(100%, 300px);
-    height: clamp(155px, 14vw, 210px);
+    width: 100%;
+    max-height: 200px;
     object-fit: contain;
-    align-self: center;
   }
   .home-services-grid h3 a {
     color: var(--corp-ink);
   }
-  .home-project {
+  .home-services-grid p {
+    margin: 0;
+  }
+  .home-posts li {
+    padding: 0;
+  }
+  .home-posts a {
     display: grid;
     align-items: center;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    gap: clamp(16px, 4vw, 60px);
-    background: white;
-    border: 1px solid var(--corp-line);
-    border-radius: 16px;
-    padding: clamp(12px, 2vw, 22px);
+    gap: 4px 28px;
+    padding-block: 18px;
   }
-  .home-project h3 {
-    font-size: clamp(20px, 2.4vw, 32px);
+  .home-posts time {
+    color: var(--corp-muted);
+    font-size: 15px;
   }
-  @keyframes enter {
-    from {
-      opacity: 0.85;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .home-hero .home-visual {
-      animation: none;
-    }
-  }
-  @media (max-width: 720px) {
-    .home-hero-layout,
-    .home-project {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .home-hero-layout {
-      gap: 24px;
-    }
-    .home-factory {
-      aspect-ratio: 1.68;
-      object-position: 66% center;
-    }
-    .home-console {
-      width: 58%;
-    }
-    .home-visual figcaption {
-      position: static;
-      padding-inline: 0;
-      margin-top: 4px;
-      text-align: end;
-    }
-    .home-services-grid article {
-      display: grid;
-      grid-template-columns: minmax(64px, 96px) minmax(0, 1fr);
-      align-items: center;
-      padding: 9px 13px;
-    }
-    .home-services-grid article > :global(img) {
-      height: 94px;
-    }
-  }
-  .home-copy h1 span {
+  .home-posts a:hover h3 {
     color: var(--corp-blue);
   }
-  .home-copy .corp-button {
-    border-radius: 99px;
-    padding-inline: 1.6em;
+  .corp-section .corp-actions {
+    margin-top: 12px;
   }
-  .home-hero {
-    background: linear-gradient(115deg, #f9fbff, #e4edf9);
-    overflow: clip;
+  @media (max-width: 359px) {
+    .home-console {
+      width: 63%;
+    }
+    .home-console :global(.summary b) {
+      font-size: 18px;
+    }
+    .home-console .console-label {
+      font-size: 12px;
+    }
+  }
+  @media (min-width: 580px) {
+    .home-posts a {
+      grid-template-columns: 150px 1fr;
+    }
   }
   @media (min-width: 721px) {
     .home-hero-layout {
-      min-height: clamp(390px, 36vw, 570px);
       position: relative;
+      min-height: clamp(382px, 36vw, 570px);
+      display: flex;
+      align-items: center;
     }
     .home-copy {
-      z-index: 1;
+      padding-block: 44px;
+      width: 45%;
+    }
+    .home-copy h1 {
+      font-size: clamp(39px, 4.6vw, 66px);
+    }
+    .home-copy p {
+      max-width: 23em;
     }
     .home-hero .home-visual {
       position: absolute;
-      inset: 0 auto 0 30%;
-      width: calc(50vw + 20%);
-      align-self: stretch;
+      inset: 0 auto 0 16%;
+      width: calc(50vw + 34%);
+      margin: 0;
     }
     .home-factory {
       height: 100%;
-      border-radius: 0;
-      mask-image: linear-gradient(90deg, transparent, #000 38%);
-      object-position: center 55%;
+      object-position: 28% center;
+      mask-image: linear-gradient(90deg, transparent 5%, #000 38%);
     }
     .home-console {
-      width: min(40%, 420px);
-      right: max(6%, calc(50vw - 610px));
-      bottom: 13%;
+      width: clamp(226px, 28vw, 390px);
+      right: max(var(--corp-edge), calc(50vw - 624px));
+      bottom: 12%;
     }
-    .home-visual figcaption {
-      right: max(6%, calc(50vw - 610px));
-      background: #ffffffdc;
+    .home-console :global(.alert) {
+      display: block;
+      font-size: 14px;
     }
-    .home-services-grid article + article {
-      border-left: 1px solid #e7ecf3;
+    .home-console .console-label {
+      text-align: left;
+      padding: 4px clamp(12px, 2vw, 22px) 14px;
+    }
+    .home-services-grid article {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 12px;
+    }
+    .home-services-grid article > :global(img) {
+      height: clamp(130px, 13vw, 180px);
+    }
+    #services {
+      padding-block: clamp(32px, 3.3vw, 54px);
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .home-console {
-      animation: enter 0.55s 0.15s both;
+  @media (min-width: 1600px) {
+    .home-hero .home-visual {
+      width: calc(50vw + 30%);
+      left: 20%;
     }
-    .home-services-grid article img {
-      transition: transform 0.28s;
-    }
-    .home-services-grid article:hover img {
-      transform: translateY(-5px);
+    .home-factory {
+      object-position: 35% center;
     }
   }
 </style>

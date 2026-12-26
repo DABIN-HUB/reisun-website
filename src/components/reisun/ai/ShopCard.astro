@@ -1,16 +1,17 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
-import { salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { productHref, salePrice, type SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
+  eager?: boolean;
   item: SaleItem;
   platform: string;
   period: string;
   aliases: readonly string[];
   category: string;
 }
-const { item, platform, period, aliases, category } = Astro.props;
+const { item, eager, platform, period, aliases, category } = Astro.props;
 const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : '';
 ---
 
@@ -33,15 +34,24 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
 >
   {aliases.map((id) => <span id={`item-${id}`} class="alias" aria-hidden="true" />)}
   <div class="card-title">
-    <ShopSaleArt tier={item.tier} size="compact" />
+    <a
+      href={productHref(item)}
+      aria-label={`查看 ${item.title}`}
+      data-astro-prefetch="hover"
+      data-stellar-event="product_detail_click"><ShopSaleArt tier={item.tier} size="compact" {eager} /></a
+    >
     <div>
-      <h3>{item.title}</h3>
+      <h3>
+        <a href={productHref(item)} data-astro-prefetch="hover" data-stellar-event="product_detail_click"
+          >{item.title}</a
+        >
+      </h3>
       <p>{item.points === null ? period : `${item.points} 点`} · {item.region}</p>
       <p>{item.delivery}</p>
     </div>
   </div>
   <p class="condition">{item.condition}</p>
-  <div class="card-price"><strong>{salePrice(item.priceMinor)}</strong> 元</div>
+  <div class="card-price"><strong>{salePrice(item.priceMinor)}</strong></div>
   <div class="card-actions">
     <ShopPurchase {item} compact />
     {
@@ -49,11 +59,12 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
         <a href={`/ai/products?tier=${item.tier}#catalog-filters`}>同档商品</a>
       ) : (
         <a
-          href={item.detailHref}
+          href={`${productHref(item)}?sku=${item.id}`}
+          data-astro-prefetch="hover"
           data-stellar-event="product_detail_click"
           aria-label={`查看 ${item.title} ${item.region}的购买条件`}
         >
-          详情
+          规格详情
         </a>
       )
     }

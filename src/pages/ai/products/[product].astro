@@ -52,10 +52,9 @@ const schema = {
     <ShopTopicHero
       title={product.name}
       description={product.summary}
-      item={main}
+      item={main ?? items[0]}
       tier={onlyTier}
-      minimum={items.length > 1}
-      count={items.length}
+      options={items}
     />
     <section id="topic-prices">
       <h2>规格与购买条件</h2>

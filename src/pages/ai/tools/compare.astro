@@ -26,12 +26,12 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '套餐比较' }]} />
       <h1>ChatGPT 套餐对比</h1>
-      <p class="v4-lead">选两档并排比较：先看价格和购买条件，再看用途、用量限制与订阅管理。</p>
+      <p class="v4-lead">选择两档查看差异。取消「仅看差异」可查看相同的权益与限制。</p>
       <a href="#comparison-reference" data-stellar-event="plan_compare_use">跳到各地区与规格</a>
     </header>
     <PlanMatrix items={sales} />
     <section class="v4-section" aria-labelledby="comparison-reference">
-      <h2 id="comparison-reference">其他 ChatGPT 与 AI 套餐参考价</h2>
+      <h2 id="comparison-reference">按地区与规格查价</h2>
       <p class="v4-muted">不同地区、期限、开通资格与交付方式不混算；下单与售后在店铺完成。</p>
       <PlusRegionSales items={sales} />
       {

@@ -10,32 +10,17 @@ const metadata = {
   robots: { index: true },
   title: '解决方案概念演示｜工业采集、业务协同、合同与小程序',
   description:
-    '查看工业采集、ERP / OA、合同与小程序四类定制开发的概念方案：从具体问题、拟开发模块到按项目约定的交付、准备资料与集成前提。页面为静态演示，不是已实施产品或客户交付记录。',
+    '查看工业设备采集、ERP / OA、合同与小程序的定制开发方案，体验业务操作，了解系统架构、接口、交付清单和准备资料。',
 };
-const [industrial, ...otherSolutions] = solutions;
-const groups = [
-  { label: '企业内部协作', items: otherSolutions.filter((item) => item.id !== 'mobile') },
-  { label: '移动服务', items: otherSolutions.filter((item) => item.id === 'mobile') },
-];
 ---
 
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>解决方案</h1><p>设备采集、采购入库、合同审批和门店预约，分别需要哪些接口和数据？</p>
+      <h1>解决方案</h1><p>从一条产线、一张采购单、一份合同或一次预约，了解系统如何处理日常业务。界面使用模拟数据。</p>
     </header>
-    <div class="corp-width solutions-body">
-      <section id="industrial" class="featured-solution" aria-labelledby="industrial-title">
-        <div>
-          <p class="corp-label">工业现场</p><h2 id="industrial-title">{industrial.title}</h2><p>
-            {industrial.summary}
-          </p><a class="corp-button" href="/solutions/industrial">查看工业方案 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure>
-          <CaseVisual variant="industrial" compact priority /><figcaption>设备采集工作台概念示意</figcaption>
-        </figure>
-      </section>
-      <div class="corp-nav" aria-label="场景快速索引" role="navigation">
+    <div class="corp-width">
+      <nav class="corp-nav" aria-label="场景快速索引">
         {
           solutions.map((item) => (
             <a class="corp-link" href={`#${item.id}`}>
@@ -43,89 +28,77 @@ const groups = [
             </a>
           ))
         }
-      </div>
+      </nav>
       {
-        groups.map(({ label, items }) => (
-          <section class="corp-chapter solution-group">
-            <h2>{label}</h2>
-            <div class="corp-rows">
-              {items.map((item) => (
-                <article id={item.id}>
-                  <Icon name={item.icon} aria-hidden="true" />
-                  <div>
-                    <h3 id={`${item.id}-title`}>
-                      <a class="corp-link" href={`/solutions/${item.id}`}>
-                        {item.title} <span aria-hidden="true">↗</span>
-                      </a>
-                    </h3>
-                    <p>{item.summary}</p>
-                  </div>
-                </article>
-              ))}
+        solutions.map((item) => (
+          <section class="solution-scene" id={item.id} aria-labelledby={`${item.id}-title`}>
+            <div>
+              <>
+                <Icon name={item.icon} width="28" height="28" aria-hidden="true" />
+                <h2 id={`${item.id}-title`}>{item.title}</h2>
+              </>
+              <>
+                <p>{item.summary}</p>
+                <p>{item.startingPoint}</p>
+              </>
+              <div class="corp-actions">
+                <>
+                  <a class="corp-button" href={`/solutions/${item.id}`}>
+                    查看方案
+                  </a>
+                  <a class="corp-link" href={`/solutions/${item.id}#demo`}>
+                    操作演示
+                  </a>
+                </>
+              </div>
             </div>
+            <a href={`/solutions/${item.id}#demo`} aria-label={`体验${item.title}演示`}>
+              <CaseVisual variant={item.variant} compact />
+            </a>
           </section>
         ))
       }
       <section class="corp-chapter">
-        <h2 id="selection-title">跨场景集成</h2><div>
+        <h2 id="selection-title">跨系统集成</h2><div>
           <p>
-            设备数据可进入业务台账，合同审批可连接项目流程，小程序也可作为现有平台的移动入口。组合方案需先确认数据、流程和责任边界；这里展示的是概念设计，而非现成产品或客户部署。
-          </p><a class="corp-link" href="/services">查看技术服务与交付内容</a>
+            设备读数可以写入生产台账，合同审批可以关联项目，小程序也能接入现有平台。请准备接口文档和脱敏样例，说明数据由谁维护、需要同步到哪里。
+          </p><a class="corp-link" href="/services#data-integration">了解系统集成与接口开发</a>
         </div>
       </section>
-    </div>
-    <Cooperate />
+    </div><Cooperate />
   </Frame>
 </Layout>
-
 <style>
-  .solutions-body {
-    padding-bottom: clamp(28px, 4vw, 56px);
-  }
-  .featured-solution {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(20px, 3.6vw, 46px);
-    align-items: center;
-    padding: clamp(18px, 3vw, 38px);
-    border: 1px solid var(--corp-line);
-    border-radius: 16px;
-    background: var(--corp-soft);
-  }
-  .featured-solution .corp-button {
-    margin-top: 18px;
-  }
-  .featured-solution figcaption {
-    margin-top: 6px;
-    font-size: 0.8rem;
-    color: var(--corp-muted);
-  }
   .corp-nav {
-    margin-top: 20px;
     border-bottom: 0;
   }
-  .solution-group .corp-rows {
-    border-top: 0;
+  .solution-scene {
+    display: grid;
+    gap: 24px;
+    align-items: center;
+    padding-block: clamp(26px, 4vw, 50px);
+    border-top: 1px solid var(--corp-line);
   }
-  .solution-group article {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding-top: 0;
-  }
-  .solution-group article + article {
-    padding-top: 10px;
-  }
-  .solution-group article svg {
-    width: 23px;
-    height: 23px;
-    margin-top: 10px;
+  .solution-scene svg {
     color: var(--corp-blue);
-    flex: none;
+    margin-bottom: 12px;
   }
-  @media (max-width: 720px) {
-    .featured-solution {
-      grid-template-columns: minmax(0, 1fr);
+  .solution-scene .corp-actions {
+    margin-top: 16px;
+  }
+  .solution-scene > a {
+    display: block;
+    border-radius: 12px;
+    padding: clamp(8px, 2vw, 24px);
+    background: var(--corp-soft);
+  }
+  .solution-scene > a:hover {
+    background: #eaf1fc;
+  }
+  @media (min-width: 760px) {
+    .solution-scene {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8%;
     }
   }
 </style>

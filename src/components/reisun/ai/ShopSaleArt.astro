@@ -8,11 +8,12 @@ import pro500 from '~/assets/commercial/pro500.webp';
 import type { SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
+  eager?: boolean;
   tier: SaleItem['tier'];
   size?: 'compact' | 'card' | 'hero';
 }
 
-const { tier, size = 'card' } = Astro.props;
+const { tier, size = 'card', eager = false } = Astro.props;
 const assets = { plus, pro100, pro200, pro500 };
 const art = assets[tier as keyof typeof assets];
 const icon = tier === 'codex' ? 'tabler:code' : tier.startsWith('gemini-') ? 'tabler:sparkles' : 'tabler:bolt';
@@ -28,13 +29,13 @@ const width = size === 'compact' ? 88 : size === 'card' ? 176 : 352;
         widths={[width, Math.min(art.width, width * 2)]}
         sizes={
           size === 'hero'
-            ? '(max-width: 640px) 144px, 352px'
+            ? '(max-width: 640px) 92px, 352px'
             : size === 'card'
-              ? '(max-width: 640px) 68px, 176px'
+              ? '(max-width: 640px) 68px, 146px'
               : '(max-width: 640px) 55px, 88px'
         }
         alt=""
-        loading={size === 'hero' ? 'eager' : 'lazy'}
+        loading={size === 'hero' || eager || size === 'card' ? 'eager' : 'lazy'}
         format="webp"
       />
     ) : (

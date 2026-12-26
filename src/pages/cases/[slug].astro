@@ -3,10 +3,11 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
-import LineDemo from '~/components/corporate/LineDemo.astro';
+import Demo from '~/components/corporate/Demo.astro';
+import Flow from '~/components/corporate/Flow.astro';
 import CaseStage from '~/components/corporate/CaseStage.astro';
-import { cases, caseDemoNotice } from '~/data/cases';
-import { evidenceLabels } from '~/data/evidence';
+import { cases } from '~/data/cases';
+
 import { services } from '~/data/services';
 import { solutions } from '~/data/solutions';
 import { findPostsBySlugs, isBlogEnabled, isBlogPostRouteEnabled } from '~/utils/blog';
@@ -21,18 +22,9 @@ const relatedCases = cases.filter((item) => item.id !== caseStudy.id && item.id 
 const relatedServices = services.filter((item) => caseStudy.serviceIds?.includes(item.id));
 const relatedSolutions = solutions.filter((item) => caseStudy.solutionIds?.includes(item.id));
 const relatedPosts = isBlogEnabled && isBlogPostRouteEnabled ? await findPostsBySlugs(caseStudy.postSlugs ?? []) : [];
-const chapters = [
-  ['background', '项目背景'],
-  ['challenges', '现场问题'],
-  ['approach', '处理流程'],
-  ['features', '核心功能'],
-  ['architecture', '技术架构'],
-  ['screens', '关键界面'],
-  ['value', '演示范围'],
-];
 const metadata = {
   title: `${caseStudy.title}｜软件定制开发概念演示案例`,
-  description: `${caseStudy.summary}了解虚拟场景的背景、痛点、方案、功能和架构选型。技术组合为设计规划，价值为预期目标，不代表客户交付或测得成果。`,
+  description: `${caseStudy.summary}查看${caseStudy.category}的操作演示、关键界面、设计思路和技术架构。`,
 };
 ---
 
@@ -42,100 +34,71 @@ const metadata = {
       <a href="/">首页</a><span aria-hidden="true">/</span><a href="/cases">案例中心</a><span aria-hidden="true">/</span
       ><span aria-current="page">{caseStudy.title}</span>
     </nav>
-    <header class="corp-width corp-intro case-intro">
-      <div>
-        <p class="corp-label">{caseStudy.category} / {caseStudy.label}</p><h1>{caseStudy.title}</h1><p>
-          {caseStudy.summary}
-        </p>
-      </div>
-      <CaseStage project={caseStudy} />
+    <header class="corp-width corp-intro">
+      <h1>{caseStudy.title}</h1><p>{caseStudy.summary}</p>
     </header>
     <div class="corp-width case-detail">
-      {caseStudy.variant === 'industrial' && <LineDemo />}<nav class="corp-nav" aria-label="案例内容目录">
-        {
-          chapters.map(([id, label]) => (
-            <a class="corp-link" href={`#${id}`}>
-              {label}
-            </a>
-          ))
-        }
+      <Demo variant={caseStudy.variant} />
+      <nav class="corp-nav" aria-label="案例内容目录">
+        <a class="corp-link" href="#screens">关键界面</a><a class="corp-link" href="#background">设计思路</a><a
+          class="corp-link"
+          href="#features">功能清单</a
+        ><a class="corp-link" href="#architecture">技术架构</a><a class="corp-link" href="#value">适用范围</a><a
+          class="corp-link"
+          href="/contact">咨询开发</a
+        >
       </nav>
-      <section class="corp-chapter" id="background" aria-labelledby="background-title">
-        <h2 id="background-title">项目背景</h2><div class="corp-reading" id="case-overview-title">
-          {caseStudy.background.map((item) => <p>{item}</p>)}
-          <p><strong>方案范围：</strong>{caseStudy.scope.join('、')}。</p>
-        </div>
-      </section>
-      <section class="corp-chapter" id="challenges" aria-labelledby="challenges-title">
-        <h2 id="challenges-title">现场问题</h2><dl class="corp-facts">
-          {
-            caseStudy.painPoints.map((item) => (
-              <div>
-                <>
-                  <dt>{item.title}</dt>
-                  <dd>{item.description}</dd>
-                </>
-              </div>
-            ))
-          }
-        </dl>
-      </section>
-      <section class="corp-chapter" id="approach" aria-labelledby="approach-title">
-        <h2 id="approach-title">处理流程</h2><ol class="case-steps" role="list">
-          {
-            caseStudy.approach.map((item, index) => (
-              <li>
-                <>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
-                    </>
-                  </div>
-                </>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-      <section class="corp-chapter" id="screens" aria-labelledby="screens-title">
-        <h2 id="screens-title">关键界面</h2><div class="corp-grid2 screen-notes">
+      <section id="screens" class="screens" aria-labelledby="screens-title">
+        <CaseStage project={caseStudy} />
+        <div>
+          <h2 id="screens-title">关键界面</h2>
           {
             caseStudy.screens.map((item) => (
               <article>
                 <>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
-                  <ul class="corp-list">
-                    {item.highlights.map((highlight) => (
-                      <li>{highlight}</li>
-                    ))}
-                  </ul>
+                  <p class="highlights">{item.highlights.join(' / ')}</p>
                 </>
               </article>
             ))
           }
         </div>
       </section>
-      <section class="corp-chapter" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">功能清单</h2><dl class="corp-grid2 corp-facts">
+      <section class="corp-chapter" id="background" aria-labelledby="background-title">
+        <div><h2 id="background-title">项目背景</h2><p id="case-overview-title">{caseStudy.scope.join('、')}</p></div>
+        <div>
+          {caseStudy.background.map((item) => <p>{item}</p>)}
           {
-            caseStudy.features.map((item) => (
-              <div>
+            [
+              { id: 'challenges', title: '现场问题', items: caseStudy.painPoints },
+              { id: 'approach', title: '处理流程', items: caseStudy.approach },
+              { id: 'features', title: '功能清单', items: caseStudy.features },
+            ].map(({ id, title, items }) => (
+              <details id={id}>
                 <>
-                  <dt>{item.title}</dt>
-                  <dd>{item.description}</dd>
+                  <summary id={`${id}-title`}>{title}</summary>
+                  <dl class="corp-facts corp-grid2">
+                    {items.map((item) => (
+                      <div>
+                        <dt>{item.title}</dt>
+                        <dd>{item.description}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </>
-              </div>
+              </details>
             ))
           }
-        </dl>
+        </div>
       </section>
-      <section class="corp-chapter" id="architecture" aria-labelledby="architecture-title">
-        <h2 id="architecture-title">技术架构</h2><div>
-          <p class="corp-note">候选选型，非实际使用记录：{caseStudy.stack.join('、')}。</p>
-          <dl class="corp-rows corp-facts architecture-facts">
+      <section class="architecture" id="architecture" aria-labelledby="architecture-title">
+        <h2 id="architecture-title">技术架构</h2>
+        <Flow variant={caseStudy.variant} />
+        <details>
+          <summary>技术选型与分层职责</summary><p>可选技术：{caseStudy.stack.join('、')}。</p><dl
+            class="corp-grid2 corp-facts"
+          >
             {
               caseStudy.architecture.map((item) => (
                 <div>
@@ -149,32 +112,25 @@ const metadata = {
               ))
             }
           </dl>
-        </div>
+        </details>
       </section>
-      <section class="corp-chapter" id="value" aria-labelledby="value-title">
-        <h2 id="value-title">演示范围</h2><div>
-          <p class="corp-note">{caseDemoNotice}</p>
-          {
-            caseStudy.evidence && (
-              <p>
-                <strong>{evidenceLabels[caseStudy.evidence.status]}：</strong>
-                {caseStudy.evidence.summary}
-              </p>
-            )
-          }
+      <section id="value" class="corp-chapter" aria-labelledby="value-title">
+        <h2 id="value-title">适用范围</h2><div>
           <p>{caseStudy.boundary}</p>
-          <h3 id="case-boundary-title">预期效果</h3><dl class="corp-facts">
-            {
-              caseStudy.value.map((item) => (
-                <div>
-                  <>
-                    <dt>{item.title}</dt>
-                    <dd>{item.description}</dd>
-                  </>
-                </div>
-              ))
-            }
-          </dl>
+          <details>
+            <summary id="case-boundary-title">设计目标</summary><dl class="corp-facts">
+              {
+                caseStudy.value.map((item) => (
+                  <div>
+                    <>
+                      <dt>{item.title}</dt>
+                      <dd>{item.description}</dd>
+                    </>
+                  </div>
+                ))
+              }
+            </dl>
+          </details>
         </div>
       </section>
       {
@@ -182,7 +138,7 @@ const metadata = {
           <nav class="corp-chapter" id="case-related-resources" aria-labelledby="case-resources-title">
             <>
               <h2 id="case-resources-title">相关资源</h2>
-              <ul role="list">
+              <ul class="corp-actions" role="list">
                 {relatedSolutions.map((item) => (
                   <li>
                     <a class="corp-link" href={`/solutions/${item.id}`}>
@@ -212,7 +168,7 @@ const metadata = {
       <section class="case-next" aria-labelledby="related-cases-title">
         <div class="corp-spread">
           <div>
-            <p class="corp-label">下一案例</p><h2 id="related-cases-title">{nextCase.title}</h2><p>
+            <h2 id="related-cases-title">{nextCase.title}</h2><p>
               {nextCase.summary}
             </p>
           </div><a class="corp-button" href={`/cases/${nextCase.id}`}>查看下一案例 <span aria-hidden="true">→</span></a>
@@ -232,59 +188,55 @@ const metadata = {
 </PageLayout>
 
 <style>
-  .case-intro {
-    display: grid;
-    align-items: center;
-    gap: clamp(20px, 4vw, 48px);
-  }
-  @media (min-width: 900px) {
-    .case-intro {
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    }
-  }
   .case-detail {
     padding-bottom: var(--corp-gap);
   }
   .case-detail .corp-nav {
-    margin-block: 20px 0;
+    margin-top: 18px;
     border-bottom: 0;
   }
-  .case-steps {
+  .screens {
     display: grid;
-    gap: 15px;
+    gap: clamp(22px, 4vw, 56px);
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .case-steps li {
-    display: flex;
-    gap: 14px;
-    border-bottom: 1px solid var(--corp-line);
-    padding-bottom: 12px;
+  .screens,
+  .architecture {
+    padding-block: clamp(24px, 3vw, 40px);
+    border-top: 1px solid var(--corp-line);
   }
-  .case-steps li > span {
+  .screens article {
+    margin-top: 18px;
+  }
+  .screens .highlights {
+    font-size: 14px;
     color: var(--corp-blue);
-    font-weight: 700;
-    padding-top: 2px;
+    margin-top: 4px;
   }
-  .screen-notes article {
-    border-bottom: 1px solid var(--corp-line);
-    padding-bottom: 12px;
+  .architecture :global(.corp-flow) {
+    margin-top: 18px;
   }
-  .screen-notes ul,
-  .architecture-facts {
-    margin-top: 10px;
+  details {
+    border-top: 1px solid var(--corp-line);
   }
-  .architecture-facts {
-    gap: 0;
+  details:first-of-type {
+    margin-top: 18px;
   }
-  #value h3 {
-    margin-block: 16px 9px;
+  details dl {
+    margin-block: 12px 20px;
   }
   .case-next {
-    padding: clamp(16px, 3vw, 32px);
-    border: 1px solid var(--corp-line);
-    border-radius: 16px;
+    padding: clamp(16px, 3vw, 30px);
     background: var(--corp-soft);
+    border-radius: 12px;
   }
   .case-next .corp-actions {
-    margin-top: 9px;
+    margin-top: 12px;
+  }
+  @media (min-width: 900px) {
+    .screens {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
   }
 </style>

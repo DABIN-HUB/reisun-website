@@ -1,0 +1,70 @@
+---
+interface Props {
+  name: string;
+  id: string;
+  label: string;
+  selected: boolean;
+}
+const { name, id, label, selected } = Astro.props;
+---
+
+<label for={id} class="demo-choice">
+  <input type="radio" {name} {id} value={id} checked={selected} aria-controls={`${id}-panel`} aria-label={label} />
+  <span>{label}</span>
+</label>
+<div id={`${id}-panel`} class="demo-panel" data-demo-panel={id} role="region" aria-label={label}><slot /></div>
+<style>
+  .demo-choice {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 4px;
+    border: 1px solid var(--corp-line);
+    border-radius: 7px;
+    font-size: clamp(14px, 1.3vw, 16px);
+    background: white;
+    font-weight: 600;
+  }
+  label:hover span {
+    border-color: var(--corp-blue);
+  }
+  input:checked + span {
+    background: var(--corp-blue);
+    color: #fff;
+    border-color: var(--corp-blue);
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--corp-blue);
+    outline-offset: 2px;
+  }
+  .demo-panel {
+    display: none;
+    width: 100%;
+    min-width: 0;
+    order: 1;
+    padding-top: clamp(12px, 2vw, 24px);
+  }
+  label:has(input:checked) + .demo-panel {
+    display: block;
+  }
+  @media (forced-colors: active) {
+    input:checked + span {
+      outline: 2px solid Highlight;
+    }
+  }
+</style>

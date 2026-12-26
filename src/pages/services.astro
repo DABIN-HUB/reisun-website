@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
+import CaseVisual from '~/components/corporate/CaseVisual.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { services } from '~/data/services';
@@ -16,6 +17,24 @@ const metadata = {
   description:
     '了解 小斌opc Java 企业应用、工业设备采集、ERP/OA/合同、小程序、数据集成与维护的定制开发方向，查看客户准备资料、可约定交付与相关概念演示。',
 };
+const illustrations = {
+  'java-enterprise': 'contract',
+  'industrial-iot': 'industrial',
+  'enterprise-management': 'enterprise',
+  'miniapp-mobile': 'mobile',
+} as const;
+const diagrams: Record<string, string[][]> = {
+  'data-integration': [
+    ['订单系统', '订单号、物料编码'],
+    ['接口服务', '字段映射、去重、重试'],
+    ['ERP 台账', '入库回执、差异对账'],
+  ],
+  'system-upgrade': [
+    ['现有系统', '备份数据、记录基线'],
+    ['验证环境', '升级依赖、回归关键流程'],
+    ['切换窗口', '核对数据、按条件回退'],
+  ],
+};
 const labels: Record<string, string> = {
   'java-enterprise': '企业应用',
   'industrial-iot': '设备采集',
@@ -29,7 +48,9 @@ const labels: Record<string, string> = {
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>技术服务</h1><p>新建业务系统、给旧系统加功能，或把车间设备接到现有平台。</p>
+      <h1>技术服务</h1><p>
+        从新建业务系统到旧系统改造，按实际需求选择开发范围。图中为自主设计的界面示例，使用模拟数据。
+      </p>
     </header>
     <div class="corp-width service-body">
       <nav id="service-directory" aria-labelledby="service-directory-title">
@@ -50,20 +71,18 @@ const labels: Record<string, string> = {
       <div>
         {
           services.map((service) => {
+            const preview = illustrations[service.id as keyof typeof illustrations];
             const relatedSolutions = solutions.filter((solution) => service.solutionIds.includes(solution.id));
             const relatedCases = cases.filter((project) => service.caseIds?.includes(project.id));
             const relatedPosts = posts.filter((post) => service.postSlugs?.includes(post.slug));
             return (
               <section id={service.id} class="service-module" aria-labelledby={`${service.id}-title`}>
-                <div class="service-module-title">
-                  <>
-                    <Icon name={service.icon} aria-hidden="true" />
-                    <h2 id={`${service.id}-title`}>{service.title}</h2>
-                  </>
-                </div>
-                <p>{service.description}</p>
-                <div class="corp-grid2 service-module-detail">
+                <div class="service-scene">
                   <div>
+                    <>
+                      <h2 id={`${service.id}-title`}>{service.title}</h2>
+                      <p>{service.summary}</p>
+                    </>
                     <>
                       <h3>常见需求</h3>
                       <ul class="corp-list">
@@ -72,28 +91,33 @@ const labels: Record<string, string> = {
                         ))}
                       </ul>
                     </>
+                    <div class="corp-actions">
+                      <a class="corp-button" href="/contact" aria-label={`咨询${service.title}`}>
+                        咨询开发
+                      </a>
+                      {relatedCases.slice(0, 1).map((item) => (
+                        <a class="corp-link" href={`/cases/${item.id}`} aria-label={`查看${item.title}案例`}>
+                          查看案例
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                  <div>
-                    <>
-                      <h3>可约定的交付物</h3>
-                      <ul class="corp-list">
-                        {service.deliverables.map((item) => (
-                          <li>{item}</li>
-                        ))}
-                      </ul>
-                    </>
-                  </div>
-                </div>
-                <div class="corp-actions" role="group" aria-label="相关解决方案">
-                  {relatedSolutions.map((item) => (
-                    <a class="corp-link" href={`/solutions/${item.id}`}>
-                      {item.title} <span aria-hidden="true">↗</span>
-                    </a>
-                  ))}
+                  {preview ? (
+                    <CaseVisual variant={preview} compact />
+                  ) : (
+                    <ol class="service-diagram" role="list" aria-label={`${service.title}流程图`}>
+                      {diagrams[service.id].map(([stage, work]) => (
+                        <li>
+                          <strong>{stage}</strong>
+                          <span>{work}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
                 <details>
-                  <summary id={`${service.id}-capabilities`}>实施范围与准备资料</summary>
-                  <p>{service.scope}</p>
+                  <summary id={`${service.id}-capabilities`}>技术选型、交付范围与准备资料</summary>
+                  <p>{service.description}</p>
                   <p>
                     <strong>技术参考：</strong>
                     {service.technologies.join('、')}
@@ -106,31 +130,46 @@ const labels: Record<string, string> = {
                       </div>
                     ))}
                   </dl>
-                  {Boolean(service.preparation?.length) && (
-                    <ul class="corp-list">
-                      {service.preparation?.map((item) => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {Boolean(relatedCases.length || relatedPosts.length) && (
-                    <ul role="list">
-                      {relatedCases.map((item) => (
-                        <li>
-                          <a class="corp-link" href={`/cases/${item.id}`}>
-                            {item.title}（演示）
-                          </a>
-                        </li>
-                      ))}
-                      {relatedPosts.map((item) => (
-                        <li>
-                          <a class="corp-link" href={getPermalink(item.permalink, 'post')}>
-                            {item.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <div class="corp-grid2">
+                    <div>
+                      <>
+                        <h3>按约定交付</h3>
+                        <ul class="corp-list">
+                          {service.deliverables.map((item) => (
+                            <li>{item}</li>
+                          ))}
+                        </ul>
+                      </>
+                    </div>
+                    <div>
+                      <>
+                        <h3>准备资料</h3>
+                        <ul class="corp-list">
+                          {service.preparation?.map((item) => (
+                            <li>{item}</li>
+                          ))}
+                        </ul>
+                      </>
+                    </div>
+                  </div>
+                  <p class="corp-note">{service.scope}</p>
+                  <div class="corp-actions">
+                    {relatedSolutions.map((item) => (
+                      <a class="corp-link" href={`/solutions/${item.id}`}>
+                        {item.title}
+                      </a>
+                    ))}
+                    {relatedCases.slice(1).map((item) => (
+                      <a class="corp-link" href={`/cases/${item.id}`}>
+                        {item.title}
+                      </a>
+                    ))}
+                    {relatedPosts.map((post) => (
+                      <a class="corp-link" href={getPermalink(post.permalink, 'post')}>
+                        {post.title}
+                      </a>
+                    ))}
+                  </div>
                 </details>
               </section>
             );
@@ -167,9 +206,10 @@ const labels: Record<string, string> = {
     border-bottom: 1px solid var(--corp-line);
   }
   .service-body nav a {
+    font-size: clamp(14px, 1.2vw, 16px);
     width: 100%;
   }
-  .service-body svg {
+  .service-body nav svg {
     width: 21px;
     height: 21px;
     color: var(--corp-blue);
@@ -179,34 +219,64 @@ const labels: Record<string, string> = {
     border-top: 1px solid var(--corp-line);
     padding-block: clamp(19px, 3vw, 36px);
   }
-  .service-module-title {
-    display: flex;
+
+  .service-scene {
+    display: grid;
+    gap: 22px;
     align-items: center;
-    gap: 9px;
   }
-  .service-module-title + p {
-    margin-top: 10px;
+  .service-module h2 {
+    font-size: clamp(23px, 2.25vw, 31px);
   }
-  .service-module-detail {
-    margin-block: 15px 7px;
+  .service-module h3 {
+    font-size: 17px;
+    margin: 18px 0 6px;
   }
-  .service-module-detail h3 {
-    font-size: 16px;
-    margin-bottom: 5px;
+  .service-module .corp-actions,
+  .service-module .corp-note,
+  details dl {
+    margin-top: 16px;
   }
   details {
-    border-top: 1px dashed var(--corp-line);
+    margin-top: 22px;
+    border-top: 1px solid var(--corp-line);
+    padding-top: 4px;
   }
-  summary {
-    align-content: center;
-    min-height: 44px;
-    cursor: pointer;
-    font-weight: 650;
+  .service-diagram {
+    background: var(--corp-soft);
+    border-radius: 12px;
+    padding: clamp(14px, 2vw, 24px);
+  }
+  .service-diagram li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    position: relative;
+    background: white;
+    padding: 12px;
+    border: 1px solid var(--corp-line);
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  .service-diagram strong {
     color: var(--corp-blue);
   }
-  details dl,
-  details ul {
-    margin-top: 12px;
+  .service-diagram li + li {
+    margin-top: 26px;
+  }
+  .service-diagram li + li:before {
+    content: '↓';
+    position: absolute;
+    top: -27px;
+    left: 44px;
+    color: var(--corp-blue);
+  }
+  @media (min-width: 980px) {
+    .service-scene {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: clamp(22px, 3vw, 42px);
+    }
   }
   @media (max-width: 720px) {
     .service-body {
@@ -218,7 +288,12 @@ const labels: Record<string, string> = {
     .service-body nav ul {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 12px;
+      gap: 0 8px;
+    }
+  }
+  @media (max-width: 369px) {
+    .service-body nav svg {
+      display: none;
     }
   }
 </style>

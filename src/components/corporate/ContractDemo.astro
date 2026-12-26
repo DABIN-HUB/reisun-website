@@ -1,0 +1,86 @@
+---
+import Choice from './DemoChoice.astro';
+import { versions } from '~/data/demos';
+---
+
+<div class="demo-options" role="group" aria-label="选择合同版本">
+  {
+    versions.map(({ version, date, status, reviewer, note, clause, delivery, payment, next }, i) => (
+      <Choice name="version" id={`version-${i}`} label={version} selected={i === 2}>
+        <div class="record">
+          <div class="paper">
+            <>
+              <p>审批文件 · {date}</p>
+              <h3>设备采购合同-{version}.pdf</h3>
+            </>
+            <p>RS-DEMO-001</p>
+            <blockquote>付款条款摘录：{clause}</blockquote>
+          </div>
+          <div>
+            <>
+              <h3>
+                {reviewer} · {status}
+              </h3>
+              <p>{note}</p>
+            </>
+            <h4>本版履约节点</h4>
+            <ol role="list">
+              <>
+                <li>{delivery}</li>
+                <li>{payment}</li>
+              </>
+            </ol>
+            <p>{next}</p>
+          </div>
+        </div>
+      </Choice>
+    ))
+  }
+</div>
+<style>
+  .record {
+    display: grid;
+    gap: 24px 6%;
+    align-items: center;
+  }
+  .paper {
+    border: 1px solid var(--corp-line);
+    border-left: 4px solid var(--corp-blue);
+    padding: clamp(12px, 3vw, 32px);
+    background: var(--corp-soft);
+  }
+  .paper p {
+    font-size: 14px;
+  }
+  .paper h3 {
+    margin-top: 8px;
+  }
+  blockquote,
+  h4 {
+    margin-top: 18px;
+  }
+  .record ol {
+    padding-block: 8px;
+    display: grid;
+    gap: 6px;
+  }
+  li {
+    position: relative;
+    padding-left: 22px;
+  }
+  li:before {
+    position: absolute;
+    left: 0;
+    top: 0.58em;
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--corp-blue);
+  }
+  @media (min-width: 720px) {
+    .record {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

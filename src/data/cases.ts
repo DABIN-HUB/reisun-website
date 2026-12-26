@@ -40,15 +40,14 @@ export interface CaseStudy {
   boundary: string;
 }
 
-export const caseDemoNotice =
-  '本栏目均为 小斌opc 自主设计的演示案例，业务背景为虚拟场景，页面使用模拟数据与原创概念示意。技术标签与架构仅为设计选型，价值仅为预期目标，不代表实际使用记录、真实客户、已交付项目或测得成效。';
+export const caseDemoNotice = '本页面为自主设计的系统演示，使用模拟数据。';
 
 export const cases: CaseStudy[] = [
   {
     id: 'industrial-iot-monitoring',
     title: '工业物联网采集与监控平台',
     category: '工业物联网',
-    summary: '切换工位，查看温度读数和采样时间，再对照告警记录查找异常。',
+    summary: '切换工位，对照采样时间和趋势，区分停机、温度告警与断线。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', 'MQTT / Modbus TCP'],
     variant: 'industrial',
     label: '演示案例',
@@ -57,7 +56,7 @@ export const cases: CaseStudy[] = [
       summary: '工位读数和告警均为模拟数据，未连接现场设备。',
       sources: [
         'src/data/cases.ts#industrial-iot-monitoring',
-        'src/components/reisun/SystemPreview.astro (industrial)',
+        'src/components/corporate/Demo.astro',
         'src/pages/cases/[slug].astro',
       ],
       pending: ['获授权的采集实现材料', '脱敏的设备型号、协议范围与联调记录', '客户案例公开授权及可追溯成果依据'],
@@ -67,12 +66,11 @@ export const cases: CaseStudy[] = [
     postSlugs: ['java-industrial-collection-architecture', 'modbus-tcp-opc-ua-integration'],
     scope: ['设备与点位建模', '采集运行工作台', '告警与历史追溯'],
     background: [
-      '设定场景是一处包含多条产线的虚拟制造现场。设备来自不同批次，现场人员希望在一个入口查看设备档案、采集点位、运行状态和告警记录，而不是在多个工具间反复核对。',
-      '这个演示关注采集平台的信息组织与异常处理路径：配置是否已保存、采集任务是否已启动、设备是否建立连接、数据是否仍然新鲜，应当分别表达。页面中的设备名称、读数和趋势均为模拟内容。',
+      '设备来自不同批次，值班人员需要把设备档案、采集点位和告警放在一起看。保存配置、启动任务、建立连接和成功采样是四个不同的状态。',
     ],
     painPoints: [
       {
-        title: '接入配置缺少统一语境',
+        title: '协议和点位资料分散',
         description: '协议参数、设备档案和点位映射分散，排查时难以判断问题发生在配置、连接还是数据转换环节。',
       },
       {
@@ -80,7 +78,7 @@ export const cases: CaseStudy[] = [
         description: '采集进程运行不等于设备可达，历史读数也不等于当前读数，需要让未知、异常和正常有明确区别。',
       },
       {
-        title: '告警难以回到现场上下文',
+        title: '告警缺少设备和点位信息',
         description: '只看到告警文字，无法同时了解关联设备、点位、阈值规则和处理记录，容易丢失排查线索。',
       },
     ],
@@ -88,7 +86,7 @@ export const cases: CaseStudy[] = [
       {
         title: '先统一设备与点位模型',
         description:
-          '用设备、连接、点位和采集任务描述现场对象；协议适配器承担数据读取与转换，业务页面不直接绑定某一种协议。',
+          '用设备、连接、点位和采集任务记录现场信息；协议适配器承担数据读取与转换，业务页面不直接绑定某一种协议。',
       },
       {
         title: '再建立分层运行视图',
@@ -105,10 +103,10 @@ export const cases: CaseStudy[] = [
       { title: '协议配置', description: '按协议呈现必要字段与校验提示，区分保存配置、请求启动和实际连接结果。' },
       {
         title: '点位工作台',
-        description: '定义标识、数据类型、单位与读取方式，提供转换规则和数据质量标记的设计入口。',
+        description: '定义标识、数据类型、单位与读取方式，提供转换规则和数据质量标记的配置项。',
       },
       { title: '运行监控', description: '并列呈现采集任务、连接状态、读数与成功时间，不把未知状态显示为正常。' },
-      { title: '告警闭环', description: '设计规则、触发记录、确认与处理备注，保留操作人和关联设备上下文。' },
+      { title: '告警处理', description: '设计规则、触发记录、确认与处理备注，保留操作人和关联设备。' },
       { title: '历史查询', description: '按设备、点位和时间范围检索历史数据，明确空数据、读取失败与数据过期的区别。' },
     ],
     architecture: [
@@ -120,62 +118,48 @@ export const cases: CaseStudy[] = [
       {
         layer: '采集与应用层',
         technology: 'Java / Spring Boot',
-        description:
-          '拟用此选型组织设备配置、任务调度、数据标准化与告警规则；这里只说明分层职责，未提供采集后端实现记录。',
+        description: '管理设备配置，调度采集任务，统一数据格式并执行告警规则。',
       },
       {
         layer: '数据层',
         technology: 'PostgreSQL / 历史数据分区设计',
-        description:
-          '拟管理设备主数据、点位定义、告警记录与时间序列；这不是本站数据库，历史存储方案需按采集规模另行评估。',
+        description: '存储设备档案、点位定义、告警和读数，历史数据分区按采集规模评估。',
       },
       {
         layer: '操作界面',
         technology: 'Vue 3 / TypeScript',
-        description: '规划设备工作台、趋势视图和异常处理入口；本页仅使用静态原创示意。',
+        description: '在设备工作台查看趋势、处理异常并核对告警记录。',
       },
     ],
     screens: [
       {
         title: '采集运行总览',
-        description: '优先呈现待处理异常，再查看任务和设备状态，模拟读数始终保留来源提示。',
-        highlights: ['运行与连接分开', '异常优先', '模拟趋势'],
+        description: '查看工位状态、采样时间和趋势，读数过期时只显示历史值。',
+        highlights: ['运行与连接分开', '异常优先', '采样趋势'],
       },
       {
         title: '设备与点位工作台',
-        description: '在设备上下文内组织连接配置、点位定义和最近读数，避免跨页面丢失排查目标。',
-        highlights: ['配置分组', '完整单位', '数据新鲜度'],
+        description: '按设备核对连接配置、点位定义、单位和换算规则。',
+        highlights: ['配置分组', '完整单位', '最后采样时间'],
       },
       {
         title: '告警追溯视图',
-        description: '围绕一次告警串联规则、关联点位、历史区间和处理说明，表达设计中的追溯路径。',
+        description: '从温度告警查回阈值、关联点位、历史区间和处理说明。',
         highlights: ['规则关联', '处理记录', '历史区间'],
       },
     ],
     value: [
-      {
-        title: '形成统一的现场语境',
-        description: '预期通过一致的设备、连接和点位模型形成共同语境；能否适配目标设备，仍需实现与联调证据。',
-      },
-      {
-        title: '让异常有可解释的入口',
-        description:
-          '设计目标是通过分层状态与数据时间区分配置、通信和过期数据问题；尚无真实运维效率或故障恢复成效记录。',
-      },
-      {
-        title: '为后续集成保留接口',
-        description:
-          '预期按采集、存储和业务呈现分层，为 MES、能源管理或运维系统的对接留下讨论边界，不代表已有集成成果。',
-      },
+      { title: '核对点位', description: '按设备查协议、地址、单位和换算方式。' },
+      { title: '区分故障', description: '结合连接状态与采样时间判断读数是否过期。' },
+      { title: '对接业务系统', description: '按 MES、能源管理或运维系统的接口约定提供数据。' },
     ],
-    boundary:
-      '本案例不提供实际采集服务，不证明任何工业协议兼容性、设备吞吐能力或生产安全等级。真实项目需单独确认现场网络、设备协议、数据规模与安全要求。',
+    boundary: '现场接入需按设备协议、网络和数据规模联调。吞吐量与兼容性须现场验证，监控看板不能替代设备安全控制。',
   },
   {
     id: 'enterprise-erp',
     title: 'ERP 企业运营协同系统',
     category: '企业管理',
-    summary: '一张订单缺料时，采购员需要补多少货？仓库又该按哪张单入库？',
+    summary: '选择一张采购单，查看分批收货后还有多少待收、库存增加了多少。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '角色与数据权限'],
     variant: 'enterprise',
     label: '演示案例',
@@ -184,7 +168,7 @@ export const cases: CaseStudy[] = [
       summary: '单据来自虚拟企业，库存数字只用于演示入库和出库。',
       sources: [
         'src/data/cases.ts#enterprise-erp',
-        'src/components/reisun/SystemPreview.astro (enterprise)',
+        'src/components/corporate/Demo.astro',
         'src/pages/cases/[slug].astro',
       ],
       pending: ['获授权的业务模块实现材料', '脱敏的单据规则、权限与库存核对记录', '客户案例公开授权及可追溯成果依据'],
@@ -194,8 +178,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     scope: ['订单与采购协同', '库存与出入库', '经营台账与权限'],
     background: [
-      '设定场景是一家兼有销售、采购与仓储环节的虚拟企业。不同岗位分别记录订单、收发货与结算信息，需要一个围绕业务单据组织协作的管理系统。',
-      '演示以“销售需求如何关联采购和出库”为主线，呈现共享主数据、单据状态和库存变动之间的关系。商品、订单、库存与金额均为模拟数据，不对应任何真实企业的经营情况。',
+      '销售按订单提出需求，采购员补货，仓库按到货批次收货。用同一套物料编码和来源单号，就能把订单、收发货记录与结算资料对应起来。',
     ],
     painPoints: [
       {
@@ -213,7 +196,7 @@ export const cases: CaseStudy[] = [
     ],
     approach: [
       {
-        title: '以主数据建立共同语言',
+        title: '统一物料和仓库编码',
         description: '统一商品、客户、供应商、仓库与组织的标识和维护规则，保留停用状态而不是删除已被单据引用的对象。',
       },
       {
@@ -238,12 +221,12 @@ export const cases: CaseStudy[] = [
       {
         layer: '业务工作台',
         technology: 'Vue 3 / TypeScript',
-        description: '拟按岗位组织待办、单据与查询界面；Vue 仅为方案选型，本站示意由 Astro 静态组件呈现。',
+        description: '按采购、仓储等岗位组织待办、单据与查询界面。',
       },
       {
         layer: '应用服务',
         technology: 'Java / Spring Boot',
-        description: '拟按订单、采购和库存划分业务模块，在应用边界校验操作条件与数据范围；不表示已有可运行的业务后端。',
+        description: '按订单、采购和库存划分业务模块，在应用边界校验操作条件与数据范围。',
       },
       {
         layer: '数据与事务',
@@ -259,7 +242,7 @@ export const cases: CaseStudy[] = [
     screens: [
       {
         title: '运营工作台',
-        description: '把角色待办、业务概览与异常单据放在同一视野，图表使用明确标注的模拟口径。',
+        description: '按采购单列出订购、实收、待收数量，找出需要跟进的批次。',
         highlights: ['岗位待办', '单据入口', '口径说明'],
       },
       {
@@ -274,27 +257,17 @@ export const cases: CaseStudy[] = [
       },
     ],
     value: [
-      {
-        title: '减少口径歧义',
-        description: '预期通过统一主数据和单据定义减少岗位间的口径歧义，是否减少重复录入需由真实业务使用记录验证。',
-      },
-      {
-        title: '让协作能够追溯',
-        description: '设计目标是按来源单据与业务流水追溯变化；示意不证明真实库存准确性，也没有测得协作效率提升。',
-      },
-      {
-        title: '按业务边界逐步扩展',
-        description: '预期从订单与库存逐步扩展到所需模块，不预设一次替换全部系统；实施成本与收益仍需结合实际流程评估。',
-      },
+      { title: '对齐物料编码', description: '明确每类资料由谁维护，避免重复建档。' },
+      { title: '查库存来源', description: '从库存流水查回采购单、收货批次和冲销凭证。' },
+      { title: '逐步扩展', description: '从订单和库存开始，按需补充费用与结算接口。' },
     ],
-    boundary:
-      '本案例不是财务软件或税务服务，不提供真实库存、会计核算、报税或经营分析结果。库存与成本规则、组织结构及外部系统对接需在真实项目中另行确认。',
+    boundary: '库存与成本规则、组织结构及外部接口需按项目约定。本例不涉及会计核算、报税或支付。',
   },
   {
     id: 'contract-workflow',
     title: '合同审批与履约流程平台',
     category: '流程协同',
-    summary: '合同改了三次，审批人当时看到的是哪一版？从审批记录查回原文件。',
+    summary: '切换送审版本，核对审批人当时看到的文件、付款条款和履约计划。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '流程状态机'],
     variant: 'contract',
     label: '演示案例',
@@ -317,8 +290,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     scope: ['合同资料与版本', '条件审批流程', '履约事项与归档'],
     background: [
-      '设定场景是一个需要业务、法务和财务共同审核合同的虚拟团队。合同文本经多次修改，审批意见通过不同渠道传递，履约事项则在审批结束后另行整理。',
-      '这个演示围绕“一次审批到底批准了哪个版本”展开，将文本版本、审批实例与履约计划放在同一条业务链上。合同名称、金额、人员与节点记录都是模拟数据。',
+      '业务、法务和财务分头审核，意见散落在聊天记录里。把每次送审的原文和审批意见一起保存，后续才能核对签署版并安排履约。',
     ],
     painPoints: [
       {
@@ -355,7 +327,7 @@ export const cases: CaseStudy[] = [
       { title: '版本管理', description: '保留版本说明、变更记录与对应附件，展示审批所依据的文本版本。' },
       { title: '条件审批', description: '规划按业务条件选择节点的流转规则，明确退回、撤回和重新提交的状态。' },
       { title: '审批工作台', description: '聚合待办、意见和流程轨迹，在合同上下文内呈现审批依据。' },
-      { title: '履约提醒', description: '设计付款、交付、到期和续约事项的计划与跟进入口，提醒为概念设计。' },
+      { title: '履约提醒', description: '为付款、交付、到期和续约事项设置负责人和提醒日期。' },
       {
         title: '档案与权限',
         description: '按角色和合同范围规划文件访问、下载和操作留痕，不将附件地址公开为通用访问入口。',
@@ -365,12 +337,12 @@ export const cases: CaseStudy[] = [
       {
         layer: '协作界面',
         technology: 'Vue 3 / TypeScript',
-        description: '拟围绕起草、审核和履约组织角色视图；Vue 为设计选型，不是此静态示意的实际框架记录。',
+        description: '按角色展示起草、审核和履约工作。',
       },
       {
         layer: '流程与业务',
         technology: 'Java / Spring Boot / 流程状态机',
-        description: '拟以业务规则校验合同状态、条件节点与审批操作；本页没有执行状态机或真实审批。',
+        description: '按业务规则校验合同状态、条件节点与审批操作。',
       },
       {
         layer: '资料与记录',
@@ -396,32 +368,22 @@ export const cases: CaseStudy[] = [
       },
       {
         title: '履约台账视图',
-        description: '按合同串联计划日期、责任角色和事项状态，为后续跟进提供概念性的信息结构。',
+        description: '按合同查看交付和付款计划，记录责任人和办理状态。',
         highlights: ['计划事项', '责任角色', '归档说明'],
       },
     ],
     value: [
-      {
-        title: '明确审批依据',
-        description: '预期通过版本与流程实例绑定明确审批依据；是否能还原真实审核过程，需以获授权的实现与核验记录确认。',
-      },
-      {
-        title: '让规则可被讨论',
-        description: '设计目标是让业务、法务与技术共同讨论审批边界；不替代组织内部授权制度，也不表示已降低合规风险。',
-      },
-      {
-        title: '持续关注履约事项',
-        description: '预期将审批后的计划纳入跟进范围；提醒与归档仍为设计方向，没有真实履约完成率或处理时效记录。',
-      },
+      { title: '找回审批原文', description: '从审批实例查回当时提交的版本和附件。' },
+      { title: '明确审批权限', description: '依据组织授权设置退回、撤回和重新送审条件。' },
+      { title: '跟进履约', description: '签署后按责任人跟踪交付、付款和归档事项。' },
     ],
-    boundary:
-      '本案例不提供法律意见，也不构成电子签约、实名认证或合规认证服务。签章效力、授权规则、文件保留与隐私要求需由真实项目的相关责任方确认。',
+    boundary: '本例不提供法律意见、电子签约、实名认证或合规认证。文件保留期限、签章效力及访问范围需由项目责任方确认。',
   },
   {
     id: 'mobile-service',
     title: '小程序预约与服务管理',
     category: '小程序应用',
-    summary: '顾客选好时间后，门店怎样安排员工、处理改期并通知顾客？',
+    summary: '选择日期和时段，查看接待排班、剩余名额与改期处理进度。',
     stack: ['微信小程序 / TypeScript', 'Java / Spring Boot', 'PostgreSQL', 'Vue 3 管理端'],
     variant: 'mobile',
     label: '演示案例',
@@ -430,7 +392,7 @@ export const cases: CaseStudy[] = [
       summary: '页面展示预约和排班流程，不能提交真实预约。',
       sources: [
         'src/data/cases.ts#mobile-service',
-        'src/components/reisun/SystemPreview.astro (mobile)',
+        'src/components/corporate/Demo.astro',
         'src/pages/cases/[slug].astro',
       ],
       pending: ['获授权的小程序与预约后端材料', '脱敏的容量、幂等及平台接入核验记录', '平台主体及案例素材公开授权'],
@@ -440,8 +402,7 @@ export const cases: CaseStudy[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'docker-deployment-practice'],
     scope: ['移动预约入口', '门店排期工作台', '服务记录与跟进'],
     background: [
-      '设定场景是一个提供到店服务的虚拟品牌。用户需要了解服务内容、选择门店与时段，并在预约后查看进度；门店人员需要管理可约时段、接待安排和服务记录。',
-      '演示从用户提交预约到门店完成服务串起移动端与管理端，重点表达预约容量、状态变化与操作反馈。门店、服务项目、用户资料与订单全部为模拟内容。',
+      '顾客选定门店和时段后，需要知道预约是否成立。店员则要依据排班处理改期、登记到店和完成服务，双方看到的进度应来自同一张预约单。',
     ],
     painPoints: [
       {
@@ -490,12 +451,12 @@ export const cases: CaseStudy[] = [
       {
         layer: '用户移动端',
         technology: '微信小程序 / TypeScript',
-        description: '规划服务浏览、时段选择和预约记录；本页展示网页原创概念图，不是可运行的小程序。',
+        description: '浏览服务、选择时段并查询预约进度。',
       },
       {
         layer: '预约应用服务',
         technology: 'Java / Spring Boot',
-        description: '拟由后端处理身份边界、容量校验、幂等提交与状态流转；官网没有执行预约逻辑或接入业务 API。',
+        description: '由后端处理身份边界、容量校验、幂等提交与状态流转。',
       },
       {
         layer: '业务数据',
@@ -526,21 +487,11 @@ export const cases: CaseStudy[] = [
       },
     ],
     value: [
-      {
-        title: '降低移动操作的理解负担',
-        description: '预期按预约任务安排信息与反馈，供后续可用性评估；尚无真实用户研究或转化率提升记录。',
-      },
-      {
-        title: '让前台与后台共享规则',
-        description: '设计目标是用统一业务模型描述预约容量和状态；是否避免超约、重复提交需由实际实现与核验确认。',
-      },
-      {
-        title: '按需连接平台能力',
-        description: '预期按业务与授权条件独立评估登录、通知和支付，不代表已通过平台审核、完成支付接入或取得经营收益。',
-      },
+      { title: '简化预约', description: '在手机上查找可用时段和最近一次处理结果。' },
+      { title: '避免重复占位', description: '门店和用户共用容量规则，提交时校验剩余名额。' },
+      { title: '按需接入平台', description: '按授权范围评估登录、通知和支付接口。' },
     ],
-    boundary:
-      '本案例不采集真实个人资料，不提供可运行的小程序、微信登录、订阅消息或支付能力。上线所需的平台主体、隐私授权与服务资质需在真实项目中另行确认。',
+    boundary: '这里不收集个人资料，也不接入微信登录、订阅消息或支付。发布小程序还需准备主体资质和隐私授权。',
   },
 ];
 

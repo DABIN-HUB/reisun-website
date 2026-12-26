@@ -11,9 +11,9 @@ const label = `${project.title}概念图`;
 
 <reisun-case-stage>
   <figure class="corp-stage">
-    <CaseVisual variant={project.variant} priority />
+    <CaseVisual variant={project.variant} />
     <figcaption class="corp-spread">
-      <span>概念示意 · 页面状态与读数均为模拟数据</span>
+      <span>{project.title} · 界面概览</span>
       <button type="button" class="corp-link" data-enlarge aria-haspopup="dialog" hidden
         >放大查看 <span aria-hidden="true">↗</span></button
       >
@@ -94,6 +94,9 @@ const label = `${project.title}概念图`;
     max-height: min(74vh, calc(92vh - 105px));
     margin-top: 16px;
     padding: 4px;
+  }
+  .corp-enlarged :global(.snapshot) {
+    font-size: clamp(20px, 2vw, 28px);
   }
   .corp-enlarged :global(.corp-case-picture) {
     min-width: min(840px, 170vw);

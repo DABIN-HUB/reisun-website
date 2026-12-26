@@ -10,7 +10,7 @@ const { items, slug } = Astro.props;
 {
   formerSales(items, slug).map(({ id, title, region }) => (
     <p class="former-sale" id={'sale-' + id}>
-      {title} · {region} 已不在当前可售列表中。<a href="/ai/products#catalog-filters">查看在售套餐 →</a>
+      {title} · {region} 暂不可选，请重新选择。<a href="/ai/products#catalog-filters">查看在售套餐 →</a>
     </p>
   ))
 }

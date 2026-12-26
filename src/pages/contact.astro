@@ -19,12 +19,12 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>联系开发者</h1><p>可以直接发微信。点位表、接口文档等附件请发邮件。</p>
+      <h1>联系开发者</h1><p>我是 {brand.name}，REISUN 网站的个人开发者。可以从一张单据或一台设备聊起。</p>
     </header>
     <div class="corp-width contact-layout">
       <div class="contact-primary">
         <section id="channels-heading" aria-labelledby="contact-heading">
-          <h2 id="contact-heading">{channelsReady ? '微信或邮件' : '暂无公开联系渠道'}</h2>
+          <h2 id="contact-heading">{channelsReady ? '开发咨询' : '暂无公开联系渠道'}</h2>
           <p id="contact-field-note">{brand.contact.notice}</p>
           <reisun-copy-contact id="request-contact">
             <dl class="corp-rows">
@@ -49,7 +49,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
                       <dt>邮箱</dt>
                       <dd>
                         <>
-                          <a class="corp-link" href={`mailto:${email}`}>
+                          <a class="corp-link" data-copy-source href={`mailto:${email}`}>
                             {email}
                           </a>
                           <button
@@ -75,7 +75,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
                       <dt>微信</dt>
                       <dd>
                         <>
-                          <span>{wechat}</span>
+                          <span data-copy-source>{wechat}</span>
                           <button
                             type="button"
                             class="corp-button corp-button-outline"
@@ -120,7 +120,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
                   rel="noopener noreferrer"
                   aria-label="查看微信联系二维码原图（新窗口）"
                 >
-                  <img src={wechatQrCode} alt="小斌opc 正式联系微信二维码" width="192" height="192" loading="lazy" />
+                  <img src={wechatQrCode} alt="小斌opc 微信联系二维码" width="192" height="192" loading="eager" />
                 </a>
                 <figcaption>
                   <>
@@ -138,8 +138,8 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
       </div>
       <aside class="contact-plan" id="request-heading">
         <h2>需求提纲</h2>
-        <p id="request-explanation">复制提纲到微信或邮件，按你的情况补充即可。</p>
-        <ol>
+        <p id="request-explanation">复制提纲到开发咨询，按你的情况补充即可。</p>
+        <ol data-copy-source>
           {
             preparation.map((item, index) => (
               <li id={['request-name', 'request-project-type', 'request-description'][index]}>{item}</li>
@@ -156,7 +156,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
           >
           <p data-copy-status role="status"></p></reisun-copy-contact
         >
-        <a class="corp-link" href="/services">了解服务与交付内容 →</a>
+        <a class="corp-link" href="/services">了解服务与交付内容</a>
       </aside>
     </div>
   </Frame>
@@ -168,7 +168,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
     connectedCallback() {
       this.controller?.abort();
       const status = this.querySelector<HTMLElement>('[data-copy-status]');
-      if (!status || !navigator.clipboard?.writeText) return;
+      if (!status) return;
       this.controller = new AbortController();
       const { signal } = this.controller;
       for (const button of this.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
@@ -177,11 +177,15 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
           async () => {
             const value = button.dataset.copy;
             if (!value) return;
+            status.textContent = '';
             try {
               await navigator.clipboard.writeText(value);
               if (!signal.aborted) status.textContent = `已复制${button.dataset.channel}。`;
             } catch {
-              if (!signal.aborted) status.textContent = '未能复制，请选择上方文字手动复制。';
+              if (signal.aborted) return;
+              const source = button.closest('dd,aside')?.querySelector('[data-copy-source]');
+              if (source) window.getSelection()?.selectAllChildren(source);
+              status.textContent = `未能自动复制，请长按或选中${button.dataset.channel}手动复制。`;
             }
           },
           { signal }
@@ -200,7 +204,7 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
   .contact-layout {
     display: grid;
     align-items: start;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(24px, 6vw, 90px);
     padding-bottom: var(--corp-gap);
   }
@@ -213,10 +217,13 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
   }
   .contact-primary dl > div {
     display: grid;
-    grid-template-columns: minmax(42px, 0.26fr) minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
     gap: 10px;
     padding-block: 7px;
+  }
+  .contact-primary .corp-button {
+    padding-inline: 12px;
   }
   .contact-primary dt {
     font-weight: 700;
@@ -244,11 +251,11 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
     border-radius: 12px;
   }
   .contact-qr a {
-    flex: 0 0 104px;
+    flex: 0 0 clamp(104px, 16vw, 150px);
   }
   .contact-qr img {
     display: block;
-    width: 104px;
+    width: clamp(104px, 16vw, 150px);
     height: auto;
   }
   .contact-guide {
@@ -260,8 +267,8 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
   }
   .contact-plan {
     padding: clamp(20px, 4vw, 52px);
-    border-radius: 24px;
-    background: linear-gradient(145deg, #e4efff, #f8faff);
+    border-radius: 14px;
+    background: var(--corp-soft);
     display: grid;
     gap: 16px;
   }

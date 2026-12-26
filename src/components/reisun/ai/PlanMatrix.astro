@@ -48,7 +48,7 @@ const rows = [
     ChatGPT 套餐对比先看能否完成常用任务，再核对实际结账总额。默认比较 Go 和 Plus；如果要从 Plus
     升级，重点看哪些任务确实因为用量上限而中断。
   </p>
-  <fieldset hidden data-matrix-controls>
+  <fieldset inert data-matrix-controls>
     <legend>要比较的两档</legend>
     <label
       >第一档 <select class="v4-control" aria-controls="plan-matrix-table" data-left
@@ -66,9 +66,9 @@ const rows = [
         }</select
       ></label
     >
-    <label><input type="checkbox" aria-controls="plan-matrix-table" data-differences /> 仅看差异</label>
+    <label><input type="checkbox" checked aria-controls="plan-matrix-table" data-differences /> 仅看差异</label>
   </fieldset>
-  <p class="mt-2" data-matrix-summary role="status" hidden></p>
+  <p class="mt-2" data-matrix-summary role="status"></p>
   <div class="v4-scroller matrix-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
     <table id="plan-matrix-table" class="v4-table">
       <caption>对照购买前要查的条件。用量和地区资格以你的账号为准。</caption>
@@ -90,7 +90,7 @@ const rows = [
       >
       <tbody>
         <tr>
-          <th scope="row">店铺月价</th>
+          <th scope="row">月费与地区</th>
           {
             plans.map((p, i) => {
               const { item, multiple } = selected[i];
@@ -98,9 +98,11 @@ const rows = [
                 <td data-plan={p.id} hidden={i > 1}>
                   {item ? (
                     <>
-                      {multiple && '最低 '}
-                      <strong class="matrix-price">{salePrice(item.priceMinor)}</strong> 元{' '}
-                      <small>／1 个月 · {item.region}</small>
+                      <span data-live-sales>
+                        <strong class="matrix-price">{salePrice(item.priceMinor)}</strong>
+                        {multiple && ' 起'}
+                      </span>{' '}
+                      <small data-live-sales>／1 个月 · {item.region}</small>
                     </>
                   ) : (
                     <a href="#comparison-reference">查看其余规格</a>
@@ -119,7 +121,9 @@ const rows = [
                 <td data-plan={p.id} hidden={i > 1}>
                   {item ? (
                     <>
-                      {item.delivery}。{item.condition}
+                      <span data-live-sales>
+                        {item.delivery}。{item.condition}
+                      </span>
                     </>
                   ) : (
                     '查看账号内的订阅条件。'
@@ -195,8 +199,7 @@ const rows = [
         summary.textContent = `显示 ${visibleRows} 项${differences.checked ? '差异' : '比较'}`;
       };
       controls.onchange = (event) => render(event.target);
-      controls.hidden = false;
-      summary.hidden = false;
+      controls.inert = false;
       render();
     }
   }
@@ -204,7 +207,18 @@ const rows = [
 </script>
 
 <style>
-  [data-matrix-controls][hidden],
+  [data-matrix-controls][inert] {
+    visibility: hidden;
+  }
+  [data-matrix-summary] {
+    min-height: 1lh;
+  }
+  @media (scripting: none) {
+    [data-matrix-controls][inert],
+    [data-matrix-summary] {
+      display: none;
+    }
+  }
   [data-plan][hidden],
   tr[hidden] {
     display: none;

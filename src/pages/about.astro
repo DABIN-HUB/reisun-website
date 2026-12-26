@@ -38,9 +38,10 @@ const workingSteps = [
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro about-intro">
-      <h1>关于 {brand.name}</h1><p id="brand-heading">
-        我主要做 Java
-        后端开发，接触最多的是工业设备采集和企业管理系统。项目可以从一台设备、一张单据或一个需要改造的接口开始。
+      <h1>关于 REISUN</h1><p id="brand-heading">
+        我是 {brand.name}，一名个人开发者。REISUN 是我的软件开发官网。我主要做 Java
+        后端开发、工业设备接入和企业系统集成。<a href="/ai" class="corp-link">星核 AI 商城</a>提供 AI
+        商品选购与订单帮助。
       </p>
     </header>
     <section class="corp-width corp-chapter" aria-labelledby="capabilities-heading">
@@ -84,9 +85,7 @@ const workingSteps = [
           }
         </ol>
         <p class="corp-note" id="principles-heading">
-          品牌定位不等同于已登记的企业主体；具体合作主体、技术范围、验收和维护责任以正式约定为准。<a
-            class="corp-link"
-            href="/cases">概念案例</a
+          合作主体、开发范围、验收标准和后续维护以双方约定为准。<a class="corp-link" href="/cases">项目演示</a
           >不是商业交付记录。
         </p>
         {legalName && <p>经确认的合作主体：{legalName}</p>}{location && <p>经确认的所在地：{location}</p>}
@@ -128,6 +127,7 @@ const workingSteps = [
   .corp-note {
     margin-top: 22px;
   }
+  .about-intro a,
   .corp-note a {
     display: inline;
   }

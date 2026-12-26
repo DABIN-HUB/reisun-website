@@ -35,12 +35,12 @@ const questions = [
     <AiBreadcrumb items={[{ text: '订单帮助' }]} />
     <header>
       <div>
-        <h1>订单帮助</h1><p>查订单、领卡密，或跟进售后进度。</p>
+        <h1>订单帮助</h1><p>在店铺查订单、领卡密或跟进退款。请勿向他人发送验证码、密码或完整卡密。</p>
         <a href="https://www.16688.com.cn/order" data-astro-reload rel="nofollow noreferrer">前往店铺查单 ↗</a>
       </div>
       <Icon name="tabler:package" aria-hidden="true" />
     </header>
-    <h2>遇到什么问题？</h2>
+    <h2>按订单状态处理</h2>
     {
       questions.map(([id, title, answer]) => (
         <details id={id}>

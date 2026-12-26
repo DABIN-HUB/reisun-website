@@ -40,14 +40,13 @@ export interface Solution {
   caseIds?: string[];
   postSlugs?: string[];
   evidence?: ContentEvidence;
-  previewCaption: string;
 }
 
 export const solutions: Solution[] = [
   {
     id: 'industrial',
     title: '工业设备采集与监控方案',
-    summary: '规划从设备点位到监控看板的采集链路，先确认读数含义与接入条件。',
+    summary: '把 PLC 和仪表数据接入看板，分清停机、断线和读数异常。',
     variant: 'industrial',
     icon: 'tabler:cpu',
     audience: '需要设备联网、产线监测、能耗汇集的制造与设备管理团队。',
@@ -70,7 +69,7 @@ export const solutions: Solution[] = [
     ],
     architecture: {
       title: '从现场接入，到业务使用',
-      description: '拟将现场读取、边缘调度、数据处理与业务展示分层；传输和存储方式按网络、点位规模及保留期评估。',
+      description: '将现场读取、边缘调度、数据处理与业务展示分层；传输和存储方式按网络、点位规模及保留期评估。',
       layers: [
         {
           title: '现场设备',
@@ -112,17 +111,17 @@ export const solutions: Solution[] = [
     modules: [
       {
         title: '设备与点位管理',
-        description: '拟将设备、连接与点位分开建模，保存点位来源和转换口径。',
+        description: '将设备、连接与点位分开建模，保存点位来源和转换口径。',
         features: ['设备分组与基本资料', '连接参数与点位映射', '数据类型、单位与采集周期'],
       },
       {
         title: '采集运行与监测',
-        description: '拟分别记录任务运行、连接、读取结果与最后有效时间，不把缺失读数当作零。',
+        description: '分别记录任务运行、连接、读取结果与最后有效时间，不把缺失读数当作零。',
         features: ['连接与读取状态', '采集质量与最后更新时间', '错误记录与重连策略'],
       },
       {
         title: '数据应用与联动',
-        description: '拟围绕点位来源与质量组织趋势、告警确认和外部系统读取接口。',
+        description: '围绕点位来源与质量组织趋势、告警确认和外部系统读取接口。',
         features: ['实时值与历史趋势', '告警规则与处理记录', '报表导出与业务接口'],
       },
     ],
@@ -142,7 +141,6 @@ export const solutions: Solution[] = [
       '约定工况的联调记录、部署步骤与故障恢复说明',
     ],
     boundaries: [
-      '页面为方案与界面演示，数值不来自真实设备，也不表示已有客户部署。',
       '协议名称仅表示拟评估方向；设备型号、固件、协议版本、点位和采集周期以资料与联调结果为准，不承诺全厂商兼容或数据零丢失。',
       '默认讨论只读采集。硬件采购、工业网络改造、现场施工及写入控制不默认包含，不替代设备安全控制系统。',
     ],
@@ -159,19 +157,14 @@ export const solutions: Solution[] = [
     evidence: {
       status: evidenceStatus.concept,
       summary: '采样值来自模拟设备。实际接入前需要用现场仪表核对协议、量程和采样频率。',
-      sources: [
-        'src/data/solutions.ts',
-        'src/components/reisun/SystemPreview.astro',
-        'src/components/reisun/SolutionArchitecture.astro',
-      ],
+      sources: ['src/data/solutions.ts', 'src/components/corporate/Demo.astro', 'src/components/corporate/Flow.astro'],
       pending: ['获授权的协议实现与运行记录', '具体设备、固件及点位的联调结论', '接入规模、采集周期和异常恢复验收口径'],
     },
-    previewCaption: '演示界面用于说明设备概览、趋势与采集状态的组织方式，不连接真实设备。',
   },
   {
     id: 'enterprise',
     title: 'ERP / OA 业务协同方案',
-    summary: '以采购、审批与入库为切入点，规划可追溯的跨部门单据链。',
+    summary: '从采购审批跟踪到分批入库，按原单查看实收、待收和库存变化。',
     variant: 'enterprise',
     icon: 'tabler:building-community',
     audience: '需要统一采购、库存、项目与办公审批的企业业务与管理团队。',
@@ -195,7 +188,7 @@ export const solutions: Solution[] = [
     architecture: {
       title: '以业务单据连接部门协作',
       description:
-        '拟以岗位工作台连接单据模块，共享主数据、权限与流程规则；明确已有 ERP 的数据归属、同步方向和对账责任。',
+        '以岗位工作台连接单据模块，共享主数据、权限与流程规则；明确已有 ERP 的数据归属、同步方向和对账责任。',
       layers: [
         { title: '统一入口', description: '按岗位组织工作', items: ['业务工作台', '审批待办', '移动填报'] },
         { title: '业务模块', description: '围绕单据协同', items: ['采购与库存', '项目与费用', '办公审批', '查询报表'] },
@@ -210,7 +203,7 @@ export const solutions: Solution[] = [
     },
     advantages: [
       {
-        title: '按业务闭环逐步建设',
+        title: '按单据流程分期开发',
         description: '优先完成一条可用的业务链，再按部门和模块扩展，避免一次上线过多功能却缺少明确负责人。',
       },
       {
@@ -225,22 +218,22 @@ export const solutions: Solution[] = [
     modules: [
       {
         title: '基础资料与权限',
-        description: '拟统一业务编码和维护责任，区分菜单、操作与组织数据范围。',
+        description: '统一业务编码和维护责任，区分菜单、操作与组织数据范围。',
         features: ['组织、岗位与角色', '客户、供应商和物料资料', '操作权限与数据范围'],
       },
       {
         title: '业务单据与审批',
-        description: '拟关联申请、审批与库存流水，明确退回、撤回、冲销和重复操作规则。',
+        description: '关联申请、审批与库存流水，明确退回、撤回、冲销和重复操作规则。',
         features: ['采购、入库与库存台账', '项目协作与费用申请', '条件审批、退回与处理记录'],
       },
       {
         title: '查询报表与系统集成',
-        description: '拟按来源单据汇总，定义同步失败、重复接收与对账差异的处理入口。',
+        description: '按来源单据汇总，定义同步失败、重复接收与对账差异的处理入口。',
         features: ['单据关联与业务查询', '指标口径与报表导出', '接口同步、失败处理与对账'],
       },
     ],
     workflow: [
-      { title: '梳理业务闭环', description: '确认角色、单据、状态和原有系统的职责。' },
+      { title: '梳理单据流程', description: '确认角色、单据、状态和原有系统的职责。' },
       { title: '统一资料与规则', description: '整理编码、审批条件、数据权限与报表口径。' },
       { title: '分模块开发与联调', description: '按业务链开发页面和接口，用脱敏样例核对单据、库存及同步结果。' },
       { title: '试运行与交接', description: '按约定场景核对审批、冲销、权限与对账，迁移前确认备份、窗口和回退步骤。' },
@@ -252,7 +245,6 @@ export const solutions: Solution[] = [
       '约定场景的验收记录、迁移回退步骤与使用维护文档',
     ],
     boundaries: [
-      '页面为业务协同方案演示，不是现成 ERP 产品的功能或价格承诺。',
       '模块、组织层级、库存与费用口径、存量数据质量需共同确认；第三方接口需有合法授权、可用说明和联调条件。',
       '专业财务核算、税务申报和第三方软件授权不默认包含，相关接口另行评估。',
     ],
@@ -269,19 +261,14 @@ export const solutions: Solution[] = [
     evidence: {
       status: evidenceStatus.concept,
       summary: '示例单据仅演示流转过程，未连接企业 ERP 或 OA 系统。',
-      sources: [
-        'src/data/solutions.ts',
-        'src/components/reisun/SystemPreview.astro',
-        'src/components/reisun/SolutionArchitecture.astro',
-      ],
+      sources: ['src/data/solutions.ts', 'src/components/corporate/Demo.astro', 'src/components/corporate/Flow.astro'],
       pending: ['实际业务规则与授权材料', '可公开的后端实现及权限验证记录', '迁移、同步与对账的验收范围'],
     },
-    previewCaption: '演示界面用于呈现业务待办、单据和协同工作台结构，不包含真实企业经营数据。',
   },
   {
     id: 'contract',
     title: '合同管理与审批方案',
-    summary: '规划合同台账、文件版本与审批关联，让履约事项有明确责任人。',
+    summary: '保留每次审批的文件版本，签署后按责任人跟进交付与付款。',
     variant: 'contract',
     icon: 'tabler:file-description',
     audience: '需要规范合同审批、版本归档和履约跟进的业务、法务与管理团队。',
@@ -304,7 +291,7 @@ export const solutions: Solution[] = [
     ],
     architecture: {
       title: '一份台账，贯穿合同全流程',
-      description: '拟以合同记录关联文件版本、流程实例与履约事项；审批绑定明确版本，签章和财务作为独立的可选集成边界。',
+      description: '以合同记录关联文件版本、流程实例与履约事项；审批绑定明确版本，签章和财务作为独立的可选集成边界。',
       layers: [
         { title: '角色工作台', description: '按职责协作', items: ['业务发起', '法务审阅', '审批处理', '履约跟进'] },
         {
@@ -331,24 +318,24 @@ export const solutions: Solution[] = [
         description: '把交付、收付款、到期等事项纳入台账，明确负责人、计划时间与处理记录。',
       },
       {
-        title: '协作开放，访问保持克制',
+        title: '按职责限制文件访问',
         description: '按部门、角色与合同范围划分访问权限，敏感附件与导出操作单独定义边界。',
       },
     ],
     modules: [
       {
         title: '合同台账与文件版本',
-        description: '拟将合同元数据与文件分开管理，保留版本快照、变更说明和访问范围。',
+        description: '将合同元数据与文件分开管理，保留版本快照、变更说明和访问范围。',
         features: ['合同分类、编号与相对方', '金额、期限与关联业务', '附件版本、变更说明和归档'],
       },
       {
         title: '审批流与审阅记录',
-        description: '拟绑定审批实例与文本版本，定义改版、退回和重新提交后的权限与状态。',
+        description: '绑定审批实例与文本版本，定义改版、退回和重新提交后的权限与状态。',
         features: ['按类型与金额配置流程', '审阅意见、退回与重新提交', '审批版本关联和操作留痕'],
       },
       {
         title: '履约与提醒',
-        description: '拟将交付、付款和到期事项关联到责任角色，区分提醒发送与实际处理结果。',
+        description: '将交付、付款和到期事项关联到责任角色，区分提醒发送与实际处理结果。',
         features: ['交付与收付款计划', '到期、续签和事项提醒', '履约记录、检索与报表'],
       },
     ],
@@ -368,14 +355,14 @@ export const solutions: Solution[] = [
       '约定场景的验收记录、部署步骤与归档维护文档',
     ],
     boundaries: [
-      '页面为合同管理方案演示，不提供法律意见，也不替代专业合同审查。',
+      '软件不提供法律意见，也不替代专业合同审查。',
       '电子签章、实名认证与证据保全不默认包含；需单独确认服务商、主体授权、接口与相关要求，不承诺法律效力。',
       '提醒渠道、文件存储周期、历史资料迁移和第三方服务费用按项目范围确认。',
     ],
     technologies: ['Java / Spring Boot', 'Vue', '关系型数据库', '文件存储', '工作流引擎（按需）'],
     serviceIds: ['enterprise-management', 'java-enterprise', 'data-integration'],
     preparation: [
-      '脱敏合同模板、合同类别、编号与金额口径；不要通过演示表单上传真实合同或相对方资料。',
+      '脱敏合同模板、合同类别、编号与金额口径；请勿提交真实合同或相对方资料。',
       '审阅、审批与代理授权矩阵；版本变更、退回、撤回和重新审批的制度要求。',
       '履约事项、提醒渠道、责任岗位、文件保留期与下载导出权限要求。',
       '如需签章或财务对接，准备服务商接口资料、主体授权与联调条件，单独确认费用和验收范围。',
@@ -385,23 +372,18 @@ export const solutions: Solution[] = [
     evidence: {
       status: evidenceStatus.concept,
       summary: '示例文件仅用于演示版本和审批的关系，不含电子签章、实名认证或法律审查。',
-      sources: [
-        'src/data/solutions.ts',
-        'src/components/reisun/SystemPreview.astro',
-        'src/components/reisun/SolutionArchitecture.astro',
-      ],
+      sources: ['src/data/solutions.ts', 'src/components/corporate/Demo.astro', 'src/components/corporate/Flow.astro'],
       pending: [
         '合同规则、授权制度与资料公开许可',
         '流程及文件访问控制的实际实现证据',
         '签章、通知和财务服务的接入条件',
       ],
     },
-    previewCaption: '演示界面中的合同名称、金额与审批状态均为示意，不包含真实合同或签署记录。',
   },
   {
     id: 'mobile',
     title: '小程序与互联网平台方案',
-    summary: '以预约、申请或查询为起点，规划移动入口与后台受理的状态闭环。',
+    summary: '小程序和门店后台共用排班，顾客选时段，店员处理预约和改期。',
     variant: 'mobile',
     icon: 'tabler:device-mobile',
     audience: '需要预约服务、会员运营、订单管理或移动业务入口的产品与运营团队。',
@@ -423,9 +405,9 @@ export const solutions: Solution[] = [
       },
     ],
     architecture: {
-      title: '用户侧与运营侧，共用业务闭环',
+      title: '预约与排班共用一份记录',
       description:
-        '拟让移动入口和后台通过统一业务接口处理同一记录；容量、权限与重复提交由服务端校验，平台能力按授权逐项评估。',
+        '让移动入口和后台通过统一业务接口处理同一记录；容量、权限与重复提交由服务端校验，平台能力按授权逐项评估。',
       layers: [
         { title: '用户入口', description: '适配使用场景', items: ['微信小程序', '移动 H5', '服务与进度查询'] },
         {
@@ -433,7 +415,7 @@ export const solutions: Solution[] = [
           description: '保持状态一致',
           items: ['用户与权限', '预约 / 订单', '内容与服务', '通知规则'],
         },
-        { title: '运营后台', description: '承接真实处理', items: ['内容维护', '申请受理', '履约跟进', '运营查询'] },
+        { title: '运营后台', description: '安排接待与跟进', items: ['内容维护', '申请受理', '履约跟进', '运营查询'] },
         {
           title: '数据与平台',
           description: '按需接入能力',
@@ -444,7 +426,7 @@ export const solutions: Solution[] = [
     },
     advantages: [
       {
-        title: '先把核心任务做顺畅',
+        title: '优先支持预约和查询',
         description: '以预约、购买、申请等核心任务组织导航与表单，让用户知道当前状态和下一步。',
       },
       {
@@ -452,24 +434,24 @@ export const solutions: Solution[] = [
         description: '把用户提交与运营受理、处理和完成状态关联，减少“提交成功但无人处理”的断点。',
       },
       {
-        title: '把发布条件前置确认',
+        title: '提前核对平台资质',
         description: '在设计阶段确认平台能力、主体资质和授权要求，区分源码交付、平台审核和实际运营。',
       },
     ],
     modules: [
       {
         title: '移动端服务入口',
-        description: '拟围绕服务选择、提交确认与记录查询组织页面，覆盖无可用时段和网络失败提示。',
+        description: '围绕服务选择、提交确认与记录查询组织页面，覆盖无可用时段和网络失败提示。',
         features: ['服务展示、内容与搜索', '预约、下单或业务申请', '个人中心、进度与记录查询'],
       },
       {
         title: '业务接口与平台能力',
-        description: '拟在服务端校验容量、权限和状态，设计重复提交、改期与取消的处理规则。',
+        description: '在服务端校验容量、权限和状态，设计重复提交、改期与取消的处理规则。',
         features: ['登录授权与访问控制', '提交校验、状态与防重复处理', '订阅消息与支付能力评估'],
       },
       {
         title: '运营与管理后台',
-        description: '拟以岗位工作台承接受理、排期与服务跟进，仅开放业务必需的个人资料。',
+        description: '以岗位工作台承接受理、排期与服务跟进，仅开放业务必需的个人资料。',
         features: ['服务与内容维护', '订单、预约和申请处理', '角色权限、运营查询与导出'],
       },
     ],
@@ -492,7 +474,6 @@ export const solutions: Solution[] = [
       '约定场景的联调记录、发布资料清单与运营维护文档',
     ],
     boundaries: [
-      '页面为小程序与平台概念演示，不是真实可交易应用，不接收订单或支付。',
       '登录、订阅消息、支付等仅为可选集成项；主体认证、类目资质、隐私要求和审核条件需按项目与平台要求确认。',
       '短信、支付、云资源和第三方服务费用另行确认，不承诺用户增长、审核时效或经营收益。',
     ],
@@ -509,17 +490,12 @@ export const solutions: Solution[] = [
     evidence: {
       status: evidenceStatus.concept,
       summary: '这里展示的是网页原型，未发布小程序，也未接入真实登录、订单或支付服务。',
-      sources: [
-        'src/data/solutions.ts',
-        'src/components/reisun/SystemPreview.astro',
-        'src/components/reisun/SolutionArchitecture.astro',
-      ],
+      sources: ['src/data/solutions.ts', 'src/components/corporate/Demo.astro', 'src/components/corporate/Flow.astro'],
       pending: [
         '实际小程序及 Java 接口的实现与联调证据',
         '发布主体、类目及平台能力授权',
         '个人信息范围、运营规则与发布验收条件',
       ],
     },
-    previewCaption: '演示界面用于说明用户入口、服务卡片与业务进度，不连接真实账号、订单或支付能力。',
   },
 ];

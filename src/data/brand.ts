@@ -6,7 +6,7 @@
  */
 import { METADATA, SITE } from 'astrowind:config';
 
-export const publicWechat = 'TBHGS2020';
+export const publicContact = { wechat: 'TBHGS2020', email: '958070007@qq.com' } as const;
 
 export type ContactField = 'phone' | 'email' | 'wechat' | 'wechatQrCode';
 export type BrandProfileField = 'legalName' | 'location' | 'icpNumber' | 'github';
@@ -33,7 +33,7 @@ export const brand: BrandData = {
   name: SITE.name || null,
   domain: SITE.site || null,
   positioning: '软件开发与技术服务',
-  tagline: '让技术真正服务业务。',
+  tagline: '工业数据采集与企业软件开发',
   description: METADATA.description || null,
   legalName: null,
   location: null,
@@ -44,10 +44,9 @@ export const brand: BrandData = {
     configured: true,
     confirmed: { phone: false, email: true, wechat: true, wechatQrCode: true },
     phone: null,
-    email: '958070007@qq.com',
-    wechat: publicWechat,
+    ...publicContact,
     wechatQrCode: '/images/wechat-contact-qr.png',
-    notice: '请通过下方微信或邮箱交流开发需求。',
+    notice: '微信适合简述需求，点位表和接口文档可通过邮件发送。',
   },
 };
 

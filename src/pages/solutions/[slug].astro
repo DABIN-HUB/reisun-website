@@ -2,17 +2,14 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
-import { Image } from 'astro:assets';
-import gateway from '~/assets/commercial/iot.webp';
-import erp from '~/assets/commercial/enterprise.webp';
-import integration from '~/assets/commercial/integration.webp';
+import Demo from '~/components/corporate/Demo.astro';
 import Flow from '~/components/corporate/Flow.astro';
-import CaseVisual from '~/components/corporate/CaseVisual.astro';
+
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { solutions, type Solution } from '~/data/solutions';
 import { services } from '~/data/services';
 import { cases } from '~/data/cases';
-import { evidenceLabels } from '~/data/evidence';
+
 import { findPostsBySlugs, isBlogEnabled, isBlogPostRouteEnabled } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
 
@@ -29,15 +26,8 @@ const relatedSolutions = solutions.filter((item) => item.id !== solution.id);
 const metadata = {
   robots: { index: true },
   title: `${solution.title}｜概念架构与定制交付准备`,
-  description: `${solution.summary}查看适用场景、功能模块、按项目约定的交付与前置资料。本页为静态概念演示，不代表后端已实现、现场接入已验证或客户交付。`,
+  description: `${solution.summary}查看适用场景、功能模块、按项目约定的交付与前置资料。通过交互演示了解系统如何处理业务。`,
 };
-const sections = [
-  ['problems', '使用场景'],
-  ['architecture', '方案架构'],
-  ['capabilities', '功能模块'],
-  ['preview', '界面演示'],
-  ['delivery', '交付清单'],
-];
 ---
 
 <Layout metadata={metadata}>
@@ -48,50 +38,27 @@ const sections = [
       ><span aria-current="page">{solution.title}</span>
     </nav>
     <header class="corp-width corp-intro solution-opening">
-      <div>
-        <p class="corp-label">概念方案</p><h1>{solution.title}</h1><p>{solution.introduction}</p>
-        <a href="/contact" class="corp-button">咨询方案 ↗</a>
-      </div>
-      <Image
-        src={solution.variant === 'industrial' ? gateway : solution.variant === 'enterprise' ? erp : integration}
-        alt=""
-        widths={[260, 420, 740]}
-        sizes="(max-width:640px) 210px, 380px"
-        loading="eager"
-      />
+      <div><h1>{solution.title}</h1><p>{solution.introduction}</p></div>
+      <a href="/contact" class="corp-button">咨询方案</a>
     </header>
     <div class="corp-width solution-detail">
+      <div id="preview"><Demo variant={solution.variant} /></div>
       <nav class="corp-nav" aria-label="方案内容导航">
+        <a class="corp-link" href="#problems">使用场景</a><a class="corp-link" href="#capabilities">功能模块</a><a
+          class="corp-link"
+          href="#architecture">技术架构</a
+        ><a class="corp-link" href="#delivery">交付清单</a>
         {
-          sections.map(([id, label]) => (
-            <a class="corp-link" href={`#${id}`}>
-              {label}
+          relatedCases.map((item) => (
+            <a class="corp-link" href={`/cases/${item.id}`}>
+              查看项目案例
             </a>
           ))
         }
       </nav>
-      <section id="architecture" aria-labelledby="architecture-title" class="architecture">
-        <h2 id="architecture-title">{solution.architecture.title}</h2><p>{solution.architecture.description}</p>
-        <Flow {solution} />
-        <dl class="corp-grid2 corp-facts architecture-details">
-          {
-            solution.architecture.layers.map((layer) => (
-              <div>
-                <>
-                  <dt>{layer.title}</dt>
-                  <dd>
-                    {layer.description}：{layer.items.join('、')}。
-                  </dd>
-                </>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="corp-note">贯穿各环节：{solution.architecture.crossCutting.join('、')}。</p>
-      </section>
       <section class="corp-chapter" id="problems">
         <h2 id="problems-title">使用场景</h2><div>
-          <p>{solution.audience}</p><p><strong>第一步：</strong>{solution.startingPoint}</p>
+          <p>{solution.audience}</p><p><strong>建议从这里开始：</strong>{solution.startingPoint}</p>
           <dl class="corp-rows corp-facts">
             {
               solution.problems.map((item) => (
@@ -129,7 +96,7 @@ const sections = [
             候选技术：{solution.technologies.join('、')}。最终选型按环境、数据规模、授权及维护条件确认。
           </p>
           <details>
-            <summary>设计目标与实施路径</summary>
+            <summary>开发步骤与设计目标</summary>
             {
               [
                 { id: 'advantages-title', title: '设计目标', items: solution.advantages },
@@ -151,19 +118,27 @@ const sections = [
           </details>
         </div>
       </section>
-      <section class="corp-chapter" id="preview">
-        <h2 id="preview-title">界面演示</h2><div>
-          <figure class="corp-stage">
-            <CaseVisual variant={solution.variant} /><figcaption>{solution.previewCaption}</figcaption>
-          </figure>
-          <p class="preview-note">
+
+      <section id="architecture" aria-labelledby="architecture-title" class="architecture">
+        <h2 id="architecture-title">{solution.architecture.title}</h2><p>{solution.architecture.description}</p>
+        <Flow variant={solution.variant} />
+        <p>各环节需考虑：{solution.architecture.crossCutting.join('、')}。</p>
+        <details>
+          <summary>各层功能与接口</summary><dl class="corp-grid2 corp-facts">
             {
-              solution.evidence
-                ? `${evidenceLabels[solution.evidence.status]}：${solution.evidence.summary}`
-                : '界面及数据仅作说明，不连接业务系统，不代表已实施或部署。'
+              solution.architecture.layers.map((layer) => (
+                <div>
+                  <>
+                    <dt>{layer.title}</dt>
+                    <dd>
+                      {layer.description}：{layer.items.join('、')}。
+                    </dd>
+                  </>
+                </div>
+              ))
             }
-          </p>
-        </div>
+          </dl>
+        </details>
       </section>
       <section class="corp-chapter" id="delivery">
         <h2 id="delivery-title">交付清单</h2><div class="corp-grid2">
@@ -171,7 +146,7 @@ const sections = [
             <h3>按项目约定交付</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
           </div>
           <div>
-            <h3 id="scope-title">需要准备的资料</h3><ul class="corp-list">
+            <h3 id="scope-title">实施限制与可选服务</h3><ul class="corp-list">
               {solution.boundaries.map((item) => <li>{item}</li>)}
             </ul>
           </div>
@@ -179,7 +154,7 @@ const sections = [
             Boolean(solution.preparation?.length) && (
               <div class="solution-preparation">
                 <>
-                  <h3>启动前需要的资料</h3>
+                  <h3>启动前请准备</h3>
                   <ul class="corp-list">
                     {solution.preparation?.map((item) => (
                       <li>{item}</li>
@@ -254,70 +229,43 @@ const sections = [
 </Layout>
 
 <style>
+  .solution-opening {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .solution-opening .corp-button {
+    flex: none;
+  }
+  .solution-detail .corp-nav {
+    margin-top: 20px;
+    border-bottom: 0;
+  }
   .architecture {
-    padding-block: clamp(22px, 4vw, 48px);
+    padding-block: clamp(24px, 3vw, 40px);
+    border-top: 1px solid var(--corp-line);
   }
   .architecture :global(.corp-flow) {
-    margin-block: 14px;
-  }
-  .architecture-details {
-    margin-block: 14px;
+    margin-block: 18px;
   }
   .corp-rows {
     gap: 0;
-    margin-top: 12px;
+    margin-top: 14px;
   }
   .modules {
-    margin-bottom: 14px;
+    margin-bottom: 20px;
   }
-  .modules > article {
-    border-bottom: 1px solid var(--corp-line);
-    padding-bottom: 12px;
-  }
-  .modules ul {
-    margin-top: 8px;
-  }
-  .preview-note {
+  h3 + ul {
     margin-top: 8px;
   }
   .solution-preparation {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
   }
-  details {
-    margin-top: 12px;
-  }
-  summary {
-    min-height: 44px;
-    align-content: center;
-    color: var(--corp-blue);
-    cursor: pointer;
-  }
-  .solution-opening {
-    display: grid;
-    grid-template-columns: 1.75fr 1fr;
-    gap: 16px;
-    align-items: center;
-    background: linear-gradient(112deg, #fff 36%, #edf5ff);
-    border-radius: 24px;
-    margin-block: 20px;
-    padding: 25px;
-  }
-  .solution-opening a {
-    margin-top: 20px;
-    border-radius: 32px;
-  }
-  .solution-opening img {
-    max-height: 275px;
-    width: 100%;
-    object-fit: contain;
-  }
-  @media (max-width: 700px) {
-    .solution-opening {
-      grid-template-columns: 1fr;
-      padding: 16px;
-    }
-    .solution-opening img {
-      max-height: 150px;
-    }
+  details,
+  details dl,
+  details h3 {
+    margin-top: 14px;
   }
 </style>

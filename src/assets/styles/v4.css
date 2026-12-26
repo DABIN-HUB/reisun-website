@@ -1,9 +1,9 @@
 :root {
-  --v4-ink: #101828;
-  --v4-muted: #475467;
+  --v4-ink: #1d1d1f;
+  --v4-muted: #60646c;
   --v4-action: #0057df;
   --v4-action-hover: #0047b8;
-  --v4-cloud: #f5f7fb;
+  --v4-cloud: #f5f7fa;
   --v4-rule: #dde4ee;
   --v4-width: 78rem;
   --v4-reading: 45rem;
@@ -84,5 +84,25 @@ html body {
   .v4-button {
     transition: none;
     transform: none;
+  }
+}
+#main-content :where(h1, h2, h3) {
+  text-wrap: balance;
+  line-break: strict;
+}
+#main-content :where(p, li) {
+  text-wrap: pretty;
+  line-break: strict;
+}
+.stellar :where(table, output, select, .card-price, .matrix-price) {
+  font-variant-numeric: tabular-nums;
+}
+.stellar :where(.v4-body, .v4-lead) {
+  line-height: 1.75;
+  max-width: 52rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
   }
 }

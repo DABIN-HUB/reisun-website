@@ -37,7 +37,7 @@ const remaining = featured ? posts.slice(1) : posts;
 <Frame>
   <slot name="breadcrumbs" />
   <header class="corp-width corp-intro">
-    <p class="corp-label">{category ? '文章分类' : tag ? '技术话题' : '知识与实践'}</p><h1>{title}</h1><p>
+    <p class="corp-label">{category ? '文章分类' : tag ? '技术话题' : '开发笔记'}</p><h1>{title}</h1><p>
       {description}
     </p>
   </header>
@@ -115,7 +115,7 @@ const remaining = featured ? posts.slice(1) : posts;
         {remaining.length > 0 ? <List posts={remaining} /> : !featured && <p class="corp-note">此处暂无文章。</p>}
         <Pagination {prevUrl} {nextUrl} {currentPage} {lastPage} />
       </section>
-      <p class="archive-note">文章交流技术方法和设计建议，示例不是完整的投产实现，也不代表客户交付或性能承诺。</p>
+      <p class="archive-note">文中的代码用于说明技术思路。部署前请按实际环境检查配置、权限与依赖。</p>
     </div>
   </div>
 </Frame>

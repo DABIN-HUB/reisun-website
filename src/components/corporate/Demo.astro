@@ -1,0 +1,79 @@
+---
+import type { CaseVariant } from '~/data/cases';
+import { caseDemoNotice } from '~/data/cases';
+import LineDemo from './LineDemo.astro';
+import PurchaseDemo from './PurchaseDemo.astro';
+import ContractDemo from './ContractDemo.astro';
+import ScheduleDemo from './ScheduleDemo.astro';
+interface Props {
+  variant: CaseVariant;
+}
+const { variant } = Astro.props;
+const views = {
+  industrial: {
+    title: '产线监控工作台',
+    component: LineDemo,
+    note: '只读示例，不连接设备。停机时仍能采样，断线后只保留最后一次有效读数。',
+  },
+  enterprise: {
+    title: '采购收货与库存',
+    component: PurchaseDemo,
+    note: '按实收数量入库，待收部分不计入库存。此处不包含退货、调拨和成本核算。',
+  },
+  contract: {
+    title: '审批文件与履约计划',
+    component: ContractDemo,
+    note: '文件仅展示审批时的条款摘录。旧版计划不生效，审批通过不等于已经签署。',
+  },
+  mobile: {
+    title: '门店排班与预约',
+    component: ScheduleDemo,
+    note: '每个时段展示一笔预约的处理进度。切换时段不会占用名额或发送通知。',
+  },
+};
+const { title, component: View, note } = views[variant];
+---
+
+<section id="demo" data-demo={variant} aria-labelledby="preview-title">
+  <header class="corp-spread"><h2 id="preview-title">{title}</h2><p>{caseDemoNotice}</p></header>
+  <View />
+  <p class="demo-note">{note}</p>
+</section>
+<style>
+  #demo {
+    padding: clamp(14px, 3vw, 36px);
+    background: white;
+    box-shadow: 0 6px 24px #15284708;
+    border: 1px solid var(--corp-line);
+    border-radius: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  header {
+    gap: 4px 16px;
+    margin-bottom: 18px;
+  }
+  header h2 {
+    font-size: clamp(21px, 2vw, 28px);
+  }
+  header p,
+  .demo-note {
+    font-size: 14px;
+    margin: 0;
+  }
+  #demo .demo-note {
+    margin-top: 20px;
+    border-top: 1px solid var(--corp-line);
+    padding-top: 12px;
+  }
+  #demo :global(.demo-options) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    #demo :global(.demo-choice) {
+      flex: 0 1 160px;
+    }
+  }
+</style>

@@ -1,171 +1,92 @@
 ---
-const samples = [
-  { label: '上料机', unit: '件 / 分', readings: [24, 26, 25, 26, 26, 24, 25, 26], event: '08:15 · 完成换料' },
-  {
-    label: '加工中心',
-    unit: '°C',
-    readings: [48, 49, 52, 57, 61, 66, 72, 78],
-    event: '08:35 · 温度超过 75°C，请检查冷却回路',
-  },
-  { label: '检测工位', unit: '%', readings: [99, 99, 98, 98, 99, 100, 99, 100], event: '08:20 · 抽检完成' },
-];
+import Choice from './DemoChoice.astro';
+import Trend from './Trend.astro';
+import { stations, sampleTime } from '~/data/demos';
 ---
 
-<section class="line-demo" aria-label="产线监控工作台">
-  <div class="line-heading"><h2>产线监控工作台</h2><span>模拟数据 · 08:00 – 08:35</span></div>
-  <div class="instruments">
-    {
-      samples.map(({ label, unit, readings, event }, index) => {
-        const min = Math.min(...readings) - 1;
-        const max = Math.max(...readings) + 1;
-        const points = readings.map((value, i) => [10 + i * 60, 112 - (100 * (value - min)) / (max - min)]);
-        return (
-          <div class="sample">
-            <input type="radio" name="station" aria-label={label} id={'station-' + index} checked={index === 1} />
-            <label for={'station-' + index}>{label}</label>
-            <div class="reading">
-              <div>
-                <span>
-                  {label} · {index === 1 ? '温度告警' : '运行中'}
-                </span>
-                <>
-                  <p>
-                    <strong>{readings.at(-1)}</strong> {unit}
-                  </p>
-                  <p>{event}</p>
-                </>
-              </div>
-              <figure>
-                <>
-                  <svg
-                    viewBox="0 0 440 124"
-                    role="img"
-                    aria-label={label + ' 趋势，每五分钟读数 ' + readings.join('、') + unit}
-                  >
-                    {[12, 62, 112].map((y) => (
-                      <path d={'M10 ' + y + 'h420'} stroke="#e1e9f6" />
-                    ))}
-                    <polyline
-                      points={points.map((pair) => pair.join(',')).join(' ')}
-                      stroke="currentColor"
-                      stroke-width="3"
-                      fill="none"
-                    />
-                    {points.map(([x, y]) => (
-                      <circle cx={x} cy={y} r="5" fill="currentColor" />
-                    ))}
-                  </svg>
-                  <figcaption>
-                    08:00 <span>每 5 分钟采样</span>08:35
-                  </figcaption>
-                </>
-              </figure>
-              <details>
-                <summary>查看采样记录</summary>
-                <dl>
-                  {readings.map((value, i) => (
-                    <div>
-                      <dt>08:{String(i * 5).padStart(2, '0')}</dt>
-                      <dd>
-                        {value} {unit}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
+<div class="demo-options" role="group" aria-label="切换工位">
+  {
+    stations.map((station, i) => {
+      const { label, metric, unit, readings, status, event } = station;
+      const offline = status === '断线';
+      const time = sampleTime(readings.length - 1);
+      return (
+        <Choice name="station" id={`station-${i}`} label={label} selected={i === 1}>
+          <div class="reading">
+            <div>
+              <h3>
+                {label} · {offline ? '已断线' : `已连接，${status}`}
+              </h3>
+              <p>
+                {metric} · {offline ? '断线前采样' : '最近采样'} <time>{time}</time>
+              </p>
+              <p class="meter">
+                <strong>{offline ? '-' : readings.at(-1)}</strong> {offline ? `上次 ${readings.at(-1)} ${unit}` : unit}
+              </p>
+              <p class:list={['event', { warning: i !== 0 }]}>
+                {i === 0 ? '无告警' : '告警'}：{event}
+              </p>
             </div>
+            <Trend {station} />
           </div>
-        );
-      })
-    }
-  </div>
-</section>
+          <details>
+            <summary>查看采样记录</summary>
+            <dl>
+              {readings.map((value, n) => (
+                <div>
+                  <dt>{sampleTime(n)}</dt>
+                  <dd>
+                    {value} {unit}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </Choice>
+      );
+    })
+  }
+</div>
 <style>
-  .line-demo {
-    padding: clamp(14px, 3vw, 38px);
-    background: linear-gradient(130deg, #eef5ff, #f8faff);
-    border-radius: 24px;
-    margin: 0 0 28px;
-  }
-  .line-heading,
-  figcaption,
-  dl div {
-    display: flex;
-    gap: 8px;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .line-heading span,
-  figcaption {
-    font-size: 13px;
-    color: var(--corp-muted);
-  }
-  .instruments {
-    margin-top: 22px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .sample {
-    display: contents;
-  }
-  input {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  label,
-  summary {
-    cursor: pointer;
-    font-size: 14px;
-    line-height: 44px;
-  }
-  label {
-    padding: 0 clamp(7px, 1.5vw, 22px);
-    border-radius: 30px;
-  }
-  input:checked + label {
-    color: white;
-    background: var(--corp-blue);
-  }
-  input:focus-visible + label {
-    outline: 3px solid #254bb9;
-    outline-offset: 2px;
-  }
   .reading {
-    display: none;
-    order: 2;
-    width: 100%;
-    background: white;
-    border-radius: 16px;
-    padding: clamp(14px, 2vw, 32px);
-    gap: 14px;
-    align-items: center;
-    grid-template-columns: 1fr 1.6fr;
-    margin-top: 8px;
-  }
-  input:checked ~ .reading {
     display: grid;
+    gap: 18px 6%;
+    align-items: center;
+  }
+  .reading .meter {
+    margin: 8px 0;
+    color: var(--corp-ink);
   }
   strong {
-    font-size: 38px;
+    font-size: clamp(36px, 4vw, 52px);
+    line-height: 1.25;
+    font-weight: 600;
   }
-  svg {
-    color: var(--corp-blue);
-    width: 100%;
+  .reading .event {
+    font-size: 15px;
+    color: #126249;
+  }
+  .reading .warning {
+    color: #984000;
   }
   details {
-    grid-column: 1/-1;
-    border-top: 1px solid var(--corp-line);
+    margin-top: 14px;
   }
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 12px 30px;
+    grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+    gap: 6px 28px;
   }
-  @media (max-width: 640px) {
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    border-top: 1px solid var(--corp-line);
+    padding-top: 6px;
+  }
+  @media (min-width: 720px) {
     .reading {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     }
   }
 </style>

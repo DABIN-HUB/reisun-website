@@ -19,7 +19,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
   <AncillaryFrame>
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
-      <p class="v4-lead">用同一币种比较订阅月费、周期总额和两档差价。点数或其他额外费用另计。</p>
+      <p class="v4-lead">订阅和每月额外支出按月累加。单次购买的点数包填入一次性费用，只计一次。</p>
     </header>
     <stellar-cost>
       <form class="cost-grid" hidden novalidate>
@@ -31,7 +31,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
                 ><option value="">手动输入</option>{
                   monthly.map((item) => (
                     <option value={item.priceMinor}>
-                      {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)} 元／月）
+                      {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)}／月）
                     </option>
                   ))
                 }</select
@@ -57,7 +57,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
               /></label
             >
             <label
-              >一次性费用（元，可空）<input
+              >一次性费用（如点数包，元）<input
                 class="v4-control"
                 name="once"
                 type="text"
