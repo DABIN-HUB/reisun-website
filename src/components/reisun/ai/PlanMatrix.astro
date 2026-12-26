@@ -48,7 +48,7 @@ const rows = [
     <legend class="sr-only">选择两个套餐</legend>
     <label
       ><span class="sr-only">第一档</span><select class="v4-control" aria-controls="plan-matrix-table" data-left
-        >{plans.map((p) => <option value={p.id}>{p.label}</option>)}</select
+        >{plans.map((p) => <option value={p.id}>{p.label.replace('ChatGPT ', '')}</option>)}</select
       ></label
     >
     <label
@@ -56,7 +56,7 @@ const rows = [
         >{
           plans.map((p) => (
             <option value={p.id} selected={p.id === 'plus'}>
-              {p.label}
+              {p.label.replace('ChatGPT ', '')}
             </option>
           ))
         }</select
@@ -89,7 +89,7 @@ const rows = [
       >
       <tbody>
         <tr>
-          <th scope="row">月费与地区</th>
+          <th scope="row">月费<br />地区</th>
           {
             plans.map((p, i) => {
               const { item, multiple } = selected[i];
@@ -121,7 +121,8 @@ const rows = [
                   {item ? (
                     <>
                       <span data-live-sales>
-                        {item.delivery}。{item.condition}
+                        <strong class="delivery">{item.delivery}</strong>
+                        {item.condition}
                       </span>
                     </>
                   ) : (
@@ -206,6 +207,16 @@ const rows = [
 </script>
 
 <style>
+  .delivery {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  @media (max-width: 360px) {
+    .matrix-scroll td {
+      line-height: 1.55;
+    }
+  }
   [data-matrix-controls][inert] {
     visibility: hidden;
   }
@@ -325,7 +336,7 @@ const rows = [
       font-size: 13px;
     }
     .matrix-scroll .matrix-price {
-      font-size: clamp(14px, 4vw, 18px);
+      font-size: clamp(13px, 4vw, 18px);
       white-space: nowrap;
     }
 

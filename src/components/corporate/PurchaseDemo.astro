@@ -12,14 +12,17 @@ import { purchases } from '~/data/demos';
             <h3>
               {material}采购单 · {code}
             </h3>
-            <dl class="quantities">
-              {['订购', '实收', '待收'].map((label, j) => (
-                <div>
-                  <dt>{label}（件）</dt>
-                  <dd>{[ordered, received, waiting][j]}</dd>
-                </div>
-              ))}
-            </dl>
+            <>
+              <p class="receipt-state">{received === ordered ? '已收齐' : received ? '分批到货' : '待到货'}</p>
+              <dl class="quantities">
+                {['订购', '实收', '待收'].map((label, j) => (
+                  <div>
+                    <dt>{label}（件）</dt>
+                    <dd>{[ordered, received, waiting][j]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
             <progress value={received} max={ordered} aria-label="已收货比例" />
             <p>
               {receipts.length
@@ -85,6 +88,15 @@ import { purchases } from '~/data/demos';
   }
 </div>
 <style>
+  .ledger .receipt-state {
+    color: #006958;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .ledger {
+    font-variant-numeric: tabular-nums;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
@@ -129,7 +141,7 @@ import { purchases } from '~/data/demos';
   }
   progress {
     width: 100%;
-    height: 12px;
+    height: 7px;
     accent-color: var(--corp-blue);
     margin-bottom: 12px;
   }

@@ -24,7 +24,7 @@
       "points": null,
       "delivery": "iOS 渠道",
       "eligibility": "standard",
-      "condition": "美国区渠道；账号须符合店铺商品所列覆盖条件。",
+      "condition": "美国区 iOS 渠道。已有订阅的账号，请先在店铺核对能否提前续费及剩余天数处理方式。",
       "priceMinor": 13780,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-03"]
@@ -76,7 +76,7 @@
       "points": null,
       "delivery": "iOS 渠道",
       "eligibility": "standard",
-      "condition": "美国区渠道；账号须符合店铺商品所列覆盖条件。",
+      "condition": "美国区 iOS 渠道。已有订阅的账号，请先在店铺核对能否提前续费及剩余天数处理方式。",
       "priceMinor": 66780,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-28"]

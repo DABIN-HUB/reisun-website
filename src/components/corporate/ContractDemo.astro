@@ -14,7 +14,19 @@ import { versions } from '~/data/demos';
               <h3>设备采购合同-{version}.pdf</h3>
             </>
             <p>RS-DEMO-001</p>
-            <blockquote>付款条款摘录：{clause}</blockquote>
+            <blockquote>
+              付款条款摘录：
+              {i > 0 && clause.includes('7 日内') ? (
+                <>
+                  {' '}
+                  {clause.split('7 日内')[0]}
+                  <mark>7 日内</mark>
+                  {clause.split('7 日内')[1]}
+                </>
+              ) : (
+                clause
+              )}
+            </blockquote>
             {i > 0 && (
               <div class="revision">
                 <small>上一版 · {versions[i - 1].version}</small>
@@ -47,6 +59,34 @@ import { versions } from '~/data/demos';
   }
 </div>
 <style>
+  .paper mark {
+    background: #ffedb8;
+    color: #543916;
+    padding: 2px 3px;
+  }
+
+  .record ol li {
+    position: relative;
+    padding: 6px 0 6px 20px;
+  }
+  .record ol li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1em;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #986934;
+    border-radius: 50%;
+  }
+  .record ol li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: calc(1em + 8px);
+    height: calc(100% - 2px);
+    border-left: 1px solid #c3ab90;
+  }
   .record {
     display: grid;
     gap: 24px 6%;
@@ -83,20 +123,6 @@ import { versions } from '~/data/demos';
     padding-block: 8px;
     display: grid;
     gap: 6px;
-  }
-  li {
-    position: relative;
-    padding-left: 22px;
-  }
-  li:before {
-    position: absolute;
-    left: 0;
-    top: 0.58em;
-    content: '';
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--corp-blue);
   }
   @media (min-width: 720px) {
     .record {

@@ -53,7 +53,7 @@ const { fields, count } = Astro.props;
     <output aria-live="polite" aria-atomic="true">{count} 款商品</output>
     <label
       ><span>按总价排序</span><select name="sort"
-        ><option value="">默认顺序</option>{
+        ><option value="">{fields.find((field) => field.name === 'sort')?.prompt}</option>{
           fields
             .find((field) => field.name === 'sort')
             ?.options.map(({ value, label }) => <option {value}>{label}</option>)

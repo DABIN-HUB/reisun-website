@@ -23,10 +23,6 @@ const metadata = {
         {
           cases.map((item, index) => (
             <article class="case-card" data-case-category={item.category} aria-labelledby={`case-${item.id}-title`}>
-              <a href={`/cases/${item.id}`} class="case-cover" aria-label={`查看${item.title}演示案例详情`}>
-                <CaseVisual variant={item.variant} compact priority={index === 0} />
-              </a>
-
               <h3 id={`case-${item.id}-title`}>
                 <a class="corp-link" href={`/cases/${item.id}`}>
                   {item.title}
@@ -34,6 +30,17 @@ const metadata = {
               </h3>
               <>
                 <p>{item.summary}</p>
+                <a
+                  href={`/cases/${item.id}`}
+                  class="case-cover"
+                  data-variant={item.variant}
+                  aria-label={`查看${item.title}演示案例详情`}
+                >
+                  <CaseVisual variant={item.variant} compact priority={index === 0} />
+                </a>
+              </>
+
+              <>
                 <a class="corp-link" href={`/cases/${item.id}#demo`} aria-label={`操作${item.title}演示`}>
                   操作演示
                 </a>
@@ -58,10 +65,63 @@ const metadata = {
   .case-library :global(.case-filter-controls) {
     margin-top: 0;
   }
-  .case-library :global(.case-filter-buttons button[aria-pressed='true']) {
-    color: #fff;
-    background: var(--corp-blue);
-    border-color: var(--corp-blue);
+
+  .corp-intro {
+    padding-block: clamp(24px, 3vw, 42px) 18px;
+  }
+  .corp-intro p {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .case-library :global(.case-filter-buttons) {
+    border-bottom: 1px solid var(--corp-line);
+    gap: 0 clamp(12px, 2vw, 30px);
+    margin-bottom: 26px;
+  }
+  .case-library :global(.case-filter-buttons button) {
+    background: transparent;
+    color: var(--corp-muted);
+    padding: 6px 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 15px;
+  }
+  .case-library :global(.case-filter-buttons button:is(:hover, [aria-pressed='true'])) {
+    background: transparent;
+    color: var(--corp-blue);
+    border-color: currentColor;
+  }
+  .case-cover[data-variant='enterprise'] {
+    background: #edf6f3;
+  }
+  .case-cover[data-variant='contract'] {
+    background: #f7f3eb;
+  }
+  .case-cover[data-variant='mobile'] {
+    background: #f3f1fc;
+  }
+  .case-card p {
+    color: var(--corp-muted);
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .case-card:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .case-cover {
+    width: 100%;
+    flex: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case-cover {
+      transition: transform 0.22s ease;
+    }
+    .case-cover:hover {
+      transform: translateY(-3px);
+    }
   }
   .case-card {
     border-bottom: 1px solid var(--corp-line);

@@ -49,7 +49,8 @@ const { title, component: View, note } = views[variant];
     const day = parent && document.getElementById(parent.dataset.demoPanel ?? '');
     if (day instanceof HTMLInputElement) day.checked = true;
     input.checked = true;
-    input.closest('#demo')?.scrollIntoView({ block: 'start' });
+    const title = document.querySelector('main .corp-intro h1');
+    (title ?? input.closest('#demo'))?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
   document.addEventListener('astro:page-load', openRecord);
   window.addEventListener('hashchange', openRecord);
@@ -57,7 +58,8 @@ const { title, component: View, note } = views[variant];
 </script>
 <style>
   #demo {
-    scroll-margin-top: 90px;
+    /* The site already reserves the fixed header via scroll-padding. */
+    scroll-margin-top: 0;
   }
   .workspace {
     background: #f4f7fb;

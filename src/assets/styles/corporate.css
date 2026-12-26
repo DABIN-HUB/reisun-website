@@ -333,3 +333,25 @@
       border-color 0.18s;
   }
 }
+
+.corp progress {
+  appearance: none;
+  display: block;
+  border: none;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #e4ebe9;
+  color: #007864;
+  accent-color: #007864;
+}
+.corp progress::-webkit-progress-bar {
+  background: #e4ebe9;
+}
+.corp progress::-webkit-progress-value {
+  background: #007864;
+  border-radius: 5px;
+}
+.corp progress::-moz-progress-bar {
+  background: #007864;
+  border-radius: 5px;
+}

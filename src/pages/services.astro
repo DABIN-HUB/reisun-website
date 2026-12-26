@@ -2,8 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Layout from '~/layouts/PageLayout.astro';
 import Scenario from '~/components/corporate/Scenario.astro';
-import { Image } from 'astro:assets';
-import business from '~/assets/commercial/enterprise.webp';
+
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { services } from '~/data/services';
@@ -102,13 +101,30 @@ const labels: Record<string, string> = {
                     </div>
                   </div>
                   {service.id === 'java-enterprise' ? (
-                    <Image
-                      src={business}
-                      widths={[360, 620, 900]}
-                      sizes="(max-width:980px) 90vw, 560px"
-                      class="service-image"
-                      alt="企业应用工作台示意"
-                    />
+                    <div class="access">
+                      <h3>采购申请 · 岗位权限</h3>
+                      <small>权限配置示例</small>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>岗位</th>
+                            <th>提交申请</th>
+                            <th>审批</th>
+                            <th>入库</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {['采购员', '主管', '库管员'].map((role, i) => (
+                            <tr>
+                              <th scope="row">{role}</th>
+                              {[0, 1, 2].map((j) => (
+                                <td>{i === j ? <strong>允许</strong> : '—'}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : preview ? (
                     <Scenario
                       variant={preview}
@@ -196,6 +212,29 @@ const labels: Record<string, string> = {
 </Layout>
 
 <style>
+  .access {
+    padding: clamp(14px, 3vw, 36px);
+    border-radius: 16px;
+    background: #f2f6fc;
+  }
+  .access small {
+    color: var(--corp-muted);
+  }
+  .access table {
+    width: 100%;
+    margin-top: 20px;
+    background: white;
+    font-size: clamp(13px, 1.2vw, 16px);
+    text-align: center;
+    border-radius: 10px;
+  }
+  .access :is(th, td) {
+    padding: 13px 2px;
+    border-bottom: 1px solid #e7edf6;
+  }
+  .access strong {
+    color: #0057c4;
+  }
   .service-body {
     padding-bottom: var(--corp-gap);
   }
@@ -208,14 +247,7 @@ const labels: Record<string, string> = {
     gap: 4px 24px;
     padding: 8px 0 20px;
   }
-  .service-image {
-    display: block;
-    width: 100%;
-    max-height: 350px;
-    object-fit: contain;
-    background: #f5f8fc;
-    border-radius: 16px;
-  }
+
   .service-scene > * {
     min-width: 0;
   }

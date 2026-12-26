@@ -37,7 +37,7 @@ const remaining = featured ? posts.slice(1) : posts;
 <Frame>
   <slot name="breadcrumbs" />
   <header class="corp-width corp-intro">
-    <p class="corp-label">{category ? '文章分类' : tag ? '技术话题' : '开发笔记'}</p><h1>{title}</h1><p>
+    <h1>{title}</h1><p>
       {description}
     </p>
   </header>
@@ -100,7 +100,9 @@ const remaining = featured ? posts.slice(1) : posts;
         featured && (
           <section class="archive-feature" aria-labelledby="archive-feature-title">
             <>
-              <h2 id="archive-feature-title">推荐阅读</h2>
+              <h2 class="sr-only" id="archive-feature-title">
+                推荐阅读
+              </h2>
               <ListItem post={featured} featured headingLevel="h3" />
             </>
           </section>
@@ -204,11 +206,9 @@ const remaining = featured ? posts.slice(1) : posts;
     min-width: 0;
   }
   .archive-feature {
-    padding: clamp(14px, 2.6vw, 26px);
+    padding-block: 8px 26px;
     margin-bottom: 26px;
-    border: 1px solid var(--corp-line);
-    border-radius: 16px;
-    background: var(--corp-soft);
+    border-bottom: 1px solid var(--corp-line);
   }
   .archive-feature h2 {
     margin-bottom: 12px;

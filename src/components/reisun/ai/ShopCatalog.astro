@@ -2,7 +2,7 @@
 import ShopCard from './ShopCard.astro';
 import ShopDirectoryControls from './ShopDirectoryControls.astro';
 import ShopLegacyLinks from './ShopLegacyLinks.astro';
-import type { SaleItem } from '~/utils/catalog/sales';
+import { directoryOrder, type SaleItem } from '~/utils/catalog/sales';
 import { shopCategories, shopItems, tierLabels, type PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
@@ -17,7 +17,7 @@ const categoriesById = new Map(shopItems.map(({ id, categoryId }) => [id, catego
 const platform = ({ tier }: SaleItem) =>
   tier.startsWith('gemini-') ? 'Gemini' : tier.startsWith('gro-') ? '其他平台' : 'ChatGPT / Codex';
 const period = (item: SaleItem) => (item.points === null ? `${item.months} 个月` : '点数（非月卡）');
-const rows = items.map((item) => ({
+const rows = directoryOrder(items).map((item) => ({
   item,
   aliases: item.legacyIds.filter((id) => legacySet.has(id)),
   oldCategories: [...new Set(item.legacyIds.flatMap((id) => categoriesById.get(id) ?? []))],
@@ -66,7 +66,7 @@ const fields = [
   {
     name: 'sort',
     label: '排序',
-    prompt: '默认顺序',
+    prompt: '同款低价优先',
     options: [
       { value: 'asc', label: '总价从低到高' },
       { value: 'desc', label: '总价从高到低' },

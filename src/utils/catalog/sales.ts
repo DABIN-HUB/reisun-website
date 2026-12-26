@@ -111,6 +111,13 @@ export function saleCatalog(at: Date, { preview = false }: { preview?: boolean }
 const comparableUnit = ({ tier, months, points, variant, eligibility }: SaleItem) =>
   [tier, months, points, variant ?? '', eligibility].join('|');
 
+/** Keep the original order of distinct models, terms and account requirements. */
+export function directoryOrder(items: readonly SaleItem[]): SaleItem[] {
+  return Array.from(Map.groupBy(items, comparableUnit).values()).flatMap((group) =>
+    group.sort((a, b) => a.priceMinor - b.priceMinor)
+  );
+}
+
 /** Callers select the region/eligibility scope first; different terms cannot form a single minimum. */
 export function lowestSale(items: readonly SaleItem[]): SaleItem | undefined {
   const first = items[0];

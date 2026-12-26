@@ -618,3 +618,13 @@
     gap: 0.3rem 1rem;
   }
 }
+
+@media (max-width: 360px) {
+  .stellar-mobile-nav summary {
+    white-space: nowrap;
+    padding-inline: 6px;
+  }
+  .stellar-mobile-nav summary svg {
+    display: none;
+  }
+}

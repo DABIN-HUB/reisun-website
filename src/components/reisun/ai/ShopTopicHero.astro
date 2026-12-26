@@ -134,12 +134,15 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
       }[] = JSON.parse(this.dataset.choices ?? '[]');
       const restore = () => {
         const alias = document.getElementById(location.hash.slice(1))?.closest<HTMLElement>('tr[data-sale-id]');
+        const specs = root.querySelector<HTMLDetailsElement>('#topic-prices details');
+        if (specs && (alias || location.hash === '#topic-prices')) specs.open = true;
         const id = selectedSku(
           new URL(location.href),
           this.dataset.default ?? '',
           alias && root.contains(alias) ? alias.dataset.saleId : undefined
         );
         const selected = choices.find((row) => row.id === id);
+        if (specs && !selected) specs.open = true;
         const notice = this.querySelector<HTMLElement>('[data-reselect]');
         if (notice) notice.hidden = !!selected;
         const select = this.querySelector('select');

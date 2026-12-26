@@ -9,7 +9,7 @@ const { categories, total } = Astro.props;
 
 <reisun-case-filter>
   <fieldset class="case-filter-controls" data-filter-controls hidden>
-    <legend>按业务场景筛选</legend>
+    <legend class="sr-only">按业务场景筛选</legend>
     <div class="case-filter-buttons">
       <button type="button" data-filter="all" aria-pressed="true" aria-controls="case-results">全部案例</button>
       {
@@ -21,7 +21,7 @@ const { categories, total } = Astro.props;
       }
     </div>
   </fieldset>
-  <p class="case-filter-status" data-filter-status role="status" aria-live="polite" aria-atomic="true">
+  <p class="sr-only" data-filter-status role="status" aria-live="polite" aria-atomic="true">
     共 {total} 个演示案例
   </p>
   <div class="case-filter-grid" id="case-results">

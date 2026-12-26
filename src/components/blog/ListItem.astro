@@ -14,6 +14,7 @@ export interface Props {
 }
 const { post, featured = false, headingLevel: Heading = 'h2', compact = false } = Astro.props;
 const image = await findImage(post.image);
+const blindExample = featured && !image && post.slug === 'ai-blind-evaluation-evidence';
 const link = APP_BLOG.post.isEnabled ? getPermalink(post.permalink, 'post') : undefined;
 const readingTime = formatReadingTime(post.readingTime);
 ---
@@ -21,7 +22,7 @@ const readingTime = formatReadingTime(post.readingTime);
 <article
   class:list={[
     'blog-entry',
-    { 'blog-entry-featured': featured, 'blog-entry-compact': compact, 'blog-entry-no-cover': !image },
+    { 'blog-entry-featured': featured, 'blog-entry-compact': compact, 'blog-entry-no-cover': !image && !blindExample },
   ]}
 >
   {
@@ -47,6 +48,19 @@ const readingTime = formatReadingTime(post.readingTime);
       </div>
     )
   }
+  {
+    blindExample && (
+      <figure class="entry-cover blind-example">
+        <figcaption>盲测示例 · 10 个可判定结果</figcaption>
+        <div aria-hidden="true">
+          {Array.from({ length: 10 }, (_, i) => (
+            <span class:list={{ failed: i >= 8 }} />
+          ))}
+        </div>
+        <p>8 项通过 · 2 项未通过</p>
+      </figure>
+    )
+  }
   <div class="entry-copy">
     <div class="entry-meta">
       {
@@ -57,7 +71,9 @@ const readingTime = formatReadingTime(post.readingTime);
             <span>{post.category.title}</span>
           ))
       }
-      <time datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time>
+      {featured && post.author && <span>{post.author}</span>}<time datetime={post.publishDate.toISOString()}
+        >{formatChineseDate(post.publishDate)}</time
+      >
       {!compact && readingTime && <span>{readingTime}</span>}
     </div>
     <Heading
@@ -76,6 +92,31 @@ const readingTime = formatReadingTime(post.readingTime);
 </article>
 
 <style>
+  .blind-example.entry-cover {
+    padding: clamp(16px, 3vw, 36px);
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    background: #eef4fa;
+    font-size: 14px;
+  }
+  .blind-example div {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+  .blind-example span {
+    background: #1255b9;
+    border-radius: 3px;
+    height: clamp(26px, 4vw, 56px);
+  }
+  .blind-example .failed {
+    background: repeating-linear-gradient(135deg, #ad501e 0 3px, #fff4ea 3px 6px);
+  }
+  .blind-example p {
+    font-weight: 600;
+  }
   .blog-entry {
     display: grid;
     grid-template-columns: clamp(96px, 18vw, 188px) minmax(0, 1fr);

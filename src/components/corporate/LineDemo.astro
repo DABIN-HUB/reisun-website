@@ -7,7 +7,7 @@ import { stations, sampleTime } from '~/data/demos';
 <div class="fleet">
   {
     stations.map((s) => (
-      <div>
+      <div data-state={s.status}>
         <>
           <small>
             {s.label} · {s.status}
@@ -66,6 +66,41 @@ import { stations, sampleTime } from '~/data/demos';
   }
 </div>
 <style>
+  .fleet [data-state] small::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #718096;
+    margin-right: 7px;
+  }
+  .fleet [data-state='运行中'] small::before {
+    background: #008367;
+  }
+  .fleet [data-state='断线'] small::before {
+    background: #bc4a12;
+  }
+  .fleet [data-state] b,
+  .reading time {
+    font-variant-numeric: tabular-nums;
+  }
+  .fleet [data-state='断线'] b {
+    color: #85522c;
+  }
+  @media (min-width: 760px) {
+    .fleet [data-state] {
+      position: relative;
+    }
+    .fleet [data-state] + [data-state]::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 100%;
+      width: 12px;
+      border-top: 2px dotted #97a9c2;
+    }
+  }
   .fleet {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
