@@ -4,9 +4,8 @@ import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
 
 interface Props {
-  label: string;
   title: string;
-  description: string;
+  description?: string;
   item?: SaleItem;
   options?: SaleItem[];
   tier?: SaleItem['tier'];
@@ -14,7 +13,7 @@ interface Props {
   minimum?: boolean;
   credits?: boolean;
 }
-const { options = [], item, tier, title, label, description, count, minimum = false, credits = false } = Astro.props;
+const { options = [], item, tier, title, description, count, minimum = false, credits = false } = Astro.props;
 ---
 
 <header class:list={['topic-opening', { 'with-art': tier && !credits }]}>
@@ -26,16 +25,15 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
     )
   }
   <div class="decision">
-    {label !== title && <p class="model-name">{label}</p>}
     <h1>{title}</h1>
-    <p class="intro">{description}</p>
+    {description && <p class="intro">{description}</p>}
     {
       item ? (
         <div class="decision-buy" data-sale-primary>
           {options.length > 1 && (
             <shop-region hidden>
               <label>
-                选择地区与渠道
+                地区与渠道
                 <select>
                   {options.map((row) => (
                     <option
@@ -68,7 +66,7 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
             <p data-condition-copy>{item.condition}</p>
             <div class="decision-actions">
               <ShopPurchase {item} />
-              <a href="#topic-prices">地区与购买条件</a>
+              <a href="#topic-prices">查看规格</a>
             </div>
           </>
         </div>
@@ -78,7 +76,7 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
         </a>
       ) : (
         <p class="topic-next">
-          此条件下没有可购买的商品。<a href="/ai/products">查看其他套餐</a>
+          <a href="/ai/products">查看在售套餐</a>
         </p>
       )
     }
@@ -193,16 +191,10 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
     place-items: center;
     min-width: 0;
     border-radius: 22px;
-    background: #f0f4fb;
+    background: radial-gradient(ellipse at 50% 64%, #e5ecf6, transparent 70%);
   }
   .decision {
     padding-block: 0.85rem;
-  }
-  .model-name {
-    color: #0050c9;
-    font-size: 1rem;
-    font-weight: 690;
-    margin-bottom: 0.4rem;
   }
   .decision h1 {
     font-size: clamp(2rem, 3.4vw, 3.2rem);
@@ -231,7 +223,8 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
   }
   .decision-price strong {
     font-size: clamp(1.9rem, 3.5vw, 3.1rem);
-    font-weight: 790;
+    font-weight: 680;
+    letter-spacing: -0.04em;
   }
   .decision-spec {
     margin-top: 0.25rem;
@@ -275,11 +268,11 @@ const { options = [], item, tier, title, label, description, count, minimum = fa
       gap: 0.1rem;
     }
     .topic-art {
-      height: 9rem;
+      height: 7rem;
       border-radius: 14px;
     }
     .topic-art :global(.sale-art) {
-      width: 8.65rem;
+      width: 6.9rem;
     }
     .decision h1 {
       font-size: clamp(1.66rem, 6.75vw, 2.4rem);

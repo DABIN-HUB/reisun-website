@@ -29,14 +29,14 @@ const relatedSolutions = solutions.filter((item) => item.id !== solution.id);
 const metadata = {
   robots: { index: true },
   title: `${solution.title}｜概念架构与定制交付准备`,
-  description: `${solution.summary}查看适用场景、拟开发模块、按项目约定的交付与前置资料。本页为静态概念演示，不代表后端已实现、现场接入已验证或客户交付。`,
+  description: `${solution.summary}查看适用场景、功能模块、按项目约定的交付与前置资料。本页为静态概念演示，不代表后端已实现、现场接入已验证或客户交付。`,
 };
 const sections = [
-  ['problems', '业务问题'],
+  ['problems', '使用场景'],
   ['architecture', '方案架构'],
-  ['capabilities', '拟开发模块'],
+  ['capabilities', '功能模块'],
   ['preview', '界面演示'],
-  ['delivery', '交付与边界'],
+  ['delivery', '交付清单'],
 ];
 ---
 
@@ -90,8 +90,8 @@ const sections = [
         <p class="corp-note">贯穿各环节：{solution.architecture.crossCutting.join('、')}。</p>
       </section>
       <section class="corp-chapter" id="problems">
-        <h2 id="problems-title">业务问题</h2><div>
-          <p>{solution.audience}</p><p><strong>建议切入点：</strong>{solution.startingPoint}</p>
+        <h2 id="problems-title">使用场景</h2><div>
+          <p>{solution.audience}</p><p><strong>第一步：</strong>{solution.startingPoint}</p>
           <dl class="corp-rows corp-facts">
             {
               solution.problems.map((item) => (
@@ -107,7 +107,7 @@ const sections = [
         </div>
       </section>
       <section class="corp-chapter" id="capabilities">
-        <h2 id="capabilities-title">拟开发模块</h2><div>
+        <h2 id="capabilities-title">功能模块</h2><div>
           <div class="corp-grid2 modules">
             {
               solution.modules.map((item) => (
@@ -166,12 +166,12 @@ const sections = [
         </div>
       </section>
       <section class="corp-chapter" id="delivery">
-        <h2 id="delivery-title">交付与边界</h2><div class="corp-grid2">
+        <h2 id="delivery-title">交付清单</h2><div class="corp-grid2">
           <div>
             <h3>按项目约定交付</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
           </div>
           <div>
-            <h3 id="scope-title">实施前提</h3><ul class="corp-list">
+            <h3 id="scope-title">需要准备的资料</h3><ul class="corp-list">
               {solution.boundaries.map((item) => <li>{item}</li>)}
             </ul>
           </div>

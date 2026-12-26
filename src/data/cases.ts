@@ -48,13 +48,13 @@ export const cases: CaseStudy[] = [
     id: 'industrial-iot-monitoring',
     title: '工业物联网采集与监控平台',
     category: '工业物联网',
-    summary: '以虚拟产线为背景，演示设备、点位与告警工作台的设计思路，不连接真实设备。',
+    summary: '切换工位，查看温度读数和采样时间，再对照告警记录查找异常。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', 'MQTT / Modbus TCP'],
     variant: 'industrial',
     label: '演示案例',
     evidence: {
       status: evidenceStatus.concept,
-      summary: '可核实的是本站的工业概念界面与方案说明；本轮未获得足够的采集后端、协议联调或客户交付证据。',
+      summary: '工位读数和告警均为模拟数据，未连接现场设备。',
       sources: [
         'src/data/cases.ts#industrial-iot-monitoring',
         'src/components/reisun/SystemPreview.astro (industrial)',
@@ -175,13 +175,13 @@ export const cases: CaseStudy[] = [
     id: 'enterprise-erp',
     title: 'ERP 企业运营协同系统',
     category: '企业管理',
-    summary: '以虚拟企业为背景，演示订单、采购、库存与岗位协作的信息结构，不使用真实经营数据。',
+    summary: '一张订单缺料时，采购员需要补多少货？仓库又该按哪张单入库？',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '角色与数据权限'],
     variant: 'enterprise',
     label: '演示案例',
     evidence: {
       status: evidenceStatus.concept,
-      summary: '可核实的是本站的单据协同概念界面与业务设计；本轮未获得足够的 ERP 实现、库存一致性或客户交付证据。',
+      summary: '单据来自虚拟企业，库存数字只用于演示入库和出库。',
       sources: [
         'src/data/cases.ts#enterprise-erp',
         'src/components/reisun/SystemPreview.astro (enterprise)',
@@ -294,13 +294,13 @@ export const cases: CaseStudy[] = [
     id: 'contract-workflow',
     title: '合同审批与履约流程平台',
     category: '流程协同',
-    summary: '以虚拟审批场景，演示合同版本、流程节点与履约事项的关联设计，不包含真实合同记录。',
+    summary: '合同改了三次，审批人当时看到的是哪一版？从审批记录查回原文件。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '流程状态机'],
     variant: 'contract',
     label: '演示案例',
     evidence: {
       status: evidenceStatus.concept,
-      summary: '可核实的是本站的审批节点概念界面与版本关联设计；本轮未获得足够的流程实现、签章接入或客户交付证据。',
+      summary: '合同和审批记录均为示例，未接入电子签章。',
       sources: [
         'src/data/cases.ts#contract-workflow',
         'src/components/reisun/SystemPreview.astro (contract, approvalSteps)',
@@ -421,13 +421,13 @@ export const cases: CaseStudy[] = [
     id: 'mobile-service',
     title: '小程序预约与服务管理',
     category: '小程序应用',
-    summary: '以虚拟门店为背景，演示预约、排期与服务跟进的概念流程，不是可运行的小程序。',
+    summary: '顾客选好时间后，门店怎样安排员工、处理改期并通知顾客？',
     stack: ['微信小程序 / TypeScript', 'Java / Spring Boot', 'PostgreSQL', 'Vue 3 管理端'],
     variant: 'mobile',
     label: '演示案例',
     evidence: {
       status: evidenceStatus.concept,
-      summary: '可核实的是本站的移动入口与后台协同示意；本轮未获得足够的小程序运行、预约服务或客户交付证据。',
+      summary: '页面展示预约和排班流程，不能提交真实预约。',
       sources: [
         'src/data/cases.ts#mobile-service',
         'src/components/reisun/SystemPreview.astro (mobile)',

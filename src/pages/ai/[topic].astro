@@ -38,15 +38,9 @@ const formerItems = landingItems(page);
 const archiveItems = formerItems.filter(({ id }) => !items.some((item) => item.legacyIds.includes(id)));
 const source = providerSources[page.source];
 const intro: Record<string, string> = {
-  'chatgpt-plus': '选一个月的 Plus 前，先确认账号地区和现有订阅。网页订阅、App 内购和第三方代充各自结算。',
-  'chatgpt-plus-ph': '这里仅列菲律宾区商品。先核对账号是否适用，再选择个人账号充值或其他在售交付方式。',
-  'chatgpt-plus-us': '这里仅列美国区商品。下单前核对 iOS 付款账户、ChatGPT 登录账号和下次扣款日期。',
-  'chatgpt-plus-renew': '先找原付款渠道和下一账期。到期后重开与未到期续费是两种条件，普通月卡不当作续费商品。',
-  'chatgpt-pro-200': '适合反复遇到 Pro 100 用量上限的人。选购时先看现有订阅能否升档，尤其是 Apple 渠道的账期。',
-  'chatgpt-pro-500': '适合长期并行处理长任务的人。先确定瓶颈来自额度，再比较档位、使用地区和交付。',
-  'chatgpt-price': '统一按一个月看 Go、Plus 与 Pro。地区、开通资格和交付不同的商品分开列，不把 Codex 点数当月卡。',
-  'gemini-pro': '选购 Google AI Pro 时，先用自己的 Google 账号查看可订方案、适用地区及现有会员。',
-  'gemini-ultra': '先按账号可订规格比较 Ultra 和 Pro，再核对付款途径、用量及家庭共享规则。',
+  'chatgpt-plus-renew': '自动续费请在原付款渠道管理。到期后重新开通，请查看月卡的账号要求。',
+  'chatgpt-price': 'Go、Plus 和 Pro 均按一个月列价。',
+  'codex-credits': '按点数购买，价格为整包总价。点数不能抵扣 API 费用。',
 };
 const response: Record<string, string> = {
   'chatgpt-plus-us': '先从上一笔收据找原付款方和下一账单日期。只有目标渠道明确支持延续现有订阅，才能把它当续费。',
@@ -103,9 +97,8 @@ const schema = {
   <article class="stellar-wrap topic">
     <AiBreadcrumb items={[{ text: '全部商品', href: '/ai/products' }, { text: page.nav }]} />
     <ShopTopicHero
-      title={title}
-      label={page.nav}
-      description={intro[page.slug] ?? page.answer}
+      title={page.nav}
+      description={intro[page.slug]}
       item={best}
       options={best ? pricePool : []}
       minimum={pricePool.length > 1}
@@ -114,7 +107,17 @@ const schema = {
       credits={isCodex}
     />
     <FormerSales {items} slug={page.slug} /><section id="topic-prices" class="topic-prices">
-      <h2>{isCodex ? '选择 Codex 点数规格' : isMonthly ? 'ChatGPT 月卡价目表' : '在售规格与购买条件'}</h2>
+      <h2>
+        {
+          isRenewal && !items.length
+            ? '续费方式'
+            : isCodex
+              ? '选择 Codex 点数规格'
+              : isMonthly
+                ? 'ChatGPT 月卡价目表'
+                : '规格与价格'
+        }
+      </h2>
       {
         items.length ? (
           <>
@@ -125,24 +128,27 @@ const schema = {
               credits={isCodex}
               legacyAnchors={formerItems.map(({ id }) => id)}
             />
-            <p class="purchase-note">购买按钮前往店铺首页。请按上表确认规格，在店铺完成下单与售后。</p>
+            <p class="purchase-note">进入店铺后，选择对应的地区和规格。</p>
           </>
         ) : (
           <p>
-            此页不列其他地区或其他开通条件的价格。<a href="/ai/products">查看其他套餐</a>
+            <>
+              <span>{isRenewal ? '月卡和自动续费分开办理。' : '该规格暂未上架。'}</span>
+              <a href="/ai/products">查看其他套餐</a>
+            </>
           </p>
         )
       }
     </section>
     <div class="topic-guidance">
       <section id="topic-fit" aria-labelledby="topic-fit-title">
-        <h2 id="topic-fit-title">适用人群与资格</h2>
+        <h2 id="topic-fit-title">账号与用量</h2>
         <p id={isPlus ? 'plus-start' : undefined}>
-          {page.slug === 'gemini-ultra' ? '适合 Pro 用量长期不足、且已确认账号能选择 Ultra 的读者。' : page.audience}
+          {page.audience}
         </p>
       </section>
       <section id="topic-conditions" aria-labelledby="topic-conditions-title">
-        <h2 id="topic-conditions-title">地区、套餐与购买限制</h2>
+        <h2 id="topic-conditions-title">购买限制</h2>
         <ul>{notes.map((note) => <li>{note}</li>)}</ul>
         <p>付款前确认实际结算、交付方式和账号归属。不要提供密码、验证码或登录会话。</p>
       </section>
@@ -206,7 +212,7 @@ const schema = {
         <details><summary>{question}</summary><p>{response[page.slug] ?? page.response}</p></details>
       </section>
       <section id="topic-sources" aria-labelledby="topic-sources-title">
-        <h2 id="topic-sources-title">来源与价格历史</h2>
+        <h2 id="topic-sources-title">价格来源</h2>
         <p>
           此页价格来自店铺公开商品。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
             datetime={providerCheckedOn}>{providerCheckedOn}</time
@@ -217,7 +223,7 @@ const schema = {
       </section>
     </div>
     <section class="topic-next-links" data-sale-end aria-labelledby="topic-next-title">
-      <h2 id="topic-next-title">继续了解</h2>
+      <h2 id="topic-next-title">相关套餐与工具</h2>
       <ShopTopicLinks slugs={page.related} />
       <div>
         <a href={`/ai/guides/${page.guide}`}>相关购买指南</a>
@@ -253,7 +259,7 @@ const schema = {
     font-size: 0.88rem;
   }
   .topic-guidance {
-    max-width: 52rem;
+    max-width: 64rem;
     margin-block: 1.6rem;
     color: #344054;
   }
@@ -261,6 +267,18 @@ const schema = {
   .plus-notes section {
     padding-block: 0.95rem;
     border-top: 1px solid #e4e9f2;
+  }
+  @media (min-width: 860px) {
+    .topic-guidance > section {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: 2rem;
+      padding-block: 1.65rem;
+    }
+    .topic-guidance > section > :not(h2) {
+      grid-column: 2;
+      min-width: 0;
+    }
   }
   .topic-guidance p,
   .topic-guidance ul {

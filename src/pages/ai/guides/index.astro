@@ -32,7 +32,7 @@ const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '选购指南' }]} />
       <h1>AI 会员购买指南</h1>
-      <p class="v4-lead">首次购买、开通续费或已付未到账，从你现在遇到的情况开始。</p>
+      <p class="v4-lead">查账号要求、续费时间和付款后的处理办法。</p>
     </header>
     <nav aria-label="按订阅阶段找指南" class="guide-entrances">
       {
@@ -96,7 +96,7 @@ const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
     </stellar-guide-search>
     {!entries.length && <p>暂无已审核的指南。</p>}
     <section id="purchase-steps" class="v4-section v4-body">
-      <h2>买之前、已付钱、要续费：先做哪一步？</h2>
+      <h2>开通与续费</h2>
       <ol>
         <li>
           还没付：核对地区、账号资格和收款方，<a href="/ai/guides/account-safety#recharge-password"
@@ -121,7 +121,7 @@ const groupedSlugs = new Set(groups.flatMap(({ slugs }) => slugs));
       </div>
     </section>
     <section id="purchase-documentation" class="v4-section v4-body">
-      <h2>发票报销、对公付款和批量采购怎么核对？</h2>
+      <h2>发票、对公付款与批量采购</h2>
       <p>
         先问财务接受哪种凭证，再请实际收款方书面确认能否对公收款、开具何种发票或收据，以及开具主体与账期。付款凭证、海外收据与国内发票不是同一回事；商城不代收款或代开发票。
       </p>

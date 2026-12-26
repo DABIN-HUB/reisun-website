@@ -205,7 +205,7 @@ def check_consumer_copy(pages, source_items):
     about = pages['/ai/about']
     text = ' '.join(about.text)
     assert about.title == STORE_ABOUT_TITLE, ('/ai/about', about.title)
-    for pattern in (r'TBGHS2020', r'原购买渠道|原交易渠道', r'退款', r'密码|登录凭据'):
+    for pattern in (r'TBHGS2020', r'原购买渠道|原交易渠道', r'退款', r'密码|登录凭据'):
         assert re.search(pattern, text), ('/ai/about', pattern)
     assert {'/ai', '/ai/products', '/ai/tools/compare', '/ai/guides'} <= set(about.links), '/ai/about'
     assert '/ai/about' in pages['/ai'].links
@@ -277,6 +277,9 @@ def check(root, production):
             continue
         route = '/' if path == '/index.html' else path[:-11] if path.endswith('/index.html') else path[:-5]
         body = file.read_text(encoding='utf-8')
+        assert 'TBGHS2020' not in body, route
+        if route == '/contact' or 'data-support-wechat' in body:
+            assert 'TBHGS2020' in body, route
         page = Page()
         page.feed(body)
         assert page.canonical == [ORIGIN + route], (route, page.canonical)

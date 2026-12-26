@@ -6,6 +6,8 @@
  */
 import { METADATA, SITE } from 'astrowind:config';
 
+export const publicWechat = 'TBHGS2020';
+
 export type ContactField = 'phone' | 'email' | 'wechat' | 'wechatQrCode';
 export type BrandProfileField = 'legalName' | 'location' | 'icpNumber' | 'github';
 
@@ -43,7 +45,7 @@ export const brand: BrandData = {
     confirmed: { phone: false, email: true, wechat: true, wechatQrCode: true },
     phone: null,
     email: '958070007@qq.com',
-    wechat: 'TBHGS2020',
+    wechat: publicWechat,
     wechatQrCode: '/images/wechat-contact-qr.png',
     notice: '请通过下方微信或邮箱交流开发需求。',
   },

@@ -1,3 +1,5 @@
+import { publicWechat } from './brand';
+
 interface StellarBrand {
   readonly name: string;
   readonly shopName: string;
@@ -11,5 +13,5 @@ interface StellarBrand {
 export const stellarBrand: StellarBrand = {
   name: '星核AI',
   shopName: '星核AI商城',
-  support: { wechat: 'TBGHS2020', qrImage: null },
+  support: { wechat: publicWechat, qrImage: null },
 };

@@ -38,17 +38,17 @@ const schema = {
     <AiBreadcrumb items={[{ text: '商品目录' }]} />
     <header id="catalog-pricing">
       <h1>全部商品</h1>
-      <p>AI 会员价格表 · 在店铺选择对应地区和规格。</p>
+      <p>按平台和地区筛选，点击「立即购买」前往店铺。</p>
     </header>
     <FormerSales {items} /><ShopCatalog {items} legacyItems={shopItems} directory />
     <section id="catalog-delivery" class="directory-help">
-      <h2>付款后收到卡密，就算开通了吗？</h2>
-      <p>发码、兑换和权益到账是三件事。下单前分别查看预计发码时间、兑换条件以及权益生效时间。</p>
+      <h2>收到卡密后怎么开通？</h2>
+      <p>按订单说明兑换，再登录充值的账号查看会员状态。只收到卡密，会员还没有开通。</p>
       <a href="/ai/guides/arrival-support#payment-cases">按发码、兑换和到账状态排查</a>
     </section>
     <section id="catalog-code-expiry" class="directory-help">
       <h2>卡密可以先买，下个月再用吗？</h2>
-      <p>标为一个月的是会员期，不是卡密有效期。先看最迟兑换日、会员起算日和售后起算日。</p>
+      <p>月卡的一个月指会员时长。能否留到下个月使用，取决于卡密的最迟兑换日期。</p>
     </section>
     <nav class="directory-links" aria-label="商品目录快捷入口">
       <a href="/ai/tools/compare">比较套餐</a>

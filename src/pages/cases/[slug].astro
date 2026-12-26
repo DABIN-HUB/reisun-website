@@ -23,12 +23,12 @@ const relatedSolutions = solutions.filter((item) => caseStudy.solutionIds?.inclu
 const relatedPosts = isBlogEnabled && isBlogPostRouteEnabled ? await findPostsBySlugs(caseStudy.postSlugs ?? []) : [];
 const chapters = [
   ['background', '项目背景'],
-  ['challenges', '业务痛点'],
-  ['approach', '设计选择'],
+  ['challenges', '现场问题'],
+  ['approach', '处理流程'],
   ['features', '核心功能'],
   ['architecture', '技术架构'],
   ['screens', '关键界面'],
-  ['value', '实施边界'],
+  ['value', '演示范围'],
 ];
 const metadata = {
   title: `${caseStudy.title}｜软件定制开发概念演示案例`,
@@ -67,7 +67,7 @@ const metadata = {
         </div>
       </section>
       <section class="corp-chapter" id="challenges" aria-labelledby="challenges-title">
-        <h2 id="challenges-title">业务痛点</h2><dl class="corp-facts">
+        <h2 id="challenges-title">现场问题</h2><dl class="corp-facts">
           {
             caseStudy.painPoints.map((item) => (
               <div>
@@ -81,7 +81,7 @@ const metadata = {
         </dl>
       </section>
       <section class="corp-chapter" id="approach" aria-labelledby="approach-title">
-        <h2 id="approach-title">设计选择</h2><ol class="case-steps" role="list">
+        <h2 id="approach-title">处理流程</h2><ol class="case-steps" role="list">
           {
             caseStudy.approach.map((item, index) => (
               <li>
@@ -119,7 +119,7 @@ const metadata = {
         </div>
       </section>
       <section class="corp-chapter" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">核心功能规划</h2><dl class="corp-grid2 corp-facts">
+        <h2 id="features-title">功能清单</h2><dl class="corp-grid2 corp-facts">
           {
             caseStudy.features.map((item) => (
               <div>
@@ -152,7 +152,7 @@ const metadata = {
         </div>
       </section>
       <section class="corp-chapter" id="value" aria-labelledby="value-title">
-        <h2 id="value-title">实施边界</h2><div>
+        <h2 id="value-title">演示范围</h2><div>
           <p class="corp-note">{caseDemoNotice}</p>
           {
             caseStudy.evidence && (
@@ -163,7 +163,7 @@ const metadata = {
             )
           }
           <p>{caseStudy.boundary}</p>
-          <h3 id="case-boundary-title">预期设计目标</h3><dl class="corp-facts">
+          <h3 id="case-boundary-title">预期效果</h3><dl class="corp-facts">
             {
               caseStudy.value.map((item) => (
                 <div>

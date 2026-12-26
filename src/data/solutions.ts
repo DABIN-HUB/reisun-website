@@ -52,7 +52,7 @@ export const solutions: Solution[] = [
     icon: 'tabler:cpu',
     audience: '需要设备联网、产线监测、能耗汇集的制造与设备管理团队。',
     introduction:
-      '针对 PLC、仪表与网关数据分散、异常难定位的问题，提出只读采集、质量标记、历史趋势与告警处理的分层设计。本页是静态方案演示，协议适配与现场可用性需另行开发、联调和确认。',
+      '看板上的温度一直没变，可能是设备运行平稳，也可能是网关断了。把最后采样时间和连接状态放在读数旁边，值班人员就知道该查哪里。',
     startingPoint: '先选代表设备与少量关键点位，约定只读权限、读数比对方法和异常恢复条件，再评估扩展批次。',
     problems: [
       {
@@ -158,7 +158,7 @@ export const solutions: Solution[] = [
     postSlugs: ['java-industrial-collection-architecture', 'modbus-tcp-opc-ua-integration'],
     evidence: {
       status: evidenceStatus.concept,
-      summary: '本站仅展示采集链路设计和模拟界面，未提供可运行的 Java 采集服务或现场协议验收证据。',
+      summary: '采样值来自模拟设备。实际接入前需要用现场仪表核对协议、量程和采样频率。',
       sources: [
         'src/data/solutions.ts',
         'src/components/reisun/SystemPreview.astro',
@@ -176,7 +176,7 @@ export const solutions: Solution[] = [
     icon: 'tabler:building-community',
     audience: '需要统一采购、库存、项目与办公审批的企业业务与管理团队。',
     introduction:
-      '针对基础资料重复维护、审批与执行脱节、台账难对账的问题，提出从主数据、单据状态和岗位权限入手的定制设计。本页不提供现成 ERP / OA 产品，业务规则、开发模块与集成范围需按项目确认。',
+      '采购单批了 100 件，仓库只收到 80 件。入库按实收数量记，剩余 20 件留在待收清单，采购和仓库都能查回原单。',
     startingPoint: '选择采购到入库或项目到费用的一条高频业务链，用脱敏单据明确状态、责任人和对账口径。',
     problems: [
       {
@@ -268,7 +268,7 @@ export const solutions: Solution[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     evidence: {
       status: evidenceStatus.concept,
-      summary: '本站仅展示业务协同的逻辑设计与模拟单据，不证明 ERP / OA 后端实现、真实库存或客户交付。',
+      summary: '示例单据仅演示流转过程，未连接企业 ERP 或 OA 系统。',
       sources: [
         'src/data/solutions.ts',
         'src/components/reisun/SystemPreview.astro',
@@ -286,7 +286,7 @@ export const solutions: Solution[] = [
     icon: 'tabler:file-description',
     audience: '需要规范合同审批、版本归档和履约跟进的业务、法务与管理团队。',
     introduction:
-      '针对附件版本散落、审批依据不明、签订后缺少跟进的问题，提出合同台账、版本快照、条件审批与履约事项的关联设计。本页仅为软件方案演示，不提供法律审查或可用的电子签约服务。',
+      '审批通过后又改了付款条款，怎样查到审批人当时看的版本？把审批记录和文件快照一起保存，签订后按合同约定跟踪回款日期。',
     startingPoint: '选择一类高频合同，先用脱敏模板约定审批版本、退回规则、履约责任与归档要求。',
     problems: [
       {
@@ -384,7 +384,7 @@ export const solutions: Solution[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'enterprise-digital-transformation'],
     evidence: {
       status: evidenceStatus.concept,
-      summary: '本站仅展示合同版本、审批和履约的概念关联；未接入真实合同、电子签章、实名认证或通知服务。',
+      summary: '示例文件仅用于演示版本和审批的关系，不含电子签章、实名认证或法律审查。',
       sources: [
         'src/data/solutions.ts',
         'src/components/reisun/SystemPreview.astro',
@@ -406,7 +406,7 @@ export const solutions: Solution[] = [
     icon: 'tabler:device-mobile',
     audience: '需要预约服务、会员运营、订单管理或移动业务入口的产品与运营团队。',
     introduction:
-      '针对移动提交后靠人工接单、预约容量不一致、用户无法查询进度的问题，提出小程序或 H5、Java 业务接口与管理后台的协同设计。本页是网页概念演示，不是已发布小程序，也未接入登录、订单或支付。',
+      '两位顾客同时选中最后一个时段，门店只能接待一位。预约页和店员后台共用一份排班表，提交时再查一次余量。',
     startingPoint: '先选预约、业务申请或移动填报的一条核心路径，明确用户、后台责任人、取消规则与反馈状态。',
     problems: [
       {
@@ -508,7 +508,7 @@ export const solutions: Solution[] = [
     postSlugs: ['spring-boot-enterprise-architecture', 'docker-deployment-practice'],
     evidence: {
       status: evidenceStatus.concept,
-      summary: '本站仅展示移动入口和后台处理路径的静态示意，不是可运行小程序，也不证明真实账号、消息或支付集成。',
+      summary: '这里展示的是网页原型，未发布小程序，也未接入真实登录、订单或支付服务。',
       sources: [
         'src/data/solutions.ts',
         'src/components/reisun/SystemPreview.astro',

@@ -20,7 +20,7 @@ const choices = [
   {
     tiers: ['go'],
     text: 'ChatGPT Go',
-    note: '日常问答、文档与轻量任务',
+    note: '日常问答与文件处理',
     href: '/ai/chatgpt-go',
     icon: 'tabler:message-circle',
     tone: 'green',
@@ -28,7 +28,7 @@ const choices = [
   {
     tiers: ['codex'],
     text: 'Codex 点数',
-    note: '按需为编程任务加购点数',
+    note: '按点数加购',
     href: '/ai/codex-credits',
     icon: 'tabler:code',
     tone: 'blue',
@@ -65,7 +65,7 @@ const support = [
   },
   {
     title: '售后与退款',
-    detail: '从原订单联系实际交易方',
+    detail: '打开原订单，联系卖家',
     href: '/ai/order-help#refund',
     icon: 'tabler:headset',
   },
@@ -93,8 +93,8 @@ const schema = {
     <section class="store-hero" id="membership-shopping" aria-labelledby="showcase-heading">
       <div class="shop-width hero-inner">
         <div class="hero-copy">
-          <h1 id="showcase-heading">选对你的 <span>AI 订阅。</span></h1>
-          <p>选好套餐，前往店铺下单。</p>
+          <h1 id="showcase-heading">AI 会员<span>订阅</span></h1>
+          <p>ChatGPT、Gemini 会员与 Codex 点数</p>
           <div class="hero-actions">
             <a class="hero-primary" href="#shop-products">选购套餐</a>
             <a class="text-link" href="/ai/tools/compare">套餐对比</a>
@@ -120,7 +120,7 @@ const schema = {
         <a class="text-link" href="/ai/products#catalog-filters">全部商品 <span aria-hidden="true">›</span></a>
       </div>
       <ShopTierShowcase {items} />
-      {items.length > 0 && <p class="store-handoff">在店铺选择对应地区和规格。</p>}
+      {items.length > 0 && <p class="store-handoff">点击「立即购买」进入店铺，选择地区和规格。</p>}
     </section>
     {
       choices.length > 0 && (
@@ -310,9 +310,8 @@ const schema = {
   }
   .choices a {
     height: 100%;
-    border: 1px solid #e4e9f2;
-    background: #fff;
-    border-radius: 14px;
+    border-top: 1px solid #dbe2ed;
+    padding-inline: 0.25rem;
   }
   .choices a:hover,
   .support-strip a:hover {
@@ -360,8 +359,7 @@ const schema = {
   .support-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: #eaf0fb;
-    border-radius: 16px;
+    border-block: 1px solid #dbe2ed;
     padding: 0.4rem;
   }
   .support-strip a {

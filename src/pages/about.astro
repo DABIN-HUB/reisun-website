@@ -13,24 +13,24 @@ const metadata = {
 const focus = [
   {
     title: '业务应用与协作',
-    description: '围绕角色、权限和业务状态，规划 Java 企业应用、ERP / OA 和多端工作界面。',
+    description: '同一张采购单，采购员可以改数量，主管负责审批，仓库按到货数量入库。',
     href: '/services#java-enterprise',
   },
   {
-    title: '设备数据与可观测性',
-    description: '从点位和接入条件出发，确认数据来源、处理方式与异常恢复路径。',
+    title: '设备采集与监控',
+    description: '设备停机和网络断线都可能导致读数不变。看板上要能分清这两种情况。',
     href: '/services#industrial-iot',
   },
   {
     title: '系统对接与维护',
-    description: '梳理接口、外部依赖和数据边界，为既有系统接入、升级和继续维护留出空间。',
+    description: '旧系统换接口时，逐项核对字段、历史数据和同步失败后的补发方式。',
     href: '/services#data-integration',
   },
 ];
 const workingSteps = [
   { title: '梳理需求', description: '确认谁在使用、哪里受阻，以及怎样算完成。' },
-  { title: '方案与原型', description: '对齐核心流程、界面原型、技术选型和本期边界。' },
-  { title: '分段实施', description: '按约定里程碑展示进展，及时确认反馈和范围变化。' },
+  { title: '方案与原型', description: '用原型走一遍实际业务，定下第一版要做的功能。' },
+  { title: '分段实施', description: '每做完一段就演示一次，记录需要调整的地方。' },
   { title: '测试与交接', description: '按约定场景验收，交接代码、接口和部署说明，并明确维护安排。' },
 ];
 ---
@@ -39,7 +39,8 @@ const workingSteps = [
   <Frame>
     <header class="corp-width corp-intro about-intro">
       <h1>关于 {brand.name}</h1><p id="brand-heading">
-        提供软件开发与技术服务，关注企业业务流程、设备数据接入与系统集成。先厘清使用场景和实施边界，再确定一套可以逐步交付和维护的方案。
+        我主要做 Java
+        后端开发，接触最多的是工业设备采集和企业管理系统。项目可以从一台设备、一张单据或一个需要改造的接口开始。
       </p>
     </header>
     <section class="corp-width corp-chapter" aria-labelledby="capabilities-heading">

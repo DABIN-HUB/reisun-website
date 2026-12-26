@@ -23,9 +23,9 @@ import { getBlogPermalink } from '~/utils/permalinks';
 const posts = await findLatestPosts({ count: 3 });
 const project = cases[0];
 const examples = [
-  { id: 'java-enterprise', art: enterprise, description: '围绕业务规则、审批和权限，定制企业应用。' },
-  { id: 'industrial-iot', art: iot, description: '连接设备与数据看板，让点位、状态和告警有据可查。' },
-  { id: 'data-integration', art: integration, description: '梳理接口与数据口径，连接原本分散的系统。' },
+  { id: 'java-enterprise', art: enterprise, description: '按岗位设置权限，跟踪合同审批、开票和回款。' },
+  { id: 'industrial-iot', art: iot, description: '查看设备读数、断线时间和最近一次告警。' },
+  { id: 'data-integration', art: integration, description: '打通订单、采购和库存系统，减少重复录入。' },
 ].map((item) => ({ ...item, title: services.find((service) => service.id === item.id)?.title ?? item.id }));
 const metadata = {
   robots: { index: true },
@@ -49,8 +49,8 @@ const websiteSchema = {
     <section class="corp-band home-hero" aria-labelledby="showcase-heading">
       <div class="corp-width home-hero-layout">
         <div class="home-copy">
-          <h1 id="showcase-heading">让设备开口，<br />让数据<span>说话。</span></h1>
-          <p>企业软件定制、工业数据采集与系统集成</p>
+          <h1 id="showcase-heading">工业数据采集<br /><span>与软件定制</span></h1>
+          <p>接入 PLC 和仪表，开发生产看板、告警和报表。</p>
           <div class="corp-actions">
             <a class="corp-button" href="/contact">聊聊项目</a><a class="corp-button corp-button-outline" href="/cases"
               >查看案例</a
@@ -80,14 +80,14 @@ const websiteSchema = {
               decoding="async"
             />
           </div>
-          <figcaption>概念演示 · 数据仅作示意</figcaption>
+          <figcaption>模拟数据</figcaption>
         </figure>
       </div>
     </section>
 
     <section id="services" class="corp-width corp-section" aria-labelledby="home-services-heading">
       <div class="corp-spread home-section-heading">
-        <h2 id="home-services-heading">我们能帮你做什么？</h2><a class="corp-link" href="/services"
+        <h2 id="home-services-heading">开发服务</h2><a class="corp-link" href="/services"
           >全部服务 <span aria-hidden="true">↗</span></a
         >
       </div>
@@ -115,7 +115,7 @@ const websiteSchema = {
     <section class="corp-band corp-section" aria-labelledby="home-case-heading">
       <div class="corp-width">
         <div class="corp-spread home-section-heading">
-          <h2 id="home-case-heading">精选案例</h2><a class="corp-link" href="/cases"
+          <h2 id="home-case-heading">产线监控演示</h2><a class="corp-link" href="/cases"
             >全部案例 <span aria-hidden="true">↗</span></a
           >
         </div>
@@ -152,14 +152,16 @@ const websiteSchema = {
     padding-block: clamp(28px, 3.4vw, 58px);
   }
   .home-copy h1 {
-    font-size: clamp(38px, 5.2vw, 76px);
+    font-size: clamp(36px, 4.85vw, 70px);
     line-height: 1.16;
     letter-spacing: -0.045em;
     max-inline-size: 7em;
     text-wrap: balance;
   }
   .home-copy p {
-    margin-top: 15px;
+    margin-top: 18px;
+    max-width: 21em;
+    text-wrap: pretty;
     font-size: clamp(16px, 1.6vw, 23px);
   }
   .home-copy .corp-actions {

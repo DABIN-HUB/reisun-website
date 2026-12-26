@@ -9,17 +9,17 @@ import { cases, caseCategories, caseDemoNotice } from '~/data/cases';
 const metadata = {
   title: '软件定制开发概念演示｜工业物联网、ERP、合同流程与小程序',
   description:
-    '查看工业物联网、ERP、合同审批与小程序的四个概念演示案例，了解虚拟场景、功能规划和架构选型。技术组合不是实际使用记录，价值不是测得成果，不代表真实客户交付。',
+    '查看工业物联网、ERP、合同审批与小程序的四个概念演示，了解虚拟场景、功能规划和架构选型。技术组合不是实际使用记录，价值不是测得成果，不代表真实客户交付。',
 };
 ---
 
 <PageLayout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>案例中心</h1><p>从设备监控到企业协作，看不同业务场景下的信息组织、流程与系统设计。</p>
+      <h1>案例中心</h1><p>在模拟产线上切换工位、查看采样记录，或看看一张采购单怎样流转到仓库。</p>
     </header>
     <section class="corp-width case-library" aria-labelledby="case-library-title">
-      <h2 id="case-library-title">概念演示案例</h2>
+      <h2 id="case-library-title">概念演示</h2>
       <p class="corp-note">{caseDemoNotice}</p>
       <CaseFilter categories={caseCategories} total={cases.length}>
         {

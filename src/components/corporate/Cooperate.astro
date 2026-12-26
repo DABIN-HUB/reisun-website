@@ -4,12 +4,12 @@ interface Props {
   description?: string;
   headingId?: string;
 }
-const { title = '有项目想聊？', description = '说说现在的流程、想解决的问题和已有条件。', headingId } = Astro.props;
+const { title = '项目咨询', description = '发一张脱敏的表单或界面截图，标出最想改的地方。', headingId } = Astro.props;
 ---
 
 <section class="corp-call corp-band" aria-label="项目合作">
   <div class="corp-width corp-spread">
     <div><h2 id={headingId}>{title}</h2><p>{description}</p></div>
-    <a class="corp-button" href="/contact">聊聊项目 <span aria-hidden="true">↗</span></a>
+    <a class="corp-button" href="/contact">联系开发者 <span aria-hidden="true">↗</span></a>
   </div>
 </section>
