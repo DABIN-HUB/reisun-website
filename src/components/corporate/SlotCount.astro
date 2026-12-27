@@ -1,0 +1,45 @@
+---
+import { replaySlots, reschedule } from '~/data/demos';
+interface Props {
+  shiftSlot: (typeof replaySlots)[number];
+  detail?: boolean;
+}
+const { shiftSlot: slot, detail = false } = Astro.props;
+const index = replaySlots.indexOf(slot);
+const values = index === -1 ? [slot] : [0, 2, 3].map((phase) => reschedule(phase)[index]);
+---
+
+{
+  values.map(({ booked, capacity }, i) => (
+    <span
+      class:list={{ initial: values.length > 1 && i === 0, moved: i === 1, blocked: i === 2 }}
+      data-time={slot.time}
+    >
+      {detail && (
+        <>
+          <progress aria-label={`${slot.time} 已排人数`} max={capacity} value={booked} />
+          已排 {booked} / {capacity} 位 ·{' '}
+        </>
+      )}
+      {booked === capacity ? '满员' : `余 ${capacity - booked} 位`}
+    </span>
+  ))
+}
+<style>
+  progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin: 10px 0;
+    accent-color: #6045ac;
+  }
+  .moved,
+  .blocked,
+  :global(.case-detail:has(#replay-2:checked, #replay-3:checked)) .initial {
+    display: none;
+  }
+  :global(.case-detail:has(#replay-2:checked)) .moved,
+  :global(.case-detail:has(#replay-3:checked)) .blocked {
+    display: inline;
+  }
+</style>

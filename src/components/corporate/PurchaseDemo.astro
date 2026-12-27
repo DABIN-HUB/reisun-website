@@ -5,7 +5,7 @@ import { purchases } from '~/data/demos';
 
 <div class="demo-options" role="group" aria-label="选择采购单">
   {
-    purchases.map(({ code, material, ordered, received, waiting, stock, balance, receipts }, i) => (
+    purchases.map(({ code, material, ordered, received, waiting, stock, balance, receipts, vouchers }, i) => (
       <Choice name="purchase" id={`purchase-${i}`} label={code} selected={!i}>
         <div class="ledger">
           <div>
@@ -52,7 +52,7 @@ import { purchases } from '~/data/demos';
           </dl>
         </div>
         <table>
-          <caption>{code} · 收货流水</caption>
+          <caption>{code} · 收货流水（件）</caption>
           <thead>
             <tr>
               <>
@@ -65,14 +65,13 @@ import { purchases } from '~/data/demos';
           </thead>
           <tbody>
             {receipts.length ? (
-              receipts.map((qty, index) => {
-                const total = receipts.slice(0, index + 1).reduce((a, b) => a + b, 0);
+              vouchers.map((voucher, index) => {
                 return (
                   <tr>
                     <th scope="row">第 {index + 1} 批</th>
-                    <td>+{qty}</td>
-                    <td>{stock + total}</td>
-                    <td>{ordered - total}</td>
+                    <td>+{voucher.qty}</td>
+                    <td>{voucher.balance}</td>
+                    <td>{voucher.waiting}</td>
                   </tr>
                 );
               })
@@ -83,11 +82,69 @@ import { purchases } from '~/data/demos';
             )}
           </tbody>
         </table>
+        {vouchers.length > 0 && (
+          <details data-vouchers>
+            <summary>查看原始收货凭证（{vouchers.length} 张）</summary>
+            <div class="vouchers">
+              {vouchers.map((v) => (
+                <article>
+                  <h4>流水号 {v.serial}</h4>
+                  <dl>
+                    {[
+                      ['关联采购单', code],
+                      ['收货日期', v.date],
+                      ['仓库', v.warehouse],
+                      ['模拟岗位', v.role],
+                      ['实收', `${v.qty} 件`],
+                      ['入库状态', v.status],
+                      ['库存结余', `${v.balance} 件`],
+                    ].map(([key, value]) => (
+                      <div>
+                        <dt>{key}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </details>
+        )}
       </Choice>
     ))
   }
 </div>
+<script>
+  function closeVouchers() {
+    document.querySelectorAll<HTMLDetailsElement>('[data-vouchers][open]').forEach((item) => (item.open = false));
+  }
+  document.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.matches('#demo input[name=purchase]')) closeVouchers();
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#purchase-')) closeVouchers();
+  });
+</script>
 <style>
+  .vouchers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+  .vouchers article {
+    background: white;
+    border-top: 2px solid var(--corp-blue);
+    padding: 14px;
+    font-size: 15px;
+  }
+  .vouchers dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px dashed var(--corp-line);
+    padding-block: 5px;
+  }
   .ledger .receipt-state {
     color: #006958;
     font-weight: 600;

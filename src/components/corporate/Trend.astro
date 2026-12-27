@@ -1,42 +1,147 @@
 ---
-import { sampleTime, type stations } from '~/data/demos';
+import type { stations } from '~/data/demos';
 interface Props {
   station: (typeof stations)[number];
   compact?: boolean;
 }
 const { station, compact = false } = Astro.props;
-const { label, unit, readings } = station;
+const { label, unit, readings, samples, threshold } = station;
 const min = Math.min(...readings) - 1;
 const max = Math.max(...readings) + 1;
-const points = readings.map((value, i) => [
-  8 + (424 * i) / (readings.length - 1),
-  116 - (108 * (value - min)) / (max - min),
-]);
+const last = samples.length - 1;
+const x = (i: number) => 10 + (420 * i) / last;
+const y = (value: number) => 116 - (108 * (value - min)) / (max - min);
+const points = readings.map((value, i) => `${x(i)},${y(value)}`).join(' ');
+const offline = readings.length < samples.length;
+const messages = samples.map(
+  ({ time, value, quality }) => `${time} · ${value === null ? '' : `${value} ${unit} · `}${quality}`
+);
 ---
 
 <figure>
-  <svg viewBox="0 0 440 124" role="img" aria-label={`${label}趋势，每五分钟读数 ${readings.join('、')} ${unit}`}>
-    {[8, 62, 116].map((y) => <path d={`M8 ${y}h424`} stroke="var(--corp-line)" stroke-dasharray="4 4" />)}
-    <polygon points={`8,116 ${points.map((p) => p.join(',')).join(' ')} 432,116`} fill="currentColor" opacity=".07"
-    ></polygon>
-    <polyline points={points.map((p) => p.join(',')).join(' ')} stroke="currentColor" stroke-width="3" fill="none"
-    ></polyline>
-    {points.map(([x, y]) => <circle cx={x} cy={y} r="4" fill="white" stroke="currentColor" stroke-width="2.5" />)}
-  </svg>
-  <figcaption>
-    08:00 <span>{compact ? station.metric : '每 5 分钟采样'}</span>{sampleTime(readings.length - 1)}
-  </figcaption>
+  <reisun-trend>
+    <div class="plot">
+      <svg
+        viewBox="0 0 440 124"
+        role="img"
+        aria-label={`${label}趋势，每五分钟读数 ${readings.join('、')} ${unit}${offline ? '，08:35 起断线' : ''}`}
+      >
+        {[8, 62, 116].map((row) => <path d={`M10 ${row}h420`} stroke="var(--corp-line)" stroke-dasharray="4 4" />)}
+        {
+          offline && (
+            <rect data-outage x={x(readings.length)} width={440 - x(readings.length)} height="124" fill="#fae6ce" />
+          )
+        }
+        <polygon points={`10,116 ${points} ${x(readings.length - 1)},116`} fill="currentColor" opacity=".07"></polygon>
+        {
+          threshold !== undefined && (
+            <path
+              data-threshold={threshold}
+              d={`M10 ${y(threshold)}h420`}
+              stroke="#984000"
+              stroke-dasharray="6 4"
+              stroke-width="2"
+            />
+          )
+        }
+        <polyline points={points} stroke="currentColor" stroke-width="3" fill="none"></polyline>
+        {
+          readings.map((value, i) => (
+            <circle cx={x(i)} cy={y(value)} r="4" fill="white" stroke="currentColor" stroke-width="2.5" />
+          ))
+        }
+        {!compact && <line x1={x(last)} x2={x(last)} y1="0" y2="124" stroke="currentColor" stroke-width="2" />}
+      </svg>
+      {
+        !compact && (
+          <input
+            hidden
+            type="range"
+            min="0"
+            max={last}
+            step="1"
+            value={last}
+            data-samples={JSON.stringify(messages)}
+            aria-label={`${label}${station.metric}，左右方向键查值`}
+          />
+        )
+      }
+    </div>
+    {!compact && <output>{messages[last]}</output>}
+  </reisun-trend>
+  <figcaption>08:00 <span>{compact ? station.metric : '每 5 分钟采样'}</span>{samples[last].time}</figcaption>
+  {threshold !== undefined && <p class="key">虚线：超温阈值 {threshold} °C</p>}
+  {offline && <p class="key">阴影：08:35 起断线，未采到新数据</p>}
 </figure>
+<script>
+  class Trend extends HTMLElement {
+    connectedCallback() {
+      const range = this.querySelector('input');
+      const output = this.querySelector('output');
+      const cursor = this.querySelector('line');
+      if (!range || !output || !cursor) return;
+      const messages: string[] = JSON.parse(range.dataset.samples ?? '[]');
+      const update = () => {
+        const i = range.valueAsNumber;
+        const pos = String(10 + (420 * i) / Number(range.max));
+        cursor.setAttribute('x1', pos);
+        cursor.setAttribute('x2', pos);
+        output.value = messages[i];
+        range.setAttribute('aria-valuetext', messages[i]);
+      };
+      range.hidden = false;
+      range.oninput = update;
+      range.onpointermove = (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const bounds = range.getBoundingClientRect();
+        range.valueAsNumber = Math.round(
+          ((((event.clientX - bounds.left) * 440) / bounds.width - 10) * Number(range.max)) / 420
+        );
+        update();
+      };
+      update();
+    }
+  }
+  if (!customElements.get('reisun-trend')) customElements.define('reisun-trend', Trend);
+</script>
 <style>
   figure {
     min-width: 0;
   }
-  svg {
+  reisun-trend,
+  svg,
+  output {
     display: block;
-    color: var(--corp-blue);
     width: 100%;
   }
-  figure figcaption {
+  .plot {
+    position: relative;
+  }
+  svg {
+    color: var(--corp-blue);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    margin: 0;
+    opacity: 0;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .plot:has(input:focus-visible) {
+    outline: 2px solid var(--corp-blue);
+    outline-offset: 3px;
+  }
+  output {
+    font-size: 15px;
+    font-weight: 650;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption {
     display: flex;
     justify-content: space-between;
     color: var(--corp-muted);
@@ -44,5 +149,10 @@ const points = readings.map((value, i) => [
     margin-top: 6px;
     gap: 4px;
     flex-wrap: wrap;
+  }
+  figure .key {
+    color: #984000;
+    font-size: 14px;
+    margin-top: 6px;
   }
 </style>

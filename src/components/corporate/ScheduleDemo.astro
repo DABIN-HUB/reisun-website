@@ -1,30 +1,86 @@
 ---
 import Choice from './DemoChoice.astro';
-import { shifts } from '~/data/demos';
+import SlotCount from './SlotCount.astro';
+import { shifts, replaySlots, reschedule } from '~/data/demos';
+const stages = [
+  ['原预约', '原时段已约，接待 A 为你保留名额。'],
+  ['申请改期', '等待门店确认。原名额保留，次日 13:00 尚未占位。'],
+  ['门店确认', '改期成功，已改至 6 月 11 日 13:00。原名额已释放。'],
+  ['模拟新时段被占满', '改期未成功。保留原预约，请另选时段。'],
+];
 const steps = ['待确认', '已确认', '服务中', '已完成'];
 ---
 
+<div class="demo-options replay" role="group" aria-label="预约 A-0610 改期回放">
+  {
+    stages.map(([label, note], i) => (
+      <Choice name="replay" id={`replay-${i}`} selected={i === 0} {label}>
+        <div class="schedule">
+          <div class="shift">
+            <>
+              <h3>顾客预约单 · A-0610</h3>
+              <p>{note}</p>
+              <strong>{i === 2 ? '6 月 11 日 13:00' : '6 月 10 日 16:00'}</strong>
+            </>
+          </div>
+          <div>
+            <h3>店员排班</h3>
+            {reschedule(i).map(({ booked, capacity, time }, j) => (
+              <div class="occupancy">
+                <span>
+                  {shifts[j].date} {time}
+                </span>
+                <b>
+                  余 {capacity - booked} 位{booked === capacity ? ' · 满员' : ''}
+                </b>
+                <progress value={booked} max={capacity} aria-label={`${time} 已约人数`} />
+                <small>
+                  已约 {booked} / {capacity} 位
+                </small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Choice>
+    ))
+  }
+</div>
+<noscript
+  ><table>
+    <caption>改期前后余位对照</caption><thead><tr><th>阶段</th>{replaySlots.map((s) => <th>{s.time}</th>)}</tr></thead
+    ><tbody
+      >{
+        stages.map(([label], i) => (
+          <tr>
+            <th>{label}</th>
+            {reschedule(i).map((s) => (
+              <td>{s.capacity - s.booked}</td>
+            ))}
+          </tr>
+        ))
+      }</tbody
+    >
+  </table></noscript
+>
 <div class="demo-options" role="group" aria-label="选择预约日期">
   {
     shifts.map(({ date, slots }, day) => (
       <Choice name="date" id={`date-${day}`} label={date} selected={!day}>
         <div class="demo-options" role="group" aria-label="选择预约时段">
-          {slots.map(({ time, staff, capacity, booked, step, note }, slot) => (
-            <Choice name={`slot-${day}`} id={`slot-${day}-${slot}`} label={time} selected={!slot}>
+          {slots.map(({ time, staff, step, note }, slot) => (
+            <Choice
+              name={`slot-${day}`}
+              id={`slot-${day}-${slot}`}
+              label={time}
+              selected={slots[slot] === replaySlots[day]}
+            >
               <div class="schedule">
                 <div class="shift">
                   <h3>
                     {date} · {time}
                   </h3>
                   <p>当班店员：{staff}</p>
-                  <div class="places" aria-hidden="true">
-                    {Array.from({ length: capacity }, (_, i) => (
-                      <span class:list={[{ taken: i < booked }]} />
-                    ))}
-                  </div>
-                  <p>
-                    已排 {booked} / {capacity} 位 · {capacity === booked ? '满员' : `余 ${capacity - booked} 位`}
-                  </p>
+                  <SlotCount shiftSlot={slots[slot]} detail />
                 </div>
                 <div>
                   <h3>门店排班 · {date}</h3>
@@ -33,19 +89,21 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
                       <li aria-current={s.time === time ? 'time' : undefined}>
                         <b>{s.time}</b>
                         <span>{s.staff}</span>
-                        <span>{s.capacity - s.booked ? '余 ' + (s.capacity - s.booked) + ' 位' : '满员'}</span>
+                        <SlotCount shiftSlot={s} />
                       </li>
                     ))}
                   </ul>
-                  <h4>这笔预约的进度</h4>
+                  <h4>时段说明</h4>
                   <p>{note}</p>
-                  <ol role="list" aria-label="预约进度">
-                    {steps.map((name, i) => (
-                      <li class:list={[{ done: i <= step }]} aria-current={i === step ? 'step' : undefined}>
-                        {name}
-                      </li>
-                    ))}
-                  </ol>
+                  {!replaySlots.includes(slots[slot]) && (
+                    <ol role="list" aria-label="预约进度">
+                      {steps.map((name, i) => (
+                        <li class:list={[{ done: i <= step }]} aria-current={i === step ? 'step' : undefined}>
+                          {name}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
               </div>
             </Choice>
@@ -99,19 +157,30 @@ const steps = ['待确认', '已确认', '服务中', '已完成'];
     font-weight: 650;
   }
 
-  .places {
-    display: flex;
-    gap: 6px;
-    margin: 12px 0 6px;
+  .replay {
+    margin-bottom: 24px;
   }
-  .places span {
-    flex: 1;
-    height: 8px;
-    border-radius: 4px;
-    background: #c9d4e5;
+  .occupancy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    align-items: center;
+    margin-top: 14px;
+    font-size: clamp(13px, 1.4vw, 16px);
   }
-  .places .taken {
-    background: var(--corp-blue);
+  .occupancy progress {
+    accent-color: var(--corp-blue);
+    width: 100%;
+    min-width: 0;
+    height: 10px;
+  }
+  .occupancy b,
+  .shift strong {
+    color: #6045ac;
+  }
+  .shift strong {
+    display: block;
+    margin-top: 12px;
   }
   .schedule ol {
     display: flex;

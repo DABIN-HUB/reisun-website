@@ -39,7 +39,15 @@ import { stations, sampleTime } from '~/data/demos';
                 {metric} · {offline ? '断线前采样' : '最近采样'} <time>{time}</time>
               </p>
               <p class="meter">
-                <strong>{offline ? '-' : readings.at(-1)}</strong> {offline ? `上次 ${readings.at(-1)} ${unit}` : unit}
+                {offline ? (
+                  <>
+                    <b>当前无数据</b>，上次 {readings.at(-1)} {unit}
+                  </>
+                ) : (
+                  <>
+                    <strong>{readings.at(-1)}</strong> {unit}
+                  </>
+                )}
               </p>
               <p class:list={['event', { warning: i !== 0 }]}>
                 {i === 0 ? '无告警' : '告警'}：{event}
@@ -74,16 +82,26 @@ import { stations, sampleTime } from '~/data/demos';
           </details>
           <details>
             <summary>查看采样记录</summary>
-            <dl>
-              {readings.map((value, n) => (
-                <div>
-                  <dt>{sampleTime(n)}</dt>
-                  <dd>
-                    {value} {unit}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <table>
+              <thead>
+                <tr>
+                  <>
+                    <th>时间</th>
+                    <th>读数（{unit}）</th>
+                    <th>有效性</th>
+                  </>
+                </tr>
+              </thead>
+              <tbody>
+                {station.samples.map((sample) => (
+                  <tr>
+                    <th scope="row">{sample.time}</th>
+                    <td>{sample.value ?? '-'}</td>
+                    <td>{sample.quality}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </details>
         </Choice>
       );
@@ -91,6 +109,19 @@ import { stations, sampleTime } from '~/data/demos';
   }
 </div>
 <style>
+  table {
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+  }
+  th,
+  td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--corp-line);
+  }
+  th:first-child {
+    white-space: nowrap;
+  }
   .point dl {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   }
@@ -178,9 +209,6 @@ import { stations, sampleTime } from '~/data/demos';
     }
     .fleet b {
       font-size: 13px;
-    }
-    .fleet time {
-      display: none;
     }
   }
   .reading {

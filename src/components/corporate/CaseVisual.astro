@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { purchases, versions, shifts, stations } from '~/data/demos';
 import Trend from './Trend.astro';
+import SlotCount from './SlotCount.astro';
 
 import industrial from '~/assets/commercial/case-industrial.webp';
 import type { CaseVariant } from '~/data/cases';
@@ -85,7 +86,7 @@ const station = stations[1];
                     <div class="slot">
                       {slot.time}
                       <small>
-                        {slot.staff} · {slot.capacity === slot.booked ? '满员' : `余 ${slot.capacity - slot.booked} 位`}
+                        {slot.staff} · <SlotCount shiftSlot={slot} />
                       </small>
                     </div>
                   ))}

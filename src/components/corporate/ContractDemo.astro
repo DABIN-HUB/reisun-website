@@ -5,73 +5,104 @@ import { versions } from '~/data/demos';
 
 <div class="demo-options" role="group" aria-label="选择合同版本">
   {
-    versions.map(({ version, date, status, reviewer, note, clause, delivery, payment, next }, i) => (
-      <Choice name="version" id={`version-${i}`} label={version} selected={i === versions.length - 1}>
-        <div class="record">
-          <div class="paper">
-            <>
-              <p>审批文件 · {date}</p>
-              <h3>设备采购合同-{version}.pdf</h3>
-            </>
-            <dl class="identity">
-              <div>
-                <>
-                  <dt>合同编号</dt>
-                  <dd>RS-DEMO-001</dd>
-                </>
-              </div>
-              <div>
-                <>
-                  <dt>含税金额（示例）</dt>
-                  <dd>¥ 86,000.00</dd>
-                </>
-              </div>
-              <div>
-                <>
-                  <dt>签署状态</dt>
-                  <dd>尚未签署</dd>
-                </>
-              </div>
-            </dl>
-            <h4>第四条 验收与付款</h4>
-            <div class:list={['clauses', { compare: i > 0 }]}>
-              {i > 0 && (
+    versions.map(
+      (
+        {
+          version,
+          date,
+          status,
+          reviewer,
+          note,
+          terms,
+          milestone,
+          previous,
+          changes,
+          removed,
+          reason,
+          delivery,
+          payment,
+          next,
+        },
+        i
+      ) => (
+        <Choice name="version" id={`version-${i}`} label={version} selected={i === versions.length - 1}>
+          <div class="record">
+            <div class="paper">
+              <>
+                <p>
+                  修订日期 {date} · {i === versions.length - 1 ? '当前版本' : '历史版本'}
+                </p>
+                <h3>设备采购合同-{version}.pdf</h3>
+              </>
+              <dl class="identity">
                 <div>
-                  <small>上一稿 · {versions[i - 1].version}</small>
-                  <p>
-                    <del>{versions[i - 1].clause}</del>
-                  </p>
-                  <p>{versions[i - 1].delivery}</p>
+                  <>
+                    <dt>合同编号</dt>
+                    <dd>RS-DEMO-001</dd>
+                  </>
                 </div>
-              )}
-              <div>
-                <small>本稿 · {version}</small>
-                <>
-                  <p>{i === 0 ? clause : <ins>{clause}</ins>}</p>
-                  <p>{delivery}</p>
-                </>
+                <div>
+                  <>
+                    <dt>含税金额（示例）</dt>
+                    <dd>¥ 86,000.00</dd>
+                  </>
+                </div>
+                <div>
+                  <>
+                    <dt>签署状态</dt>
+                    <dd>尚未签署</dd>
+                  </>
+                </div>
+              </dl>
+              <h4>第四条 验收与付款</h4>
+              <div class:list={['clauses', { compare: i > 0 }]}>
+                {previous && (
+                  <div>
+                    <small>
+                      上一稿 · {previous.version} · {previous.date}
+                    </small>
+                    <p>{previous.terms.map((part) => (removed.includes(part.trim()) ? <del>{part}</del> : part))}</p>
+                    <p>
+                      {previous.milestone.map((part) => (
+                        <>{removed.includes(part) ? <del>{part}</del> : part} </>
+                      ))}
+                    </p>
+                  </div>
+                )}
+                <div>
+                  <small>
+                    本稿 · {version} · {date}
+                  </small>
+                  <p>{terms.map((part) => (changes.includes(part.trim()) ? <ins>{part}</ins> : part))}</p>
+                  <p>
+                    {milestone.map((part) => (
+                      <>{changes.includes(part) ? <ins>{part}</ins> : part} </>
+                    ))}
+                  </p>
+                </div>
               </div>
+              <p>修订说明：{reason}</p>
+            </div>
+            <div>
+              <>
+                <h3>
+                  {reviewer} · {status}
+                </h3>
+                <p>{note}</p>
+              </>
+              <h4>本版履约节点</h4>
+              <ol role="list">
+                <>
+                  <li>{delivery}</li>
+                  <li>{payment}</li>
+                </>
+              </ol>
+              <p>{next}</p>
             </div>
           </div>
-          <div>
-            <>
-              <h3>
-                {reviewer} · {status}
-              </h3>
-              <p>{note}</p>
-            </>
-            <h4>本版履约节点</h4>
-            <ol role="list">
-              <>
-                <li>{delivery}</li>
-                <li>{payment}</li>
-              </>
-            </ol>
-            <p>{next}</p>
-          </div>
-        </div>
-      </Choice>
-    ))
+        </Choice>
+      )
+    )
   }
 </div>
 <style>
@@ -110,10 +141,12 @@ import { versions } from '~/data/demos';
     background: #dbf4ea;
     text-underline-offset: 4px;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 720px) {
     .compare {
       grid-template-columns: 1fr 1fr;
     }
+  }
+  @media (min-width: 1024px) {
     .record {
       grid-template-columns: 1.7fr 1fr;
     }
@@ -167,10 +200,5 @@ import { versions } from '~/data/demos';
     padding-block: 8px;
     display: grid;
     gap: 6px;
-  }
-  @media (min-width: 720px) and (max-width: 1023px) {
-    .record {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>
