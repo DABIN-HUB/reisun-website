@@ -26,6 +26,9 @@ export interface Solution {
   icon: string;
   audience: string;
   introduction: string;
+  input: string;
+  output: string;
+  exception: string;
   startingPoint: string;
   problems: SolutionPoint[];
   architecture: SolutionArchitectureDefinition;
@@ -50,8 +53,11 @@ export const solutions: Solution[] = [
     variant: 'industrial',
     icon: 'tabler:cpu',
     audience: '适合需要接入 PLC、仪表或监控多条产线的工厂。',
-    introduction:
-      '看板上的温度一直没变，可能是设备运行平稳，也可能是网关断了。把最后采样时间和连接状态放在读数旁边，值班人员就知道该查哪里。',
+    introduction: '先接一台 PLC，核对仪表、网关和时序库里的同一次采样，再决定哪些点位可以批量接入。',
+    input: '设备型号、协议手册、网络边界和一组已知原始值。',
+    output: '点位映射表、带质量标记的采样记录和断线时间段。',
+    exception:
+      '断开测试网关，确认监控端标记断线、曲线留空，最后有效时间不变。重连后须等到新样本通过校验，再与仪表和时序库核对时间、单位及读数。',
     startingPoint: '挑一台设备，读取几个关键点位，和仪表显示值逐一比对，再测试断线重连。',
     problems: [
       {
@@ -169,8 +175,11 @@ export const solutions: Solution[] = [
     variant: 'enterprise',
     icon: 'tabler:building-community',
     audience: '适合有采购、仓储和审批需求的企业。',
-    introduction:
-      '采购单批了 100 件，仓库只收到 80 件。入库按实收数量记，剩余 20 件留在待收清单，采购和仓库都能查回原单。',
+    introduction: '从财务对账单倒查每一笔入库，明确谁开采购单、谁确认实收、谁处理回执丢失。',
+    input: '已审批的采购单行、物料编码和仓库收货流水。',
+    output: '按原单行汇总的待收数量、入库回执和财务对账明细。',
+    exception:
+      '重发仓库 W1 的收货流水 R-08。按仓库和流水号找到已入账记录，内容一致就返回原回执，库存与对账单均不增加。若数量不同，暂停入账并列出差异供复核。',
     startingPoint: '拿一张分批到货的采购单，看看采购、仓库和财务各自需要记录哪些数量。',
     problems: [
       {
@@ -273,8 +282,11 @@ export const solutions: Solution[] = [
     variant: 'contract',
     icon: 'tabler:file-description',
     audience: '适合由业务、法务和财务共同审核合同的团队。',
-    introduction:
-      '审批通过后又改了付款条款，怎样查到审批人当时看的版本？把审批记录和文件快照一起保存，签订后按合同约定跟踪回款日期。',
+    introduction: '先确定每次送审要冻结哪些文件，再把签署件和履约计划关联到获批的版本。',
+    input: '脱敏合同模板、附件清单、审批权限和改版重审规则。',
+    output: '每一稿的文件快照、审批轨迹，以及签署后才启用的履约台账。',
+    exception:
+      '撤回第二稿，再提交同名新附件。用有权限的账号从旧审批实例查版本号，再按附件编号打开原文件，核对仍是第二稿且意见未串到新稿。',
     startingPoint: '用一份脱敏模板标出哪些条款修改后需要重新送审。',
     problems: [
       {
@@ -389,8 +401,11 @@ export const solutions: Solution[] = [
     variant: 'mobile',
     icon: 'tabler:device-mobile',
     audience: '适合提供到店预约、改期和进度查询的门店。',
-    introduction:
-      '两位顾客同时选中最后一个名额，门店只能接待一位。预约页和店员后台共用一份排班表，提交时再查一次余量。',
+    introduction: '先约定门店在哪一步扣减名额，再设计顾客看到的待确认、已约和满员三种结果。',
+    input: '门店班次、容量、确认规则和带请求号的预约申请。',
+    output: '按预约号可查的处理结果，以及顾客端和店员端共用的剩余名额。',
+    exception:
+      '两人同时抢最后一个名额，门店并发确认两单。核对只有一单成功，余量为零；另一单提示满员另选。若是改期失败，原预约仍保留。',
     startingPoint: '从一天的排班表开始，标清每班能接待几人、改期时何时释放名额。',
     problems: [
       {
@@ -399,7 +414,7 @@ export const solutions: Solution[] = [
       },
       {
         title: '最后一个名额被两人同时选中',
-        description: '提交时再次检查余量，只为成功的预约保留名额。另一位顾客可以重新选择时段。',
+        description: '提交申请不代表已约上。门店确认时核对余量并写入预约，只有成功的一单占用名额。',
       },
       {
         title: '改期后怎样通知顾客？',

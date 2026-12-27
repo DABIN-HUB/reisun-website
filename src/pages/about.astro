@@ -3,6 +3,7 @@ import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { brand, getConfirmedProfile } from '~/data/brand';
+import { articleLabel } from '~/components/blog/format';
 
 const legalName = getConfirmedProfile('legalName');
 const location = getConfirmedProfile('location');
@@ -12,28 +13,36 @@ const metadata = {
 };
 const notes = [
   [
-    '工业数据采集',
-    '上位机上的温度十分钟没变，我会先查最后一次采样时间，再去看网关日志。现场仪表还在变，问题就可能出在采集或传输这一路。',
+    '工位监控',
+    '切换上料机和检测工位，沿曲线查看每次采样。停机时速度可以是零，断线时则要标明最后一次有效采样。',
+    '/cases/industrial-iot-monitoring#station-2',
+    '查看断线时段',
     '/services#industrial-iot',
     '设备接入',
-    '/blog/java-industrial-collection-architecture',
-    'Java 采集服务怎么分工',
   ],
   [
-    '企业软件开发',
-    '一份合同改过三次，财务手里却只有最后一版。做审批系统时，我会把每次送审的附件和当时的意见放在一起，方便日后核对。',
+    '合同修订',
+    '对照送审稿和审批意见，查出哪一稿改了验收日期，哪一稿明确了付款期限。',
+    '/cases/contract-workflow',
+    '切换合同版本',
     '/services#java-enterprise',
     '企业应用',
-    '/cases/contract-workflow',
-    '试着切换合同版本',
   ],
   [
-    '旧系统维护',
-    '接口超时，发送方显示失败，仓库那边可能已经入库了。排查这类问题，我需要一张脱敏单据和两边同一时段的日志。',
+    '采购与入库',
+    '展开原始收货凭证，按批次核对实收、待收和库存结余，再换一张还没到货的单子比较。',
+    '/cases/enterprise-erp#purchase-0',
+    '核对收货凭证',
     '/services#data-integration',
     '接口开发',
-    '/services#system-upgrade',
-    '升级与维护',
+  ],
+  [
+    '门店改期',
+    '从顾客提出申请到门店确认，对照两端名额变化。试试新时段满员后，原预约是否保留。',
+    '/cases/mobile-service#slot-0-2',
+    '回放顾客改期',
+    '/services#miniapp-mobile',
+    '移动端开发',
   ],
 ];
 ---
@@ -73,7 +82,12 @@ const notes = [
       </aside>
     </header>
     <section class="corp-width corp-chapter" aria-labelledby="capabilities-heading">
-      <div><h2 id="capabilities-heading">平时做的项目</h2><a class="corp-link" href="/services">全部开发服务</a></div>
+      <div>
+        <h2 id="capabilities-heading">可体验的演示</h2><p>以下均为站内模拟数据，不是客户项目。</p><a
+          class="corp-link"
+          href="/services">全部开发服务</a
+        >
+      </div>
       <div class="notes">
         {
           notes.map(([name, body, href, label, more, read]) => (
@@ -87,7 +101,7 @@ const notes = [
                       {label}
                     </a>
                     <a class="corp-link" href={more}>
-                      {read} →
+                      {read}
                     </a>
                   </>
                 </div>
@@ -97,6 +111,13 @@ const notes = [
         }
       </div>
     </section>
+    <div class="corp-width corp-actions">
+      <a class="corp-link" href="/services#system-upgrade">升级与维护</a><a
+        class="corp-link"
+        href="/blog/java-industrial-collection-architecture"
+        >{articleLabel({ slug: 'java-industrial-collection-architecture', title: 'Java 采集服务怎么分工' })}</a
+      >
+    </div>
     <section class="corp-width corp-chapter" aria-labelledby="method-heading">
       <h2 id="method-heading">怎么一起做项目</h2>
       <div>

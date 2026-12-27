@@ -4,7 +4,6 @@ import type { GetStaticPaths } from 'astro';
 import Layout from '~/layouts/PageLayout.astro';
 import Frame from '~/components/corporate/Frame.astro';
 import Scenario from '~/components/corporate/Scenario.astro';
-import Flow from '~/components/corporate/Flow.astro';
 
 import Cooperate from '~/components/corporate/Cooperate.astro';
 import { solutions, type Solution } from '~/data/solutions';
@@ -20,15 +19,11 @@ interface Props {
   solution: Solution;
 }
 const { solution } = Astro.props;
-const [scenario, modules, check] = {
-  industrial: ['看板上的读数可靠吗？', '采集程序要记下什么', '联调时断开测试设备的连接，看最后读数会不会被误写成零。'],
-  enterprise: [
-    '收货时容易出错的地方',
-    '采购、仓库和财务各看什么',
-    '用同一个收货流水号重发一次，检查库存是否只增加了一次。',
-  ],
-  contract: ['合同改过以后', '谁能看哪一版', '试着从一条旧审批意见打开附件，核对它是否仍指向当时的文件。'],
-  mobile: ['门店忙起来时', '顾客和店员怎么操作', '用两个测试账号同时预约最后一位，检查是否只有一笔预约成功。'],
+const [scenario, modules] = {
+  industrial: ['点位接入与交班', '采样链路的配置'],
+  enterprise: ['收货前的编码核对', '采购、仓库和财务的分工'],
+  contract: ['旧稿追溯与改版重审', '文件权限与履约提醒'],
+  mobile: ['选班与改期', '顾客端与门店端的协作'],
 }[solution.variant];
 const relatedServices = services.filter((service) => solution.serviceIds.includes(service.id));
 const relatedCases = cases.filter((item) => solution.caseIds?.includes(item.id));
@@ -51,6 +46,9 @@ const metadata = {
     <header class="corp-width corp-intro solution-opening">
       <div>
         <h1>{solution.title}</h1><p>{solution.introduction}</p>
+        <dl class="corp-rows corp-facts">
+          <div><dt>输入</dt><dd>{solution.input}</dd></div><div><dt>输出</dt><dd>{solution.output}</dd></div>
+        </dl>
         <a href="/contact" class="corp-button">咨询方案</a>
       </div><div id="preview"><Scenario variant={solution.variant} href={`/cases/${relatedCases[0].id}`} /></div>
     </header>
@@ -68,6 +66,7 @@ const metadata = {
           ))
         }
       </nav>
+      <p class="check"><strong>异常验收</strong>{solution.exception}</p>
       <section class="corp-chapter" id="problems">
         <h2 id="problems-title">{scenario}</h2><div>
           <p>{solution.audience}</p><p>{solution.startingPoint}</p>
@@ -133,8 +132,6 @@ const metadata = {
 
       <section id="architecture" aria-labelledby="architecture-title" class="architecture">
         <h2 id="architecture-title">{solution.architecture.title}</h2><p>{solution.architecture.description}</p>
-        <Flow variant={solution.variant} />
-        <p class="check"><strong>验收时可以这样试</strong>{check}</p>
         <details>
           <summary>查看接口和技术细节</summary><p>{solution.architecture.crossCutting.join('、')}</p><dl
             class="corp-grid2 corp-facts"
@@ -292,12 +289,20 @@ const metadata = {
     margin-top: 20px;
     border-bottom: 0;
   }
+  .solution-detail .corp-chapter ul[role='list'] a.corp-link {
+    color: var(--corp-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--corp-line);
+  }
+  .solution-detail .corp-chapter ul[role='list'] a.corp-link:hover {
+    color: var(--corp-blue);
+    text-decoration-color: currentColor;
+  }
   .architecture {
     padding-block: clamp(24px, 3vw, 40px);
     border-top: 1px solid var(--corp-line);
-  }
-  .architecture :global(.corp-flow) {
-    margin-block: 18px;
   }
   .corp-rows {
     gap: 0;

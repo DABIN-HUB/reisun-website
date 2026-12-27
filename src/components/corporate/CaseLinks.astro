@@ -1,0 +1,60 @@
+---
+import type { SolutionVariant } from '~/data/solutions';
+import { purchases, shifts, stations, versions } from '~/data/demos';
+interface Props {
+  variant: SolutionVariant;
+  href: string;
+  anchors?: boolean;
+}
+const { variant, href, anchors = false } = Astro.props;
+const entries = {
+  industrial: stations.map((s, i) => ({ key: `station-${i}`, label: s.label })),
+  enterprise: purchases.map((p, i) => ({ key: `purchase-${i}`, label: p.code })),
+  contract: versions.map((v, i) => ({ key: `version-${i}`, label: `${v.version} ${v.status}` })),
+  mobile: shifts.flatMap((day, d) => [
+    { key: `date-${d}`, label: day.date },
+    ...day.slots.map((s, i) => ({ key: `slot-${d}-${i}`, label: s.time })),
+  ]),
+}[variant];
+---
+
+<div class="case-links">
+  <a href={`${href}#demo`}>进入互动演示</a>
+  {
+    entries.map(({ key, label }) => (
+      <a id={anchors ? `${key}-panel` : undefined} href={`${href}#${key}`}>
+        <span id={anchors ? key : undefined}>{label}</span>
+      </a>
+    ))
+  }
+</div>
+<style>
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    align-items: center;
+    font-size: 15px;
+    margin-top: 12px;
+  }
+  .case-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-decoration-color: var(--corp-line);
+    text-underline-offset: 5px;
+    color: var(--corp-ink);
+  }
+  .case-links a:first-child,
+  .case-links a:hover,
+  .case-links a:target,
+  .case-links a:has(:target) {
+    color: var(--corp-blue);
+    text-decoration-color: currentColor;
+  }
+  .case-links a[href*='#date-'] {
+    flex-basis: 100%;
+    font-weight: 650;
+  }
+</style>
