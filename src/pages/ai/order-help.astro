@@ -11,19 +11,23 @@ const questions = [
   [
     'delivery',
     '已付款，没收到卡密',
-    '先看订单中的交付方式。卡密商品在订单中查看兑换说明，代充商品按订单提示检查处理进度。已扣款请勿重复支付。',
+    '在原订单查看交付方式。卡密商品查发货记录和兑换说明，代充商品查处理进度。若已扣款但未交付，备好订单号和付款时间，在原订单联系卖家，不要重复支付。',
   ],
   [
     'redeem',
     '兑换后权益未到账',
-    '确认当前登录的是充值时使用的账号和工作区。点数查看额度余额，月卡查看订阅状态。保留兑换结果截图，并遮挡账号和卡密。',
+    '切回充值时使用的账号和工作区。点数查额度余额，月卡查订阅状态。若仍未到账，在原订单联系卖家，说明兑换时间并附上遮住账号和卡密的结果截图。',
   ],
   [
     'refund',
     '申请售后或退款',
     '在原订单联系卖家，说明商品规格、付款时间和遇到的问题。协商未解决时使用原交易平台的投诉入口。',
   ],
-  ['progress', '查看退款进度', '在订单中查看退款申请状态。平台显示已退款后，再查原支付账户的入账记录。'],
+  [
+    'progress',
+    '查看退款进度',
+    '在原订单查看退款申请状态。平台显示已退款后，再查原支付账户的入账记录。仍有疑问，凭退款编号和处理时间联系原交易平台客服。',
+  ],
 ];
 ---
 
@@ -35,7 +39,8 @@ const questions = [
     <AiBreadcrumb items={[{ text: '订单帮助' }]} />
     <header>
       <div>
-        <h1>订单帮助</h1><p>在店铺查订单、领卡密或跟进退款。请勿向他人发送验证码、密码或完整卡密。</p>
+        <h1>订单帮助</h1><p>查单、交付和退款请回原交易平台办理，本站不收集订单资料。</p>
+        <p class="support-safety">请勿提供密码、验证码、Cookie、其他登录凭据或完整卡密。</p>
         <a href="https://www.16688.com.cn/order" data-astro-reload rel="nofollow noreferrer">前往店铺查单 ↗</a>
       </div>
       <Icon name="tabler:package" aria-hidden="true" />
@@ -55,7 +60,6 @@ const questions = [
       <a href="/ai/troubleshoot">订阅故障诊断 →</a><a href="/ai/guides/arrival-support#payment-cases">Plus 到账指南 →</a
       ><a href="/ai/guides/account-safety">账号安全 →</a>
     </footer>
-    <p>请勿提供密码、验证码、登录凭据或完整卡密。</p>
   </section>
 </AiLayout>
 <script>
@@ -94,6 +98,11 @@ const questions = [
   h1 {
     font-size: clamp(32px, 5vw, 56px);
     font-weight: 800;
+  }
+  .support-safety {
+    margin-top: 8px;
+    font-weight: 600;
+    color: #1d3554;
   }
   header a {
     display: inline-block;

@@ -7,6 +7,7 @@ import StructuredData from '~/components/common/StructuredData.astro';
 import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
 import ShopTopicHero from '~/components/reisun/ai/ShopTopicHero.astro';
 import ShopTopicAdvice from '~/components/reisun/ai/ShopTopicAdvice.astro';
+import PlusPurchaseChecks from '~/components/reisun/ai/PlusPurchaseChecks.astro';
 import ShopLegacyLinks from '~/components/reisun/ai/ShopLegacyLinks.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import MonthlyPriceOverview from '~/components/reisun/ai/MonthlyPriceOverview.astro';
@@ -141,7 +142,7 @@ const schema = {
         ) : (
           <p>
             <>
-              <span>{isRenewal ? '月卡和自动续费分开办理。' : '当前没有在售规格。'}</span>
+              <span>{isRenewal ? '月卡和自动续费分开办理。' : '历史记录不代表当前价格或库存。'}</span>
               <a href="/ai/products">查看其他套餐</a>
             </>
           </p>
@@ -158,49 +159,9 @@ const schema = {
       <section id="topic-conditions" aria-labelledby="topic-conditions-title">
         <h2 id="topic-conditions-title">开通条件</h2>
         <ul>{notes.map((note) => <li>{note}</li>)}</ul>
-        <p>付款前确认实际结算、交付方式和账号归属。不要提供密码、验证码或登录会话。</p>
+        <p>付款前核对最终金额、交付方式、账号归属和退款条件。</p>
       </section>
-      {
-        isPlus && (
-          <div class="plus-notes">
-            <section id="plus-payment-channels">
-              <h3>ChatGPT Plus 国内怎么开通？</h3>
-              <p>
-                先看 ChatGPT 支持的国家和地区。中国大陆不在支持范围内，国内商户收人民币并不意味着 OpenAI
-                支持当地开通，不要通过代充绕过地区或账号限制。
-              </p>
-              <p>
-                ChatGPT 网页订阅从账单设置管理，iOS 或 Android 内购从 Apple 或 Google Play
-                管理。原渠道仍有扣款或有效期时，先确认实际到期再下单。
-              </p>
-              <a
-                href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories"
-                rel="noreferrer"
-              >
-                OpenAI 支持地区
-              </a>{' '}
-              · <a href="/ai/guides/first-purchase-renewal#renewal-status">首购与续费状态</a>
-            </section>
-            <details id="plus-account-ownership">
-              <>
-                <summary>会员会开到哪个账号？</summary>
-                <p>确认商品会给正在使用的账号充值。另发账号不是原号续费，也不代表聊天记录会迁移。</p>
-                <a href="/ai/guides/account-safety">账号与交付风险</a>
-              </>
-            </details>
-            <details id="plus-same-account">
-              <>
-                <summary>电脑买过 Plus，手机还要再买吗？</summary>
-                <p>
-                  同一人用同一账号登录其他设备可以使用原订阅；若手机仍显示
-                  Free，先查原订阅绑定的账号，再按原渠道恢复购买。
-                </p>
-                <a href="/ai/guides/arrival-support#confirm-plan">检查订阅状态</a>
-              </>
-            </details>
-          </div>
-        )
-      }
+      {isPlus && <PlusPurchaseChecks />}
       {
         isCodex && (
           <section id="codex-point-prices">
@@ -221,6 +182,11 @@ const schema = {
       </section>
       <section id="topic-sources" aria-labelledby="topic-sources-title">
         <h2 id="topic-sources-title">价格来源与历史</h2>
+        {
+          page.tiers.includes('plus') && (
+            <p>官方订阅按账号结账页计费，店铺商品按外部订单结算。两者不能直接按汇率换算。</p>
+          )
+        }
         <p>
           此页价格来自店铺公开商品。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
             datetime={providerCheckedOn}>{providerCheckedOn}</time
@@ -280,9 +246,7 @@ const schema = {
     margin-block: 1.6rem;
     color: #344054;
   }
-  .topic-guidance > section,
-  .plus-notes section,
-  .plus-notes details {
+  .topic-guidance > section {
     padding-block: 0.95rem;
     border-top: 1px solid #e4e9f2;
   }

@@ -5,6 +5,7 @@ interface Props {
   compact?: boolean;
 }
 const { compact = false } = Astro.props;
+const safetyInHeader = Astro.url.pathname.replace(/\/+$/, '') === '/ai/order-help';
 const { wechat, email, qrImage } = stellarBrand.support;
 ---
 
@@ -19,7 +20,7 @@ const { wechat, email, qrImage } = stellarBrand.support;
     <button type="button" class="support-email-copy" data-channel="邮箱" hidden>复制邮箱</button>
   </div>
   <p class="support-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p class="support-safety">请勿提供密码、验证码、Cookie 或其他登录凭据。</p>
+  {!safetyInHeader && <p class="support-safety">请勿提供密码、验证码、Cookie 或其他登录凭据。</p>}
   {
     !compact && qrImage && (
       <img src={qrImage} width="160" height="160" alt={`${stellarBrand.name}客服微信二维码`} loading="lazy" />

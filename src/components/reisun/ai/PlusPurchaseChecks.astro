@@ -1,68 +1,54 @@
-<section class="stellar-prose mt-8" id="plus-payment-channels">
-  <h2>ChatGPT Plus 国内怎么开通？</h2>
-  <p>
-    先查 OpenAI 的 ChatGPT
-    支持清单。中国大陆未列入支持范围，不能把国内商户收款或接受人民币当作官方支持在当地开通。若你身处受支持地区，再用自己的账号核对可用订阅入口，不通过代充绕过地区或账号限制。
+<div class="plus-notes">
+  <section id="plus-payment-channels">
+    <h3>ChatGPT Plus 国内怎么开通？</h3>
+    <p>能用人民币向商户付款，不代表 OpenAI 支持在当地开通。请以实际使用地和本人账号为准。</p>
+    <p>
+      网页订阅在 ChatGPT 账单设置中查看，手机内购在 Apple 或 Google Play
+      中查看。原订阅未结束时，先查到期日，避免重复扣款。
+    </p>
     <a
       href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories"
-      rel="noreferrer">OpenAI：ChatGPT 支持的国家和地区</a
-    >（2026-12-25 核对）。
-  </p>
-  <h3>网页、手机内购和第三方付款怎么区分？</h3>
-  <p>
-    看到支付宝或微信支付时，先核对收款方。商户收款方式不等于 ChatGPT
-    官方结账方式；没有核实支付条件的外部商品，不标注为支持某种付款方式。
-  </p>
-  <div class="stellar-table-scroll" role="region" aria-label="Plus 付款渠道与账单" tabindex="0">
-    <table>
-      <thead
-        ><tr><th scope="col">开通途径</th><th scope="col">向谁付费</th><th scope="col">账单和续订去哪查</th></tr></thead
-      >
-      <tbody>
-        <tr
-          ><th scope="row">ChatGPT 网页</th><td>ChatGPT 的官方结账页；可用支付方式以当前账号结账页为准。</td><td
-            >在 ChatGPT 的账单设置查看收据、管理续订。</td
-          ></tr
-        >
-        <tr
-          ><th scope="row">iPhone 或 iPad 内购</th><td>Apple 管理账单。</td><td
-            >到 Apple 账户的订阅页查账期；原账号不显示权益时，先在 iOS App 恢复购买。</td
-          ></tr
-        >
-        <tr
-          ><th scope="row">Android 内购</th><td>Google Play 管理账单。</td><td
-            >用原付款 Google 账户查订阅，核对绑定的 ChatGPT 账号。</td
-          ></tr
-        >
-        <tr
-          ><th scope="row">第三方充值订单</th><td>查订单所列收款方，不能凭商品标题推定支持支付宝或微信。</td><td
-            >从原订单核对交付、售后和退款；本站没有站内订单查询。</td
-          ></tr
-        >
-      </tbody>
-    </table>
-  </div>
-  <p>
-    <a
+      rel="noreferrer">OpenAI 支持地区</a
+    > · <a href="/ai/guides/first-purchase-renewal#renewal-status">首购与续费状态</a> · <a
       href="https://help.openai.com/en/articles/20001043-how-do-i-avoid-being-charged-twice-if-i-subscribe-to-chatgpt-on-ios-android-and-the-web"
-      rel="noreferrer">OpenAI：避免多渠道重复扣款</a
+      rel="noreferrer">避免重复扣款</a
     >
-  </p>
-</section>
-<section class="stellar-prose mt-8" id="plus-account-ownership">
-  <h2>会员会开到哪个账号？</h2>
-  <p>
-    商家写的“ChatGPT Plus
-    原号直充”通常指给已有账号开通，不代表每个商品都支持。付款前确认权益是否加到正在使用的账号；另发账号不是原号续费。聊天记录应回到原账号和工作区核对，不凭“原号”二字承诺保留或迁移记录。
-  </p>
-  <p>不要向卖家发送密码、验证码或会话信息。<a href="/ai/guides/account-safety">核对账号与交付风险</a>。</p>
-</section>
-<section class="stellar-prose mt-8" id="plus-same-account">
-  <h2>电脑买过 Plus，手机还要再买一次吗？</h2>
-  <p>
-    同一个人用同一 ChatGPT
-    账号登录其他设备，可以访问已有订阅，不必另买。这不代表可以将订阅转到另一个账号或多人共享。若手机显示
-    Free，先查原订阅绑定的账号，再看是否需要恢复购买。
-  </p>
-  <p><a href="/ai/guides/arrival-support#confirm-plan">核对原账号与订阅状态</a>。</p>
-</section>
+  </section>
+  <details id="plus-account-ownership">
+    <summary>会员会开到哪个账号？</summary>
+    <p>核对权益是否加到正在使用的账号。另发账号不是原号续费，也不代表聊天记录会迁移。</p>
+    <a href="/ai/guides/account-safety">账号与交付风险</a>
+  </details>
+  <details id="plus-same-account">
+    <summary>电脑买过 Plus，手机还要再买吗？</summary>
+    <p>同一人用同一账号登录其他设备可以使用原订阅。若手机仍显示 Free，先查原订阅绑定的账号，再按原渠道恢复购买。</p>
+    <a href="/ai/guides/arrival-support#confirm-plan">检查订阅状态</a>
+  </details>
+</div>
+<style>
+  .plus-notes section,
+  .plus-notes details {
+    padding-block: 0.95rem;
+    border-top: 1px solid #e4e9f2;
+    scroll-margin-top: 5.75rem;
+  }
+  p {
+    margin-top: 0.4rem;
+    max-width: 42em;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #0050c9;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  summary {
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+    color: #101828;
+    font-weight: 670;
+  }
+</style>

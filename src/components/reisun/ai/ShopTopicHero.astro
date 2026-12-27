@@ -13,7 +13,7 @@ interface Props {
 const { options, item, tier, title, description } = Astro.props;
 const spec = (row: SaleItem) =>
   `${row.region} · ${row.points ? `${row.points} 点整包` : `${row.months} 个月`} · ${row.delivery}`;
-const term = (row: SaleItem) => (row.points ? '整包价格' : `订阅时长 · ${row.months} 个月`);
+const term = (row: SaleItem) => (row.points ? '整包价格' : `当前规格周期：${row.months} 个月`);
 const choices = options.map((row) => ({
   id: row.id,
   title: row.title,
@@ -37,6 +37,13 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
   <div class="decision">
     <h1>{title}</h1>
     {description && <p class="intro">{description}</p>}
+    <p class="purchase-notice">
+      {
+        tier === 'plus'
+          ? '中国大陆不在支持范围内。请核对所在地、账号资格及原订阅到期日，不通过代充绕过限制。'
+          : '请先核对使用地区、账号资格和交付条件。'
+      }交易与退款由外部店铺处理，勿提供密码、验证码或登录凭据。
+    </p>
     {
       item ? (
         <div class="decision-buy" data-sale-primary data-live-sales>
@@ -90,7 +97,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
         </div>
       ) : (
         <p class="topic-next">
-          请到<a href="/ai/products">商品目录</a>查看可选规格。
+          暂无有效报价。可到<a href="/ai/products">商品目录</a>查看其他规格。
         </p>
       )
     }
@@ -266,6 +273,13 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
   }
   .decision {
     padding-block: 0.85rem;
+  }
+  .purchase-notice {
+    max-width: 42em;
+    margin-top: 0.5rem;
+    color: #475467;
+    font-size: 0.9rem;
+    line-height: 1.6;
   }
   .decision h1 {
     font-size: clamp(2rem, 3.4vw, 3.2rem);

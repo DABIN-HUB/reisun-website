@@ -84,6 +84,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       </form>
       <section data-results aria-labelledby="choose-results">
         <h2 id="choose-results" tabindex="-1">按条件查看套餐</h2>
+        <p>结果仅按你填写的条件筛选，不代表账号已具备购买、优惠或续费资格。</p>
         <output data-result-message aria-live="polite"></output>
         {
           items.length > 0 && (
@@ -243,10 +244,10 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         message.value = matched
           ? limited
             ? `共 ${matched} 项，先看不同套餐的低价月卡。到店后选择同一地区和规格。`
-            : `共 ${matched} 项符合筛选。到店后选择同一地区和规格。`
+            : `共 ${matched} 项候选。到店后核对地区、规格和账号要求。`
           : budget === 0
             ? '当前没有符合条件的 0 元套餐。先试免费方案，或调整筛选。'
-            : '当前没有符合条件的套餐。可返回调整，或查看其他套餐。';
+            : '暂无匹配的有效报价。可返回调整，或查看其他套餐。';
         if (showControl)
           showControl.hidden = !rows.length || (matched === rows.length && !limited && !showAll?.checked);
         const table = results.querySelector<HTMLElement>('.sale-results');
