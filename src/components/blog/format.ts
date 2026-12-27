@@ -10,32 +10,53 @@ export const formatChineseDate = (date: Date): string =>
 export const formatReadingTime = (minutes?: number): string | undefined =>
   minutes && Number.isFinite(minutes) ? `约 ${Math.max(1, Math.ceil(minutes))} 分钟阅读` : undefined;
 
-// Article metadata and RSS keep the original titles.
-const teasers: Record<string, [string, string]> = {
+const teasers: Record<string, [title: string, summary: string, figure?: string]> = {
   'java-industrial-collection-architecture': [
-    'Java 工业采集系统里的连接、调度与存储',
-    '采集器每五秒读一次温度。断网后，画面上的时间为什么还在更新？',
+    '断网后，采集看板上的时间为什么还在走？',
+    '用三行轮询日志分开最近尝试和有效采样，再让一次迟到的回调检验重连逻辑。',
+    'Java 采集任务与数据去向',
   ],
   'modbus-tcp-opc-ua-integration': [
-    'Modbus TCP 和 OPC UA 如何共用一张点位表',
-    '同一个温度点，寄存器里存的是整数，OPC UA 节点可能直接给出小数。两边要保留哪些原始信息？',
+    '从 26.5 °C 到 2.65 °C，查一次重复换算',
+    '把面板读数、寄存器原值和 OPC UA 节点值放在同一张表里，找出谁多乘了一次倍率。',
+    'Modbus TCP 与 OPC UA 点位映射',
   ],
   'docker-deployment-practice': [
-    'Docker 发布前要留好哪些回退资料',
-    '旧镜像还在，能不能退回上一版？还得看配置文件和数据库改了什么。',
+    '镜像退回去了，旧程序却读不到订单',
+    '用一张带两行明细的测试订单，检验镜像、配置和数据库迁移能否一起回退。',
+    'Docker 发布与回退流程',
   ],
   'enterprise-digital-transformation': [
-    '企业数字化改造怎样选第一个试点',
-    '跟着一张采购单走两趟收货流程，再试一次退货。',
+    '采购收了 80 件，仓库为什么记了 104 件？',
+    '选一张分批到货的单据做试点，跟着收货凭证查余额，再推演一次退货。',
+    '从业务问题到流程试点',
   ],
   'spring-boot-enterprise-architecture': [
-    'Spring Boot 合同审批的事务和权限设计',
-    '合同已经提交，通知却没发出去。哪些数据应该保留，哪些操作可以重试？',
+    '合同提交成功，审批消息却没发出去',
+    '用 Spring Boot 的条件更新和发件表，把审批提交、请求重试和补发通知分开处理。',
+    'Spring Boot 企业应用的分层与职责',
   ],
   'ai-blind-evaluation-evidence': [
-    '做 AI 盲测时，怎样识别误放行和假证据',
-    '十个结果里八个通过。剩下两次如果放过了严重错误，单看通过率会漏掉什么？',
+    '八道答对，两次误放行',
+    '一组模拟盲测分别统计答对、误放行和虚构引文，让每个判断都能回到原始附件。',
   ],
 };
 export const articleLabel = (post: { slug: string; title: string }) => teasers[post.slug]?.[0] ?? post.title;
 export const articleIntro = (post: { slug: string; excerpt?: string }) => teasers[post.slug]?.[1] ?? post.excerpt;
+export const articleFigure = (slug: string) => teasers[slug]?.[2];
+export const articleAuthor = (post: { slug: string; author?: string }) =>
+  teasers[post.slug] ? '小斌opc' : post.author;
+
+// fetchPosts returns newest first. Keep every unique recommendation reachable exactly once.
+export function readingLinks<T extends { slug: string }>(current: T, posts: T[], recommendations: T[]) {
+  const index = posts.findIndex((item) => item.slug === current.slug);
+  const previous = index >= 0 ? posts[index + 1] : undefined;
+  const next = index > 0 ? posts[index - 1] : undefined;
+  const seen = new Set([current.slug, previous?.slug, next?.slug]);
+  const related = recommendations.filter((item) => {
+    if (seen.has(item.slug)) return false;
+    seen.add(item.slug);
+    return true;
+  });
+  return { previous, next, related };
+}

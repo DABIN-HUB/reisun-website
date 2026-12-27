@@ -14,7 +14,7 @@ author: '小斌opc 技术笔记'
 draft: false
 ---
 
-早班开机，屏幕上还是 62 °C。拔掉网线，等了十秒，温度没动，右上角的时间倒是一直在走。遇到这种情况，我想先知道那个钟是谁的。
+模拟早班断网：07:59:55，温度是 62 °C。十秒后，看板仍报 62 °C，旁边却写着 08:00:05。把这两个时间带回采集日志，只有前一个能找到有效读数。
 
 <div id="先把采到了说清楚"></div>
 
@@ -67,9 +67,9 @@ record PointState(long sequence, Instant attemptedAt,
 
 ## 对照工位记录
 
-在[工业采集演示](/cases/industrial-iot-monitoring)里，切换上料机和检测工位。前者有一条速度为零的记录，后者的记录停在 08:30。两个工位在看板上该怎样区分，可以直接对着这两条记录讨论。
+上料机在 08:40 报了速度零，检测工位最后一条有效记录停在 08:30。交班时，前者可以写“停机”，后者只能写“断线，状态待核实”。
 
-[工业接入方案](/solutions/industrial)列出了采集端和平台的分工。需要[对接现有设备](/services#industrial-iot)时，[发来](/contact)一小段脱敏日志，保留设备编号、采样时间和写库时间即可。
+**相关资源**　[工位记录演示](/cases/industrial-iot-monitoring) · [工业接入方案](/solutions/industrial) · [设备采集服务](/services#industrial-iot) · [联系作者](/contact)
 
 ## 官方参考
 

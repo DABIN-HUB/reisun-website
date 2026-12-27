@@ -1,5 +1,5 @@
 ---
-import { articleLabel, articleIntro } from '~/components/blog/format';
+import { articleAuthor, articleLabel, articleIntro } from '~/components/blog/format';
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
 import Image from '~/components/common/Image.astro';
@@ -72,8 +72,8 @@ const readingTime = formatReadingTime(post.readingTime);
             <span>{post.category.title}</span>
           ))
       }
-      {featured && post.author && <span>{post.author}</span>}<time datetime={post.publishDate.toISOString()}
-        >{formatChineseDate(post.publishDate)}</time
+      {featured && articleAuthor(post) && <span>{articleAuthor(post)}</span>}<time
+        datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time
       >
       {!compact && readingTime && <span>{readingTime}</span>}
     </div>

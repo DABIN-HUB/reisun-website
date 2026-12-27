@@ -14,7 +14,7 @@ author: '小斌opc 技术笔记'
 draft: false
 ---
 
-想象一次晚间发布。新版本能登录，订单列表也能打开，唯独导出报错。值班同事把镜像切回去，旧程序又报了一句 Unknown column 'customer_name'。现在连原来的订单也打不开了。
+`Unknown column 'customer_name'`。这条模拟报错出现在回退之后。新版能登录、能查订单，却没法导出。换回旧镜像，连原来的订单也打不开了。
 
 <div id="把发布定义成一个可识别的产物"></div>
 
@@ -74,7 +74,9 @@ ORDERS_IMAGE 填仓库名加完整的 @sha256 摘要。这里的插值只检查�
 
 ## 用哪张单做演练
 
-[采购单示例](/cases/enterprise-erp)里的 PO-101 有两批收货，适合检查迁移后明细是否被合并。[企业应用方案](/solutions/enterprise)列出了相关业务模块。需要[升级维护](/services#system-upgrade)时，可以[发来](/contact)脱敏后的迁移清单和允许停写的时间。
+模拟采购单 PO-101 分两批收货。让新版写、旧版读，再让旧版写、新版读。两份导出都应能找到客户名和 50 件、30 件两行明细。只剩一行 80 件，即使总数没错，也不能算回退验证通过。
+
+**相关资源**　[采购单示例](/cases/enterprise-erp) · [企业应用方案](/solutions/enterprise) · [升级维护](/services#system-upgrade) · [联系作者](/contact)
 
 ## 官方参考
 

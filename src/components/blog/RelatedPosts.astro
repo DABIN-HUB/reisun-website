@@ -1,46 +1,44 @@
 ---
-import { APP_BLOG } from 'astrowind:config';
-import { getRelatedPosts } from '~/utils/blog';
-import List from './List.astro';
-import type { Post } from '~/types';
-import { getBlogPermalink } from '~/utils/permalinks';
-export interface Props {
-  post: Post;
+import type { Post, Taxonomy } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+import { articleLabel } from './format';
+import Tags from './Tags.astro';
+interface Props {
+  posts: Post[];
+  categories: Taxonomy[];
 }
-const { post } = Astro.props;
-const relatedPosts = APP_BLOG.isRelatedPostsEnabled ? await getRelatedPosts(post, APP_BLOG.relatedPostsCount || 4) : [];
+const { posts, categories } = Astro.props;
+const topics = [...new Map(categories.map((category) => [category.slug, category])).values()];
 ---
 
-{
-  relatedPosts.length > 0 && (
-    <section class="corp-band blog-related" aria-labelledby="related-posts-heading">
-      <div class="corp-width">
-        <div class="related-reading corp-reading">
-          <>
-            <header class="corp-spread">
-              <>
-                <h2 id="related-posts-heading">延伸阅读</h2>
-                <a class="corp-link" href={getBlogPermalink()}>
-                  全部文章 <span aria-hidden="true">↗</span>
-                </a>
-              </>
-            </header>
-            <List posts={relatedPosts} />
-          </>
-        </div>
-      </div>
-    </section>
-  )
-}
-
+<section class="blog-related" aria-labelledby="related-posts-heading">
+  <h2 id="related-posts-heading">延伸阅读</h2>
+  <ul role="list">
+    {
+      posts.map((item) => (
+        <li>
+          <a href={getPermalink(item.permalink, 'post')}>{articleLabel(item)}</a>
+        </li>
+      ))
+    }
+  </ul>
+  <Tags isCategory tags={topics} title="相关栏目" />
+</section>
 <style>
-  .blog-related {
-    padding-block: clamp(28px, 4vw, 52px);
+  .blog-related h2 {
+    font-size: 18px;
   }
-  .related-reading {
-    margin-inline: auto;
+  .blog-related a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--corp-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--corp-line);
   }
-  header {
-    margin-bottom: 8px;
+  .blog-related a:hover {
+    color: var(--corp-blue);
+    text-decoration-color: currentColor;
   }
 </style>

@@ -1,9 +1,9 @@
 ---
-import { articleIntro, articleLabel } from '~/components/blog/format';
+import { articleIntro, articleLabel, articleAuthor, articleFigure } from '~/components/blog/format';
 import type { MarkdownHeading } from 'astro';
 import { getEntry, render } from 'astro:content';
 import Image from '~/components/common/Image.astro';
-import PostTags from '~/components/blog/Tags.astro';
+import PostNavigation from './PostNavigation.astro';
 import type { Post } from '~/types';
 import { formatChineseDate, formatReadingTime } from './format';
 
@@ -25,7 +25,9 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
       <h1>{articleLabel(post)}</h1>
       <div class="article-meta">
         <span>发布于 <time datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time></span>
-        {post.author && <span>{post.author}</span>}{readingTime && <span>{readingTime}</span>}
+        {articleAuthor(post) && <span>{articleAuthor(post)}</span>}{
+          post.category && <span>栏目：{post.category.title}</span>
+        }{readingTime && <span>{readingTime}</span>}
         {
           post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
             <span>
@@ -72,11 +74,11 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
                 format="webp"
                 loading="lazy"
               />
-              <figcaption>{post.imageAlt || articleLabel(post)}</figcaption>
+              {articleFigure(post.slug) && <figcaption>图 1&emsp;{articleFigure(post.slug)}</figcaption>}
             </figure>
           )
         }
-        <footer class="article-footer"><PostTags tags={post.tags} title="继续浏览技术标签" /></footer>
+        <footer class="article-footer"><PostNavigation {post} /></footer>
       </div>
     </div>
   </article>
@@ -97,10 +99,10 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
         sync();
         wide.addEventListener('change', sync, { signal: this.controller.signal });
       }
-      this.querySelectorAll<HTMLElement>('.blog-post-body div:has(> table)').forEach((wrapper) => {
+      this.querySelectorAll<HTMLElement>('.blog-post-body :is(div:has(> table), pre)').forEach((wrapper) => {
         wrapper.tabIndex = 0;
         wrapper.setAttribute('role', 'region');
-        wrapper.setAttribute('aria-label', '可横向滚动的表格');
+        wrapper.setAttribute('aria-label', wrapper.matches('pre') ? '代码或日志，可横向滚动' : '可横向滚动的表格');
       });
     }
     disconnectedCallback() {
@@ -136,6 +138,10 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
   }
   .article-intro .article-summary {
     margin-top: 14px;
+    max-width: 38em;
+    line-height: 1.65;
+    padding-inline-start: 14px;
+    border-inline-start: 3px solid var(--corp-line);
   }
   .article-cover {
     margin-top: 32px;
@@ -180,7 +186,9 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     padding: 2px 6px 10px;
     border-top: 1px solid var(--corp-line);
   }
-  .blog-post-toc a {
+  .blog-post-toc a.corp-link {
+    color: var(--corp-ink);
+    font-weight: 500;
     line-height: 1.46;
     font-size: 0.875rem;
   }
@@ -208,8 +216,31 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
   .blog-post-body :global(th) {
     text-align: left;
     background: var(--corp-soft);
+    white-space: nowrap;
+  }
+  .blog-post-body :global(table) {
+    font-size: clamp(14px, 1.2vw, 16px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+  .blog-post-body :global(p:has(> strong:first-child) > a),
+  .blog-post-body :global(li > a) {
+    color: var(--corp-ink);
+    text-decoration-color: var(--corp-line);
+    text-underline-offset: 4px;
+  }
+  .blog-post-body :global(p:has(> strong:first-child) > a:hover),
+  .blog-post-body :global(li > a:hover) {
+    color: var(--corp-blue);
+    text-decoration-color: currentColor;
+  }
+  .blog-post-body :global(p:has(> strong:first-child):has(> a)) {
+    font-size: 15px;
+    line-height: 2.2;
   }
   .blog-post-body :global(pre) {
+    max-width: 100%;
+    overflow-x: auto;
     overscroll-behavior-x: contain;
     line-height: 1.65;
     white-space: pre;
@@ -235,7 +266,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     color: var(--corp-muted);
   }
   .article-footer {
-    margin-block: 30px;
+    margin-block: 22px 36px;
     border-top: 1px solid var(--corp-line);
     padding-top: 16px;
   }

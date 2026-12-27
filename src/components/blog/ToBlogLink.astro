@@ -2,15 +2,4 @@
 import { getBlogPermalink } from '~/utils/permalinks';
 ---
 
-<div class="corp-width blog-back">
-  <div class="corp-reading"><a class="corp-link" href={getBlogPermalink()}>返回全部文章</a></div>
-</div>
-
-<style>
-  .blog-back {
-    padding-bottom: 24px;
-  }
-  .blog-back > div {
-    margin-inline: auto;
-  }
-</style>
+<a class="corp-link blog-back" href={getBlogPermalink()}>返回全部文章</a>
