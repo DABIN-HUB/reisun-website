@@ -15,7 +15,7 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import Optional
 from urllib.error import HTTPError
-from urllib.parse import unquote, urldefrag, urljoin, urlsplit
+from urllib.parse import unquote, urldefrag, urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener, getproxies
 
 WWW = 'https://www.reisun.cn'
@@ -26,6 +26,7 @@ MISSING = WWW + '/reisun-url-review-not-found-v58'
 US = '/ai/chatgpt-plus-us'
 ARRIVAL = '/ai/guides/arrival-support'
 SKU = '/ai/chatgpt-plus?sku=plus-us-ios'
+GRO_FILTER = urlencode({'platform': '其他平台'})
 GSC = {'https://reisun.cn/': 'redirect', 'http://reisun.cn' + US: 'redirect',
        'http://reisun.cn/ai/guides': 'redirect', 'http://reisun.cn' + ARRIVAL: 'old_http_example',
        WWW + '/ai/about': 'crawled_not_indexed'}
@@ -41,7 +42,8 @@ def allowed(url):
         return (p.scheme in ('http', 'https') and p.netloc in ('reisun.cn', 'www.reisun.cn')
                 and re.fullmatch(r'/[a-zA-Z0-9_./-]{0,240}', p.path) and '//' not in p.path
                 and '..' not in p.path and not p.fragment and not re.search(r'\s', url)
-                and (not p.query or re.fullmatch(r'sku=[a-z0-9-]{1,48}', p.query)))
+                and (not p.query or re.fullmatch(r'sku=[a-z0-9-]{1,48}', p.query)
+                     or (p.path == '/ai/products' and p.query == GRO_FILTER)))
     except ValueError:
         return False
 

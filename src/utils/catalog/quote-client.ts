@@ -22,9 +22,12 @@ export function current(batch: Batch, code: string, now: number) {
 export function connectQuotes(status: HTMLElement, root: HTMLElement, signal: AbortSignal) {
   const surface = root.querySelector<HTMLElement>('[data-quote-surface]');
   const code = status.dataset.code;
-  if (!surface || !code) return;
+  // Astro can connect the destination element before updating browser history.
+  // Fetch only the fragment belonging to the incoming document.
+  const route = status.dataset.quoteRoute;
+  if (!surface || !code || !route) return;
+  const onRoute = () => location.pathname.replace(/\/index\.html$|\/$/, '') === route;
   const shell = surface.cloneNode(true) as HTMLElement;
-  const route = location.pathname.replace(/\/index\.html$|\/$/, '');
   let active: Batch | undefined;
   let last = 0;
   let running = false;
@@ -40,7 +43,7 @@ export function connectQuotes(status: HTMLElement, root: HTMLElement, signal: Ab
     delete status.dataset.batch;
   };
   const valid = () => {
-    if (active && current(active, code, Date.now())) return true;
+    if (active && onRoute() && current(active, code, Date.now())) return true;
     clear();
     return false;
   };
@@ -75,7 +78,7 @@ export function connectQuotes(status: HTMLElement, root: HTMLElement, signal: Ab
       const actual = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (n) =>
         n.toString(16).padStart(2, '0')
       ).join('');
-      if (actual !== digest || signal.aborted || !current(next, code, Date.now())) return;
+      if (actual !== digest || signal.aborted || !onRoute() || !current(next, code, Date.now())) return;
       const data = JSON.parse(new TextDecoder().decode(bytes));
       if (data.batch !== next.batch || data.route !== route) return;
       const template = document.createElement('template');

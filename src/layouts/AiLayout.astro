@@ -86,6 +86,7 @@ const metadata: MetaData = {
   <div class:list={['stellar', { 'commercial-store': landing }]} data-stellar>
     <sale-validity
       data-code={process.env.REISUN_SHELL === '1' ? process.env.QUOTE_CODE : undefined}
+      data-quote-route={path}
       data-preview={import.meta.env.MODE === 'preview' ? '' : undefined}
       data-start={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.start}
       data-end={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.end}

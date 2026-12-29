@@ -62,6 +62,7 @@ for (const path of readdirSync(join(shell, 'ai'), { recursive: true })) {
   if (!fragment || !Object.keys(prices).length) continue;
   if (cold.fragment === fragment) continue;
   assert(base.includes(`data-code="${code}"`), key);
+  assert(base.includes(`data-quote-route="${key}"`), key);
   for (const src of scripts) assert(cold.scripts.includes(src), `missing script ${key} ${src}`);
   const bytes = JSON.stringify({ route: key, batch, html: fragment });
   pages[key] = sha(bytes);
