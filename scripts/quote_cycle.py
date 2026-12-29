@@ -226,7 +226,10 @@ def public(index, include_directory=True):
         if include_directory and index['prices']:
             paths.append(('/ai/products/offers.json', index['pages']['/ai/products']))
         for path, expected in paths:
-            req = urllib.request.Request(ORIGIN + path + suffix, headers={'Accept-Encoding': 'identity'})
+            # Identify our own public readback just like scripts/check_urls.py.
+            req = urllib.request.Request(ORIGIN + path + suffix, headers={
+                'User-Agent': 'REISUN-URL-Review/1.0', 'Accept-Encoding': 'identity',
+            })
             with urllib.request.build_opener(Direct()).open(req, timeout=12) as response:
                 body = response.read(1024 * 1024)
                 require(response.status == 200 and (digest(body) == expected if expected else json.loads(body) == index), 'public_stale')
