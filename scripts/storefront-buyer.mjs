@@ -161,6 +161,16 @@ export async function readBuyerPage(page, denied = new Set()) {
       throw new BuyerError('incomplete', 'missing-categories');
     });
   await checkPage(page);
+  // The category skeleton can become visible before the buyer grid exists.
+  // Wait for the real listing, then still require the complete grouped census.
+  await page
+    .locator(cardSelector)
+    .first()
+    .waitFor({ timeout: 12000 })
+    .catch(async () => {
+      await checkPage(page);
+      throw new BuyerError('incomplete', 'missing-listing');
+    });
   const rows = await grid(page, denied);
   const labels = (await categories.allInnerTexts()).map((text) => {
     const m = /^([^\n]+)\n共\s*(\d+)\s*种商品$/.exec(text.trim());
