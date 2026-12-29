@@ -10,6 +10,7 @@ export interface Service {
   icon: string;
   description: string;
   scenarios: string[];
+  deliveryTitle: string;
   deliverables: string[];
   capabilities: ServiceCapability[];
   technologies: string[];
@@ -29,6 +30,7 @@ export const services: Service[] = [
     description:
       '有些审批靠微信群传截图，月底再把结果抄进表格。可以先把一张申请单搬到系统里，申请人查进度，主管看待办，退回时写清楚哪一项要改。',
     scenarios: ['内部业务平台与管理后台', '多角色审批与数据权限', '既有 Java 系统二次开发'],
+    deliveryTitle: '岗位权限与审批流程',
     deliverables: [
       '业务流程、权限矩阵与验收清单',
       '约定模块的前后端源码、数据库结构与迁移脚本',
@@ -71,6 +73,7 @@ export const services: Service[] = [
     description:
       '我一般先要一页点位表和一张仪表照片。用同一时刻的读数查地址、字节顺序和倍率，再确定其余设备能否沿用这套配置。',
     scenarios: ['设备状态与工艺参数监测', '产线与边缘网关数据采集', '能耗、环境与工业数据上报'],
+    deliveryTitle: '设备接入资料',
     deliverables: [
       '设备与点位映射、接入设计及兼容性确认清单',
       '约定范围的采集程序、配置、平台源码与上报接口',
@@ -120,6 +123,7 @@ export const services: Service[] = [
     description:
       '审批在 OA 里，收货在仓库系统里，财务月底拿两张表核对。可以保留原来的软件，用采购单号把审批、收货和付款记录串起来。',
     scenarios: ['采购、库存与成本费用台账', '办公审批与项目协作', '合同审批、履约与到期跟进'],
+    deliveryTitle: '采购单与入库凭证',
     deliverables: [
       '单据模型、组织权限、审批与统计口径说明',
       '约定模块的管理后台、流程配置与报表源码',
@@ -161,6 +165,7 @@ export const services: Service[] = [
     description:
       '顾客从微信打开门店日历，选好时间后能看到预约进度。店员在后台处理改期和取消，名额有变动时更新当天的排班。',
     scenarios: ['预约、订单与服务进度查询', '企业移动办公与业务提交', '巡检填报与既有后台的移动延伸'],
+    deliveryTitle: '顾客如何申请改期',
     deliverables: [
       '移动任务路径、页面与接口范围说明',
       '约定的小程序或 H5 源码、Java 接口与配套后台',
@@ -203,6 +208,7 @@ export const services: Service[] = [
     description:
       '新旧两套系统对同一个物料可能有不同的编号。可以先用几张脱敏单据整理对应关系，再用重复发送、漏收和超时的例子测试接口。',
     scenarios: ['ERP、OA 与业务系统接口对接', '设备与多来源数据汇总', '经营报表、指标口径与数据看板'],
+    deliveryTitle: '接口联调与重试',
     deliverables: [
       '系统边界、数据映射与接口契约说明',
       '约定的接口源码、同步任务与运行记录入口',
@@ -245,6 +251,7 @@ export const services: Service[] = [
     description:
       '遇到旧项目，我先看能否在独立环境重现问题。比如某张报表打开很慢，就分别测查询、接口和页面的耗时，再决定是改索引、改接口还是调整前端加载。',
     scenarios: ['既有系统功能扩展与接口改造', '架构、依赖升级及数据迁移', '数据库性能排查与部署维护交接'],
+    deliveryTitle: '修复后如何验证',
     deliverables: [
       '现状评估、问题复现条件与风险清单',
       '约定范围的改造源码、数据库或部署配置说明',

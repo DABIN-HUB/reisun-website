@@ -16,7 +16,7 @@ const titles = {
 
 <div id="demo">
   <figure class="scene">
-    <figcaption><strong id="preview-title">{titles[variant]}</strong><small>静态示意，使用模拟数据</small></figcaption>
+    <figcaption><strong id="preview-title">{titles[variant]}</strong><small>模拟数据</small></figcaption>
     {
       variant === 'industrial' && (
         <ol class="topology" role="list">
@@ -34,7 +34,7 @@ const titles = {
               <b>时序库</b>按点位存值和质量标记
             </li>
             <li>
-              <b>监控端</b>经查询接口读取趋势
+              <b>监控端</b>经查询接口读趋势，断线处留空
             </li>
           </>
         </ol>
@@ -53,7 +53,9 @@ const titles = {
             <div>
               <>
                 <dt>仓库</dt>
-                <dd>按原单行收货，W1 / R-08 入库 18 件，待收 42 件</dd>
+                <dd>
+                  按原单行收货，W1 / R-08 入库 <strong>18 件</strong>，待收 42 件
+                </dd>
               </>
             </div>
             <div>
@@ -79,7 +81,7 @@ const titles = {
     }
     {
       variant === 'mobile' && (
-        <table>
+        <table aria-labelledby="preview-title">
           <>
             <thead>
               <tr>
@@ -101,14 +103,14 @@ const titles = {
                 </tr>
                 <tr>
                   <>
-                    <td>甲收到确认</td>
+                    <td>甲预约成功</td>
                     <td>占位和写单同时成功</td>
                     <td>0</td>
                   </>
                 </tr>
                 <tr>
                   <>
-                    <td>乙需另选</td>
+                    <td>乙另选时段</td>
                     <td>无余位，拒绝占位</td>
                     <td>0</td>
                   </>
@@ -138,7 +140,7 @@ const titles = {
     align-items: center;
     margin-bottom: 16px;
   }
-  strong {
+  figcaption strong {
     font-size: 18px;
   }
   small {
@@ -148,12 +150,15 @@ const titles = {
   .topology li,
   .papers div {
     display: grid;
-    grid-template-columns: 6em 1fr;
+    grid-template-columns: 4.5em minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     background: white;
     padding: 10px 12px;
     position: relative;
+  }
+  .papers div {
+    grid-template-columns: 2.5em minmax(0, 1fr);
   }
   .topology li + li,
   .papers div + div {
@@ -166,6 +171,10 @@ const titles = {
     top: -24px;
     left: 30px;
     color: var(--corp-blue);
+  }
+  .papers strong {
+    color: var(--corp-blue);
+    white-space: nowrap;
   }
   .papers dt {
     font-weight: 650;

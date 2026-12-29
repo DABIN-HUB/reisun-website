@@ -37,12 +37,12 @@ const choices = [
     tiers: ['gemini-pro', 'gemini-ultra'],
     text: 'Gemini',
     note:
-      tiers.has('gemini-pro') && tiers.has('gemini-ultra')
+      !items.length || (tiers.has('gemini-pro') && tiers.has('gemini-ultra'))
         ? 'Google AI Pro 与 Ultra 订阅'
         : tiers.has('gemini-pro')
           ? 'Google AI Pro 订阅'
           : 'Google AI Ultra 订阅',
-    href: tiers.has('gemini-pro') ? '/ai/gemini-pro' : '/ai/gemini-ultra',
+    href: !items.length || tiers.has('gemini-pro') ? '/ai/gemini-pro' : '/ai/gemini-ultra',
     icon: 'tabler:sparkles',
     tone: 'purple',
     id: 'gemini-subscription',
@@ -55,7 +55,7 @@ const choices = [
     icon: 'tabler:bolt',
     tone: 'amber',
   },
-].filter((choice) => choice.tiers.some((tier) => tiers.has(tier as (typeof items)[number]['tier'])));
+].filter((choice) => !items.length || choice.tiers.some((tier) => tiers.has(tier as (typeof items)[number]['tier'])));
 const support = [
   {
     title: '订单帮助',
@@ -96,7 +96,7 @@ const schema = {
           <h1 id="showcase-heading">AI 会员<span>订阅</span></h1>
           <p>ChatGPT、Gemini 会员与 Codex 点数</p>
           <div class="hero-actions">
-            <a class="hero-primary" href="#shop-products">选购套餐</a>
+            <a class="hero-primary" href="#shop-products">{items.length ? '选购套餐' : '按用途选套餐'}</a>
             <a class="text-link" href="/ai/tools/compare">套餐对比</a>
           </div>
         </div>
@@ -120,17 +120,14 @@ const schema = {
         <a class="text-link" href="/ai/products#catalog-filters">全部商品 <span aria-hidden="true">›</span></a>
       </div>
       <ShopTierShowcase {items} />
-      {
-        items.length > 0 && (
-          <p class="store-handoff" data-live-sales>
-            点击「立即购买」进入店铺，选择地区和规格。
-          </p>
-        )
-      }
     </section>
     {
       choices.length > 0 && (
-        <section data-live-sales class="shop-width choices" aria-labelledby="store-choices">
+        <section
+          data-live-sales={items.length ? true : undefined}
+          class="shop-width choices"
+          aria-labelledby="store-choices"
+        >
           <h2 id="store-choices">更多选择</h2>
           <ul>
             {choices.map(({ text, note, href, icon, tone, id }) => (
@@ -274,11 +271,6 @@ const schema = {
   }
   .shop-products {
     padding-top: 0.75rem;
-  }
-  .store-handoff {
-    margin-top: 0.65rem;
-    color: #475467;
-    font-size: 0.875rem;
   }
   .section-heading {
     display: flex;

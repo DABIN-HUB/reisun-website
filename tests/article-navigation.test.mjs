@@ -13,9 +13,9 @@ const posts = [
 
 test('article titles stay consistent without rewriting the source title', () => {
   assert.deepEqual(posts.map(format.articleLabel), [
-    '八道答对，两次误放行',
-    '镜像退回去了，旧程序却读不到订单',
-    '合同提交成功，审批消息却没发出去',
+    'AI 盲测：八道答对，两次误放行',
+    'Docker 镜像退回去了，旧程序却读不到订单',
+    'Spring Boot 合同提交成功，审批消息却没发出去',
     '采购收了 80 件，仓库为什么记了 104 件？',
     '从 26.5 °C 到 2.65 °C，查一次重复换算',
     '断网后，采集看板上的时间为什么还在走？',

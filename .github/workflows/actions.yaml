@@ -31,8 +31,8 @@ jobs:
           npm run check:stellar-style
           npm run catalog:validate
           npm run test:catalog
-          node --test tests/shop-v12.test.mjs tests/search-operations.test.mjs
-          python -m unittest discover -s tests -p test_seo_access_log.py
+          node --test tests/*.test.mjs
+          python -m unittest discover -s tests -p 'test_*.py'
       - name: Full legacy formatting report
         if: always()
         continue-on-error: true
@@ -54,6 +54,14 @@ jobs:
         run: |
           npm run build
           npm run test:seo -- production dist
+      - name: Verify price-free HTML without store access
+        env:
+          SITE_ENV: production
+          REISUN_SHELL: '1'
+          QUOTE_CODE: ${{ github.sha }}
+        run: |
+          npm run build -- --outDir .astro/safe
+          npm run test:seo -- production .astro/safe
       - name: Verify isolated preview artifacts
         env:
           SITE_ENV: preview

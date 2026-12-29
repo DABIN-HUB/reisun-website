@@ -2,6 +2,7 @@ import { SITE } from 'astrowind:config';
 import html from '~/vendor/calculator/index.html?raw';
 import { stellarBrand } from '~/data/stellar-brand';
 import { shopOpenGraph } from '~/utils/catalog/shop-social';
+import { SHOP_URL } from '~/utils/catalog/links';
 
 const route = '/ai/embed/calculator';
 const canonical = new URL(route, SITE.site).href;
@@ -40,6 +41,8 @@ const appearance = `<style>
   #calc > section { background: var(--estimate); }
   #calc > details, #notice { grid-column: 1 / -1; margin: 0; }
   #notice:empty { display: none; }
+  .input-source { color: var(--muted); overflow-wrap: anywhere; }
+  html:lang(en) .input-source [lang="zh-CN"], html:lang(zh) .input-source [lang="en"] { display: none; }
   #calc .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   button { color: var(--accent); }
   footer { border-top: 1px solid var(--line); padding-top: .75rem; }
@@ -58,7 +61,9 @@ export const GET = () =>
       .replace('<section aria-labelledby="result-title">', '</div><section aria-labelledby="result-title">')
       .replace(
         'This calculator requires JavaScript.</noscript>',
-        'This calculator requires JavaScript. <a href="/ai/tools/cost#cost-formula">查看计算公式 / View the formula</a></noscript>'
+        `This calculator requires JavaScript. <a href="/ai/tools/cost#cost-formula">查看计算公式 / View the formula</a></noscript>
+         <p class="input-source"><span lang="zh-CN">订阅金额来自手动输入或分享链接，不是店铺当前报价。<a href="${SHOP_URL}" rel="nofollow noreferrer" data-astro-reload data-stellar-event="store_entry_click">到店查看实时价格</a></span>
+         <span lang="en">Subscription amounts are entered manually or copied from a shared link, not live quotes. <a href="${SHOP_URL}" rel="nofollow noreferrer" data-astro-reload data-stellar-event="store_entry_click">Check store prices</a></span></p>`
       )
       .replace('</body>', '<script src="/ai/stellar-events.js"></script></body>'),
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } }

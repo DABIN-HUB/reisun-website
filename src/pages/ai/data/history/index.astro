@@ -3,10 +3,11 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import HistoryTable from '~/components/reisun/ai/HistoryTable.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { datasetSchema, publicDataPaths } from '~/utils/catalog/public-data';
-const title = '公开价格观测历史接口';
-const description = '按独立商品标识获取同口径的已核对价格观测，不用一次观测推断价格趋势。';
+const title = '商品历史标价接口';
+const description = '按商品标识下载历史记录，查阅记录日期、当时标价与价格变化字段。';
 const schema = datasetSchema('/ai/data/history', title, description, [publicDataPaths.history]);
 ---
 
@@ -14,22 +15,23 @@ const schema = datasetSchema('/ai/data/history', title, description, [publicData
   <StructuredData slot="head" {schema} />
   <AncillaryFrame>
     <header class="v4-intro">
-      <AiBreadcrumb items={[{ text: '公开数据', href: '/ai/data' }, { text: '观测历史' }]} />
+      <AiBreadcrumb items={[{ text: '公开数据', href: '/ai/data' }, { text: '历史标价' }]} />
       <h1>{title}</h1>
-      <p class="v4-lead">每条记录保留原始观测时间，只有一条观测时不能推断趋势。</p>
+      <p class="v4-lead">每条记录保留核价时间与当时标价，不是成交价，也不代表当前报价或库存。</p>
       <div class="v4-actions">
-        <a href={publicDataPaths.history} class="v4-action" data-astro-reload>下载价格观测 JSON</a>
-        <a href="/ai/price-history">查看价格观测</a>
+        <a href={publicDataPaths.history} class="v4-action" data-astro-reload>下载历史标价 JSON</a>
+        <a href="/ai/price-history">查看历史标价</a>
         <a href="/ai/data">返回公开数据说明</a>
+        <ShopLink />
       </div>
     </header>
     <HistoryTable dataPage />
     <section class="v4-section v4-body">
       <h2>历史数据如何读取</h2>
       <p>
-        用 <code>id</code> 与目录关联；<code>observations</code> 只包含实测 <code>verifiedAt</code> 和以分计的 <code
+        用 <code>id</code> 与目录关联；<code>observations</code> 只包含记录时间 <code>verifiedAt</code> 和以分计的 <code
           >price</code
-        >。<code>change</code> 仅在历史中存在不同价格的观测时提供。没有观测时，相关价格和日期字段不补值。
+        >。<code>change</code> 仅在同一商品有不同标价的记录时提供。没有记录时，相关价格和日期字段不补值。
       </p>
     </section>
   </AncillaryFrame>

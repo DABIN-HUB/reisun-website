@@ -7,11 +7,11 @@ import { lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
 const { items } = Astro.props as { items: readonly SaleItem[] };
 
 const plans = [
-  { id: 'go', label: 'ChatGPT Go', tier: 'go' },
-  { id: 'plus', label: 'ChatGPT Plus', tier: 'plus' },
-  { id: 'pro', label: 'ChatGPT Pro 100', tier: 'pro100' },
-  { id: 'pro200', label: 'ChatGPT Pro 200', tier: 'pro200' },
-  { id: 'pro500', label: 'ChatGPT Pro 500', tier: 'pro500' },
+  { id: 'go', label: 'ChatGPT Go', tier: 'go', slug: 'chatgpt-go' },
+  { id: 'plus', label: 'ChatGPT Plus', tier: 'plus', slug: 'chatgpt-plus' },
+  { id: 'pro', label: 'ChatGPT Pro 100', tier: 'pro100', slug: 'chatgpt-pro-100' },
+  { id: 'pro200', label: 'ChatGPT Pro 200', tier: 'pro200', slug: 'chatgpt-pro-200' },
+  { id: 'pro500', label: 'ChatGPT Pro 500', tier: 'pro500', slug: 'chatgpt-pro-500' },
 ] as const;
 const selected = plans.map(({ tier }) => {
   const monthly = items.filter((item) => item.tier === tier && item.months === 1 && item.eligibility === 'standard');
@@ -76,12 +76,12 @@ const rows = [
   </fieldset>
   <div class="v4-scroller matrix-scroll" role="region" aria-label="ChatGPT 套餐权益矩阵" tabindex="0">
     <table id="plan-matrix-table" class="v4-table">
-      <caption class="sr-only">套餐月费、地区与使用条件</caption>
+      <caption class="sr-only">套餐权益、用途与使用条件</caption>
       <thead
         ><tr
           ><th scope="col">套餐</th>{
             plans.map((p, i) => (
-              <th scope="col" data-plan={p.id} hidden={i > 1}>
+              <th scope="col" data-plan={p.id}>
                 <div class="matrix-art">
                   <ShopSaleArt tier={p.tier} size="compact" eager />
                 </div>
@@ -89,7 +89,7 @@ const rows = [
                 {selected[i].item ? (
                   <ShopPurchase item={selected[i].item} compact />
                 ) : (
-                  <a href="/ai/products">查看其他套餐</a>
+                  <a href={`/ai/${p.slug}`}>开通条件</a>
                 )}
               </th>
             ))
@@ -97,59 +97,67 @@ const rows = [
         ></thead
       >
       <tbody>
-        <tr>
-          <th scope="row">月费<br />地区</th>
-          {
-            plans.map((p, i) => {
-              const { item, multiple } = selected[i];
-              return (
-                <td data-plan={p.id} hidden={i > 1}>
-                  {item ? (
-                    <>
-                      <span data-live-sales>
-                        <strong class="matrix-price">{salePrice(item.priceMinor)}</strong>
-                        {multiple && ' 起'}
-                      </span>{' '}
-                      <small data-live-sales>{item.region} · 1 个月</small>
-                    </>
-                  ) : (
-                    <a href="#comparison-reference">查看其余规格</a>
-                  )}
-                </td>
-              );
-            })
-          }
-        </tr>
-        <tr>
-          <th scope="row">交付与账号</th>
-          {
-            plans.map((p, i) => {
-              const { item } = selected[i];
-              return (
-                <td data-plan={p.id} hidden={i > 1}>
-                  {item ? (
-                    <>
-                      <span data-live-sales>
-                        <strong class="delivery">{item.delivery}</strong>
-                        {item.condition}
-                      </span>
-                    </>
-                  ) : (
-                    '查看账号内的订阅条件。'
-                  )}
-                </td>
-              );
-            })
-          }
-        </tr>
+        {
+          selected.some(({ item }) => item) && (
+            <tr data-monthly>
+              <th scope="row">
+                月费
+                <br />
+                地区
+              </th>
+              {plans.map((p, i) => {
+                const { item, multiple } = selected[i];
+                return (
+                  <td data-plan={p.id}>
+                    {item ? (
+                      <>
+                        <span data-live-sales>
+                          <strong class="matrix-price">{salePrice(item.priceMinor)}</strong>
+                          {multiple && ' 起'}
+                        </span>{' '}
+                        <small data-live-sales>{item.region} · 1 个月</small>
+                      </>
+                    ) : items.some(({ tier }) => tier === p.tier) ? (
+                      <a href="#comparison-reference">查看其余规格</a>
+                    ) : (
+                      '到店查询'
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          )
+        }
+        {
+          selected.some(({ item }) => item) && (
+            <tr data-monthly>
+              <th scope="row">交付与账号</th>
+              {plans.map((p, i) => {
+                const { item } = selected[i];
+                return (
+                  <td data-plan={p.id}>
+                    {item ? (
+                      <>
+                        <span data-live-sales>
+                          <strong class="delivery">{item.delivery}</strong>
+                          {item.condition}
+                        </span>
+                      </>
+                    ) : (
+                      '查看账号内的订阅条件。'
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          )
+        }
         {
           rows.map((row) => (
             <tr>
               <th scope="row">{row.label}</th>
               {plans.map((p, i) => (
-                <td data-plan={p.id} hidden={i > 1}>
-                  {row.values[i] ?? row.values[2]}
-                </td>
+                <td data-plan={p.id}>{row.values[i] ?? row.values[2]}</td>
               ))}
             </tr>
           ))
@@ -198,7 +206,11 @@ const rows = [
           if (first && second) row.append(first, second);
           if (row.parentElement?.tagName === 'TBODY') {
             const same = first && second && first.textContent === second.textContent;
-            row.hidden = differences.checked && Boolean(same);
+            const noMonthly =
+              row.hasAttribute('data-monthly') &&
+              !first?.querySelector('[data-live-sales]') &&
+              !second?.querySelector('[data-live-sales]');
+            row.hidden = noMonthly || (differences.checked && Boolean(same));
             if (!row.hidden) visibleRows++;
           }
         });
@@ -224,16 +236,19 @@ const rows = [
     }
   }
   [data-matrix-controls][inert] {
-    visibility: hidden;
+    display: none;
   }
   [data-matrix-summary] {
     min-height: 1lh;
   }
-  @media (scripting: none) {
-    [data-matrix-controls][inert],
-    [data-matrix-summary] {
-      display: none;
-    }
+  [data-matrix-controls][inert] + .matrix-scroll table {
+    min-width: 56rem;
+  }
+  .matrix-scroll th a:not([data-purchase]) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    text-decoration: underline;
   }
   [data-plan][hidden],
   tr[hidden] {

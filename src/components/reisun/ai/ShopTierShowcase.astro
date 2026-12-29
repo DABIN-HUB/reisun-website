@@ -1,5 +1,6 @@
 ---
 import { productHref, lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import ShopLink from './ShopLink.astro';
 import { tierLabels } from '~/utils/catalog/shop-view';
 import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
@@ -18,54 +19,93 @@ const uses: Record<string, string> = {
 const cards = tiers.flatMap((tier) => {
   const pool = items.filter((row) => row.tier === tier && row.months === 1 && row.eligibility === 'standard');
   const item = lowestSale(pool);
-  return item ? [{ ...item, multiple: pool.length > 1 }] : [];
+  return item ? [{ tier, item, multiple: pool.length > 1, href: productHref(item) }] : [];
 });
+const guides = tiers.map((tier) => ({
+  tier,
+  item: undefined,
+  multiple: false,
+  href: tier === 'plus' ? '/ai/chatgpt-plus' : `/ai/chatgpt-pro-${tier.slice(3)}`,
+}));
+const entries = cards.length ? cards : guides;
 ---
 
-{
-  cards.length > 0 ? (
-    <ul data-live-sales class="tier-showcase" aria-label="ChatGPT 套餐" data-count={cards.length}>
-      {cards.map((item) => (
-        <li class="tier-card" data-v4-sale data-sale-id={item.id} data-commercial-tier={item.tier}>
-          <a
-            class="tier-art"
-            href={productHref(item)}
-            aria-label={`查看 ${item.title}`}
-            data-astro-prefetch="hover"
-            data-stellar-event="product_detail_click"
-          >
-            <ShopSaleArt tier={item.tier} />
-          </a>
-          <div class="tier-info">
-            <h3>
-              <a
-                href={productHref(item)}
-                data-astro-prefetch="hover"
-                data-stellar-event="product_detail_click"
-                aria-label={`查看 ${tierLabels[item.tier]} 购买条件`}
-              >
-                {tierLabels[item.tier].replace(/^ChatGPT /, '')}
-              </a>
-            </h3>
-            <p>{uses[item.tier]}</p>
+<ul
+  data-live-sales={cards.length ? true : undefined}
+  class="tier-showcase"
+  aria-label="ChatGPT 套餐"
+  data-count={entries.length}
+>
+  {
+    entries.map(({ tier, item, multiple, href }) => (
+      <li
+        class:list={['tier-card', { 'tier-guide': !item }]}
+        data-v4-sale={item ? true : undefined}
+        data-sale-id={item?.id}
+        data-commercial-tier={tier}
+      >
+        <a
+          class="tier-art"
+          href={href}
+          aria-label={`查看 ${tierLabels[tier]}`}
+          data-astro-prefetch="hover"
+          data-stellar-event="product_detail_click"
+        >
+          <ShopSaleArt {tier} />
+        </a>
+        <div class="tier-info">
+          <h3>
+            <a
+              {href}
+              data-astro-prefetch="hover"
+              data-stellar-event="product_detail_click"
+              aria-label={`查看 ${tierLabels[tier]} 购买条件`}
+            >
+              {tierLabels[tier].replace(/^ChatGPT /, '')}
+            </a>
+          </h3>
+          <p>{uses[tier]}</p>
+          {item && (
             <small class="origin">
               {item.region} · {item.months} 个月
             </small>
-          </div>
+          )}
+        </div>
+        {item ? (
           <div class="tier-actions">
             <p class="tier-price">
               <strong>{salePrice(item.priceMinor)}</strong>
-              {item.multiple && ' 起'}
+              {multiple && ' 起'}
             </p>
             <ShopPurchase {item} compact />
           </div>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p class="shop-empty">
-      选购其他 ChatGPT 及 AI 订阅，请前往 <a href="/ai/products">商品目录</a>。
+        ) : (
+          <a
+            class="guide-link"
+            {href}
+            aria-label={`查看 ${tierLabels[tier]} 权益与条件`}
+            data-astro-prefetch="hover"
+            data-stellar-event="product_detail_click"
+          >
+            权益与条件
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>
+{
+  cards.length ? (
+    <p class="store-handoff" data-live-sales>
+      点击「立即购买」进入店铺，选择地区和规格。
     </p>
+  ) : (
+    <div class="shop-inquiry">
+      <>
+        <ShopLink />
+        <span>在店铺选择地区和规格，确认库存与结算金额。</span>
+      </>
+    </div>
   )
 }
 
@@ -102,12 +142,33 @@ const cards = tiers.flatMap((tier) => {
   .tier-showcase[data-count='3'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .shop-empty {
+  .store-handoff {
+    margin-top: 0.65rem;
+    color: var(--v4-muted);
+    font-size: 0.875rem;
+  }
+  .shop-inquiry,
+  .guide-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+  }
+  .shop-inquiry {
+    margin-top: 1rem;
     color: var(--v4-muted);
   }
-  .shop-empty a {
+  .guide-link {
+    min-height: 44px;
     color: var(--v4-action-hover);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (max-width: 640px) {
+    .tier-showcase .tier-guide {
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+    }
   }
   .tier-card {
     display: grid;

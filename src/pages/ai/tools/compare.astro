@@ -1,4 +1,5 @@
 ---
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
@@ -19,7 +20,7 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
 
 <AiLayout
   title="ChatGPT 套餐对比：Go、Plus 和 Pro 的区别"
-  description="先比较 ChatGPT Go、Plus 和 Pro 的功能、限制和订阅管理，再按地区、交付及期限对照参考价。"
+  description="先比较 ChatGPT Go、Plus 和 Pro 的功能、限制和订阅管理，再按地区、交付及期限核对月卡条件。"
   index
 >
   <AncillaryFrame>
@@ -27,48 +28,61 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
       <AiBreadcrumb items={[{ text: '套餐比较' }]} />
       <h1>ChatGPT 套餐对比</h1>
 
-      <a href="#comparison-reference" data-stellar-event="plan_compare_use">查看各地区价格 ↓</a>
+      {
+        sales.length > 0 ? (
+          <a href="#comparison-reference" data-stellar-event="plan_compare_use">
+            查看各地区价格 ↓
+          </a>
+        ) : (
+          <div class="v4-actions">
+            <>
+              <ShopLink />
+              <a href="/ai/price-history">查看历史标价</a>
+            </>
+          </div>
+        )
+      }
     </header>
     <PlanMatrix items={sales} />
     <section class="v4-section" aria-labelledby="comparison-reference">
-      <h2 id="comparison-reference">按地区与规格查价</h2>
-      <p class="v4-muted">按账号地区和开通条件选规格，下单与售后在店铺完成。</p>
-      <PlusRegionSales items={sales} />
       {
-        subscription.length > 0 && (
+        sales.length > 0 ? (
           <>
-            <>
-              <h3>其他订阅套餐</h3>
-              <SaleRows items={subscription} caption="现售订阅 · 年估算按同价计算，不是年卡报价" estimates />
-            </>
+            <h2 id="comparison-reference">按地区与规格查价</h2>
+            <p class="v4-muted">按账号地区和开通条件选规格，下单与售后在店铺完成。</p>
+            <PlusRegionSales items={sales} />
+            {subscription.length > 0 && (
+              <>
+                <h3>其他订阅套餐</h3>
+                <SaleRows items={subscription} caption="现售订阅 · 年估算按同价计算，不是年卡报价" estimates />
+              </>
+            )}
+            {limited.length > 0 && (
+              <>
+                <h3>限定账号资格</h3>
+                <SaleRows items={limited} caption="首购、续费或优惠资格限定" />
+              </>
+            )}
+            {points.length > 0 && (
+              <>
+                <h3>点数包（非月卡）</h3>
+                <SaleRows items={points} caption="按点数规格显示总价" />
+              </>
+            )}
           </>
-        )
-      }
-      {
-        limited.length > 0 && (
+        ) : (
           <>
-            <>
-              <h3>限定账号资格</h3>
-              <SaleRows items={limited} caption="首购、续费或优惠资格限定" />
-            </>
+            <h2 id="comparison-reference">地区与交付方式怎么比？</h2>
+            <p class="v4-body">
+              同一档会员也可能有不同的开通条件。先看账号所在地区和原订阅到期日，再确认是直接充值还是领取卡密。只有期限、资格和交付方式相同时，月费才适合直接比较。
+            </p>
+            <div class="v4-actions">
+              <>
+                <a href="/ai/guides/philippines-vs-us">比较菲律宾区与美国区 Plus</a>
+                <a href="/ai/guides/first-purchase-renewal">核对续费条件</a>
+              </>
+            </div>
           </>
-        )
-      }
-      {
-        points.length > 0 && (
-          <>
-            <>
-              <h3>点数包（非月卡）</h3>
-              <SaleRows items={points} caption="按点数规格显示总价" />
-            </>
-          </>
-        )
-      }
-      {
-        !sales.length && (
-          <p>
-            <a href="/ai/products">查看其他套餐</a>，或到<a href="/ai/price-history">价格观测历史</a>回看往期标价。
-          </p>
         )
       }
     </section>

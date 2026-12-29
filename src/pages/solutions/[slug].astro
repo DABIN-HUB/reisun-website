@@ -45,10 +45,9 @@ const metadata = {
     </nav>
     <header class="corp-width corp-intro solution-opening">
       <div>
-        <h1>{solution.title}</h1><p>{solution.introduction}</p>
-        <dl class="corp-rows corp-facts">
-          <div><dt>输入</dt><dd>{solution.input}</dd></div><div><dt>输出</dt><dd>{solution.output}</dd></div>
-        </dl>
+        <h1>{solution.title}</h1>
+        <h2>{solution.question}</h2>
+        <p>{solution.answer}</p>
         <a href="/contact" class="corp-button">咨询方案</a>
       </div><div id="preview"><Scenario variant={solution.variant} href={`/cases/${relatedCases[0].id}`} /></div>
     </header>
@@ -58,15 +57,11 @@ const metadata = {
           class="corp-link"
           href="#architecture">技术架构</a
         ><a class="corp-link" href="#delivery">交付清单</a>
-        {
-          relatedCases.map((item) => (
-            <a class="corp-link" href={`/cases/${item.id}`}>
-              查看项目案例
-            </a>
-          ))
-        }
       </nav>
-      <p class="check"><strong>异常验收</strong>{solution.exception}</p>
+      <section class="check">
+        <h2>{solution.walkthrough.title}</h2>
+        <p>{solution.walkthrough.description}</p>
+      </section>
       <section class="corp-chapter" id="problems">
         <h2 id="problems-title">{scenario}</h2><div>
           <p>{solution.audience}</p><p>{solution.startingPoint}</p>
@@ -154,7 +149,7 @@ const metadata = {
       <section class="corp-chapter" id="delivery">
         <h2 id="delivery-title">交付清单</h2><div class="corp-grid2">
           <div>
-            <h3>可约定交付的资料</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
+            <h3>按项目约定提供</h3><ul class="corp-list">{solution.deliverables.map((item) => <li>{item}</li>)}</ul>
           </div>
           <div>
             <h3 id="scope-title">需要单独确认的事项</h3><ul class="corp-list">
@@ -258,15 +253,32 @@ const metadata = {
     margin-top: 10px;
   }
   .check {
-    padding: 16px 20px;
-    border-left: 3px solid var(--corp-blue);
-    background: #f5f8fc;
+    display: grid;
+    grid-template-columns: minmax(170px, 0.34fr) minmax(0, 1fr);
+    gap: 6px clamp(18px, 4vw, 56px);
+    align-items: baseline;
+    padding-block: 20px;
+    border-top: 1px solid var(--corp-line);
   }
-  .check strong {
-    display: block;
-    margin-bottom: 4px;
+  .check h2,
+  .solution-opening h2 {
+    font-size: clamp(19px, 1.65vw, 24px);
+    text-wrap: pretty;
   }
-</style><style>
+  .check h2 {
+    color: var(--corp-blue);
+  }
+  .check p {
+    margin: 0;
+  }
+  .solution-opening h2 {
+    margin-top: 22px;
+  }
+  @media (max-width: 720px) {
+    .check {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .solution-opening {
     display: grid;
     align-items: center;
@@ -279,7 +291,7 @@ const metadata = {
     }
   }
   .solution-opening h1 {
-    font-size: clamp(30px, 3.6vw, 54px);
+    font-size: clamp(28px, 3.35vw, 48px);
     text-wrap: balance;
   }
   .solution-opening .corp-button {

@@ -1,5 +1,7 @@
 ---
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import ShopCard from './ShopCard.astro';
+import ShopTopicLinks from './ShopTopicLinks.astro';
 import ShopDirectoryControls from './ShopDirectoryControls.astro';
 import ShopLegacyLinks from './ShopLegacyLinks.astro';
 import { directoryOrder, type SaleItem } from '~/utils/catalog/sales';
@@ -32,6 +34,32 @@ const labels = {
   discount: '优惠资格',
   paid: '付费会员',
 } as const;
+const families = [
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    use: 'Go 适合问答与翻译，Plus 可用于写作和文件分析。经常遇到用量限制，再比较三档 Pro。',
+    links: ['chatgpt-go', 'chatgpt-plus', 'chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500'],
+  },
+  {
+    id: 'codex',
+    name: 'Codex',
+    use: '已有付费会员，偶尔用完编程额度，可比较点数包。先核对账号是否适用，点数不能抵扣 API 费用。',
+    links: ['codex-credits'],
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    use: '常用 Gmail 和 Google 文档，先查已有权益。比较 Pro 与 Ultra 时，留意模型用量和存储空间。',
+    links: ['gemini-pro', 'gemini-ultra'],
+  },
+  {
+    id: 'gro',
+    name: 'Gro',
+    use: 'Gro Plus 与 Gro Premium 按月卡区分。先查原订阅是否到期，再确认卡密适用的账号和兑换期限。',
+    links: [],
+  },
+];
 const fields = [
   {
     name: 'tier',
@@ -100,13 +128,36 @@ const fields = [
         </div>
       </>
     ) : (
-      <p class="directory-empty">
-        暂时没有可展示的报价。
-        <a href="https://www.16688.com.cn/shop/S777854" rel="nofollow noreferrer" data-astro-reload>
-          前往店铺查询
-        </a>{' '}
-        · <a href="/ai/guides">查看选购指南</a>
-      </p>
+      <div class="directory-guide">
+        <div class="inquiry">
+          <>
+            <ShopLink />
+            <p>这里按用途介绍套餐。请在店铺选择地区和规格，确认价格、库存与开通条件。</p>
+          </>
+        </div>
+        {directory && (
+          <>
+            <nav class="family-nav" aria-label="快速分类">
+              {families.map(({ id, name }) => (
+                <a href={`#plans-${id}`}>{name}</a>
+              ))}
+            </nav>
+            {families.map(({ id, name, use, links }) => (
+              <section id={`plans-${id}`}>
+                <h2>{name}</h2>
+                <div>
+                  <p>{use}</p>
+                  {links.length > 0 ? (
+                    <ShopTopicLinks slugs={links} />
+                  ) : (
+                    <a href="/ai/guides/first-purchase-renewal">核对首购与续费条件</a>
+                  )}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
     )
   }
 </shop-sale-directory>
@@ -123,6 +174,7 @@ const fields = [
               <li id={`shop-${id}`}>
                 <a
                   id={`shop-label-${id}`}
+                  data-astro-reload
                   href={
                     available
                       ? `/ai/products?category=${id}#catalog-filters`
@@ -337,6 +389,50 @@ const fields = [
 </script>
 
 <style>
+  .directory-guide {
+    min-width: 0;
+  }
+  .inquiry,
+  .family-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .inquiry p,
+  .directory-guide section p {
+    color: var(--v4-muted);
+  }
+  .family-nav {
+    margin-block: 0.75rem;
+  }
+  .family-nav a,
+  .directory-guide section div > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--v4-action-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .directory-guide section {
+    scroll-margin-top: 5.75rem;
+    border-top: 1px solid var(--v4-rule);
+    padding-block: 1rem;
+    display: grid;
+    gap: 0.4rem 1rem;
+  }
+  .directory-guide section:target h2 {
+    color: var(--v4-action-hover);
+  }
+  .directory-guide h2 {
+    font-size: 1.22rem;
+  }
+  @media (min-width: 48rem) {
+    .directory-guide section {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
   .legacy-category-wrapper {
     display: block;
   }

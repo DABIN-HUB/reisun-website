@@ -32,7 +32,10 @@ const order = purchases[0];
 
 <Layout metadata={metadata}>
   <Frame>
-    <header class="corp-width corp-intro"><h1>技术服务</h1><p>开发新系统，也接手已有的 Java 项目。</p></header>
+    <header class="corp-width corp-intro corp-spread">
+      <div><h1>技术服务</h1><p>开发新系统，也接手已有的 Java 项目。</p></div>
+      <a class="corp-link" href="#engagement-title">咨询前要准备什么？</a>
+    </header>
     <div class="corp-width service-body">
       <nav id="service-directory" aria-labelledby="service-directory-title">
         <h2 id="service-directory-title">按需求浏览</h2>
@@ -111,7 +114,7 @@ const order = purchases[0];
                       </table>
                       <p>手册从 HR 0001 起，驱动从 0 起，填偏移量 31。</p>
                       <strong>原始值 265 × 0.1 = 26.5 °C</strong>
-                      <p>接入前请提供设备型号、协议手册、点表和一组仪表对照值。</p>
+                      <p>先提供设备型号、协议手册、点表和一组仪表对照值，再核准地址和倍率。</p>
                     </>
                   )}
                   {id === 'enterprise-management' && (
@@ -136,7 +139,7 @@ const order = purchases[0];
                   {id === 'miniapp-mobile' && (
                     <>
                       <b>我的预约 A-0610</b>
-                      <p>原时间：6 月 10 日 16:00</p>
+                      <p>原时间：6 月 10 日 16:00。选择次日 13:00，提交改期申请。</p>
                       <hr />
                       <strong>门店已确认改期</strong>
                       <p>请于 6 月 11 日 13:00 到店，接待 A 为你服务。原时段已释放。</p>
@@ -144,7 +147,7 @@ const order = purchases[0];
                   )}
                   {id === 'data-integration' && (
                     <>
-                      <b>脱敏请求</b>
+                      <b>联调请求（JSON）</b>
                       <code>{JSON.stringify({ requestId: 'Q-07', receipt: 'R-02', qty: 30 })}</code>
                       <b>首次响应</b>
                       <code>{JSON.stringify({ requestId: 'Q-07', entry: 'IN-02', added: 30 })}</code>
@@ -165,11 +168,9 @@ const order = purchases[0];
                   )}
                 </figure>
                 <div>
-                  <>
-                    <p>{service.summary}</p>
-                    <h3>可约定交付</h3>
-                    <p>{service.deliverables[0]}</p>
-                  </>
+                  <h3>{service.deliveryTitle}</h3>
+                  <p>{service.summary}</p>
+                  <p class="handover">可交付：{service.deliverables[0]}。</p>
                   <div class="corp-actions">
                     {relatedCases.map((item) => (
                       <a class="corp-link" href={`/cases/${item.id}`}>
@@ -177,9 +178,6 @@ const order = purchases[0];
                       </a>
                     ))}
                   </div>
-                  <a class="corp-link" href="/contact" aria-label={`咨询${title}`}>
-                    咨询开发
-                  </a>
                 </div>
               </div>
               <details>
@@ -291,6 +289,13 @@ const order = purchases[0];
     font-size: 17px;
     margin: 18px 0 6px;
   }
+  .service-scene h3 {
+    margin-top: 0;
+    font-size: clamp(19px, 1.6vw, 23px);
+  }
+  .service-scene .handover {
+    color: var(--corp-ink);
+  }
   .service-module .corp-actions,
   .service-module .corp-note,
   details,
@@ -349,11 +354,14 @@ const order = purchases[0];
     border-bottom: 1px solid var(--corp-line);
   }
   figure p,
-  figure strong {
+  figure > strong {
     margin-top: 10px;
   }
-  figure strong {
+  figure > strong {
     display: block;
+    color: var(--corp-blue);
+  }
+  figure td strong {
     color: var(--corp-blue);
   }
   figure li {
@@ -375,8 +383,8 @@ const order = purchases[0];
   figure.phone {
     width: min(100%, 330px);
     justify-self: center;
-    border: 5px solid var(--corp-line);
-    border-radius: 24px;
+    border: 1px solid var(--corp-line);
+    border-radius: 14px;
     padding: 24px 18px;
     background: white;
   }

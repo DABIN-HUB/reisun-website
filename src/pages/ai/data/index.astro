@@ -2,13 +2,14 @@
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { BUILD_AT } from 'virtual:stellar-build';
 import { datasetSchema, publicCatalog, publicDataPaths, publicDataVersion } from '~/utils/catalog/public-data';
 import { shanghai } from '~/utils/catalog/prices';
 
-const title = '公开商品数据接口';
-const description = '星核AI商城公开订阅目录的格式、数据来源、参考价格和历史记录接口。';
+const title = '商品数据中心｜公开商品数据接口';
+const description = '下载星核AI商城的历史商品目录与人民币标价记录，查看数据来源、日期与接口字段含义。';
 const schema = datasetSchema('/ai/data', title, description, [publicDataPaths.catalog, publicDataPaths.prices]);
 const observations = publicCatalog(new Date(BUILD_AT)).items.map(({ verifiedAt }) => verifiedAt);
 const latest = observations.reduce<string | undefined>(
@@ -18,21 +19,21 @@ const latest = observations.reduce<string | undefined>(
 const datasets = [
   {
     title: '商品目录',
-    description: '商品标识、规格、地区、库存状态和交付方式。',
+    description: '按商品标识查询记录时的规格、地区、库存状态和交付方式。',
     path: publicDataPaths.catalog,
     action: '商品目录 JSON',
   },
   {
-    title: '参考报价',
-    description: '带观测时间和条件的第三方人民币记录，不是结算报价。',
+    title: '当时标价',
+    description: '与商品目录是同一份记录，保留原价格接口地址，金额以人民币分计。',
     path: publicDataPaths.prices,
-    action: '参考报价 JSON',
+    action: '标价记录 JSON',
   },
   {
-    title: '价格观测历史',
-    description: '同一商品的逐次观测，保留原始时间，不填补缺失日期。',
+    title: '历史标价',
+    description: '保留同一商品每次记录的时间和标价，不填补没有记录的日期。',
     path: publicDataPaths.history,
-    action: '历史报价 JSON',
+    action: '历史标价 JSON',
   },
 ];
 ---
@@ -42,18 +43,21 @@ const datasets = [
   <AncillaryFrame>
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '公开数据' }]} />
-      <h1>{title}</h1>
-      <p class="v4-lead">下载可追溯的商品目录、第三方参考报价与原始观测。接口数据不是官方定价，也不代表当前可买。</p>
+      <h1>商品数据中心</h1>
+      <p class="v4-lead">
+        这里的公开接口提供历史档案，不随商城在售列表更新。当时标价不是成交价，也不代表当前报价或库存。
+      </p>
       <p class="v4-muted">
         格式 v{publicDataVersion}{
           latest && (
             <>
               {' '}
-              · 最近目录观测：<time datetime={latest}>{shanghai(latest)}</time>（北京时间）
+              · 目录最近记录日期：<time datetime={latest}>{shanghai(latest)}</time>（北京时间）
             </>
           )
         }
       </p>
+      <div class="v4-actions"><ShopLink /><a href="/ai/about#pricing-origin">核价方法与纠错</a></div>
     </header>
     <section>
       <h2>数据集与下载</h2>
@@ -78,7 +82,7 @@ const datasets = [
         }
       </ul>
       <div class="v4-actions">
-        <a href="/ai/data/history">价格观测历史与字段</a><a href={publicDataPaths.schema} data-astro-reload
+        <a href="/ai/data/history">历史标价与字段</a><a href={publicDataPaths.schema} data-astro-reload
           >查看 JSON Schema</a
         >
       </div>
@@ -91,9 +95,10 @@ const datasets = [
           <tbody>
             <tr><th scope="row"><code>id</code></th><td>商品稳定标识，用于目录与历史关联。</td></tr>
             <tr><th scope="row"><code>price</code></th><td>金额用整数最小货币单位表示，CNY 以分计。</td></tr>
-            <tr><th scope="row"><code>verifiedAt</code></th><td>实际观测时间，不等于今天刷新或成交的时间。</td></tr>
+            <tr><th scope="row"><code>verifiedAt</code></th><td>记录标价的时间，不是下载或成交时间。</td></tr>
+            <tr><th scope="row"><code>recordType</code></th><td>HISTORICAL 表示历史记录，不能用作在售依据。</td></tr>
             <tr><th scope="row"><code>priceValidUntil</code></th><td>已知的报价有效期；为空代表未知。</td></tr>
-            <tr><th scope="row"><code>stockStatus</code></th><td>观测时的库存状态；未知库存不是有货。</td></tr>
+            <tr><th scope="row"><code>stockStatus</code></th><td>记录时的库存状态；未知库存不是有货。</td></tr>
           </tbody>
         </table>
       </div>

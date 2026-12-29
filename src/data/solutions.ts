@@ -25,10 +25,9 @@ export interface Solution {
   variant: SolutionVariant;
   icon: string;
   audience: string;
-  introduction: string;
-  input: string;
-  output: string;
-  exception: string;
+  question: string;
+  answer: string;
+  walkthrough: SolutionPoint;
   startingPoint: string;
   problems: SolutionPoint[];
   architecture: SolutionArchitectureDefinition;
@@ -53,12 +52,16 @@ export const solutions: Solution[] = [
     variant: 'industrial',
     icon: 'tabler:cpu',
     audience: '适合需要接入 PLC、仪表或监控多条产线的工厂。',
-    introduction: '先接一台 PLC，核对仪表、网关和时序库里的同一次采样，再决定哪些点位可以批量接入。',
-    input: '设备型号、协议手册、网络边界和一组已知原始值。',
-    output: '点位映射表、带质量标记的采样记录和断线时间段。',
-    exception:
-      '断开测试网关，确认监控端标记断线、曲线留空，最后有效时间不变。重连后须等到新样本通过校验，再与仪表和时序库核对时间、单位及读数。',
-    startingPoint: '挑一台设备，读取几个关键点位，和仪表显示值逐一比对，再测试断线重连。',
+    question: '网关断线，看板上还显示温度吗？',
+    answer:
+      '当前温度留空，旁边注明上次读到的值和时间。比如 08:30 后断线，08:35 这格就该空着；如果设备仍在回报零值，曲线上就要画出零。',
+    walkthrough: {
+      title: '拔掉测试网关的网线，再接回来',
+      description:
+        '看板要标出断线时段，曲线不能跨过空档，最后有效时间也不能往前走。重连后等到新样本通过校验，再对照仪表、网关和时序库，检查时间、单位和读数。',
+    },
+    startingPoint:
+      '先选一台 PLC，备好设备型号、协议手册、网络范围和一组已知原始值。对照仪表核准点位映射表，再看每条采样记录的质量标记。',
     problems: [
       {
         title: '接入前先核对点位表',
@@ -175,12 +178,16 @@ export const solutions: Solution[] = [
     variant: 'enterprise',
     icon: 'tabler:building-community',
     audience: '适合有采购、仓储和审批需求的企业。',
-    introduction: '从财务对账单倒查每一笔入库，明确谁开采购单、谁确认实收、谁处理回执丢失。',
-    input: '已审批的采购单行、物料编码和仓库收货流水。',
-    output: '按原单行汇总的待收数量、入库回执和财务对账明细。',
-    exception:
-      '重发仓库 W1 的收货流水 R-08。按仓库和流水号找到已入账记录，内容一致就返回原回执，库存与对账单均不增加。若数量不同，暂停入账并列出差异供复核。',
-    startingPoint: '拿一张分批到货的采购单，看看采购、仓库和财务各自需要记录哪些数量。',
+    question: '仓库重发收货单，会重复入库吗？',
+    answer:
+      '同一仓库、同一流水号，只入账一次。W1 仓收了 18 件，回执却在路上丢了。再发一次 R-08，仓库拿回原回执，财务账上仍是 18 件。',
+    walkthrough: {
+      title: '把第二次提交的数量改掉',
+      description:
+        '仓库和流水号没变，数量却与原记录不同。这时要暂停入账，把两次数量并排列给库管员复核，不能覆盖原凭证或新记一笔。',
+    },
+    startingPoint:
+      '用一张已审批的采购单，按物料编码找到原单行。把每批收货流水和入库回执挂到这一行，采购看还差多少，财务按批次对账。',
     problems: [
       {
         title: '采购和仓库用不同的物料编码',
@@ -282,12 +289,16 @@ export const solutions: Solution[] = [
     variant: 'contract',
     icon: 'tabler:file-description',
     audience: '适合由业务、法务和财务共同审核合同的团队。',
-    introduction: '先确定每次送审要冻结哪些文件，再把签署件和履约计划关联到获批的版本。',
-    input: '脱敏合同模板、附件清单、审批权限和改版重审规则。',
-    output: '每一稿的文件快照、审批轨迹，以及签署后才启用的履约台账。',
-    exception:
-      '撤回第二稿，再提交同名新附件。用有权限的账号从旧审批实例查版本号，再按附件编号打开原文件，核对仍是第二稿且意见未串到新稿。',
-    startingPoint: '用一份脱敏模板标出哪些条款修改后需要重新送审。',
+    question: '旧稿撤回后，还能查到当时的附件吗？',
+    answer:
+      '可以。有权限的人打开第二稿的审批记录 S2，看到的仍是附件 F2 和当时的意见。即使第三稿用了同一个文件名，也要另存 F3，重新送审。',
+    walkthrough: {
+      title: '用同名附件试一次撤回和重提',
+      description:
+        '从 S2 打开原文件，核对版本号和审批意见。再打开 S3，确认新稿没有沿用旧意见。第三稿通过后仍待签署，核对签署件与 F3 一致后才启用履约台账。',
+    },
+    startingPoint:
+      '用脱敏合同模板列出附件、审批权限和改版重审规则。每次送审都保存文件快照，签署后再按责任人跟进验收和付款。',
     problems: [
       {
         title: '两份同名合同，哪份送了审？',
@@ -401,12 +412,16 @@ export const solutions: Solution[] = [
     variant: 'mobile',
     icon: 'tabler:device-mobile',
     audience: '适合提供到店预约、改期和进度查询的门店。',
-    introduction: '先约定门店在哪一步扣减名额，再设计顾客看到的待确认、已约和满员三种结果。',
-    input: '门店班次、容量、确认规则和带请求号的预约申请。',
-    output: '按预约号可查的处理结果，以及顾客端和店员端共用的剩余名额。',
-    exception:
-      '两人同时抢最后一个名额，门店并发确认两单。核对只有一单成功，余量为零；另一单提示满员另选。若是改期失败，原预约仍保留。',
-    startingPoint: '从一天的排班表开始，标清每班能接待几人、改期时何时释放名额。',
+    question: '两个人同时抢最后一个名额，谁能约上？',
+    answer:
+      '两人都能提交申请，只有门店先确认成功的那一单占位。另一人看到满员，可以改选时间。如果申请的是改期，原预约仍然有效。',
+    walkthrough: {
+      title: '让两位店员同时点确认',
+      description:
+        '同一班次只剩一位时，两张申请里只能有一张变成已确认。用各自的预约号查结果，再核对顾客端和门店排班表：双方看到的余位都应是零。',
+    },
+    startingPoint:
+      '拿一天的排班表标出每班容量、确认规则和改期时释放名额的时机。每次申请带上请求号，顾客重复点击也能查回同一笔结果。',
     problems: [
       {
         title: '预约前先看空位',

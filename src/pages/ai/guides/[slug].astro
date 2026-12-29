@@ -1,9 +1,9 @@
 ---
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import { render } from 'astro:content';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
-import GuideProse from '~/components/reisun/ai/GuideProse.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { publicGuides } from '~/utils/catalog/guides';
 import { products } from '~/utils/catalog/site';
@@ -39,6 +39,7 @@ const comparison = sales.filter(
     ['plus', 'pro100', 'pro200', 'pro500'].includes(item.tier) && !['discount', 'active'].includes(item.eligibility)
 );
 const restricted = sales.filter((item) => item.tier === 'plus' && item.eligibility !== 'standard');
+const hasPrices = regional ? sales.some(({ tier }) => tier === 'plus') : comparison.length > 0;
 const isHelp = data.slug === 'arrival-support';
 const schema = {
   '@context': 'https://schema.org',
@@ -63,7 +64,7 @@ const schema = {
       {
         regional && (
           <p class="date-line">
-            文中的样本与标题描述历史观察，不代表当前售价或在售规格。请区分下列店铺标价和
+            标题与正文举例使用的是写作时的标价，不是当前报价或成交价。可查
             <a href="/ai/price-history">历史记录</a>。
           </p>
         )
@@ -88,7 +89,7 @@ const schema = {
           <nav aria-label="本页目录">
             <ul role="list">
               {
-                (regional || compares) && (
+                hasPrices && (
                   <li>
                     <a href="#guide-current-prices">查看店铺标价</a>
                   </li>
@@ -108,7 +109,17 @@ const schema = {
       </aside>
       <div class="guide-main">
         {
-          regional && (
+          (regional || compares) && !hasPrices && (
+            <div id="guide-current-prices" class="v4-actions">
+              <>
+                <ShopLink />
+                <a href="/ai/tools/compare#plan-matrix">对比套餐权益</a>
+              </>
+            </div>
+          )
+        }
+        {
+          regional && hasPrices && (
             <section id="guide-current-prices">
               <h2>地区与交付方式</h2>
               <PlusRegionSales items={sales} />
@@ -117,20 +128,14 @@ const schema = {
           )
         }
         {
-          compares && (
+          compares && hasPrices && (
             <section id="guide-current-prices">
               <h2>Plus 与 Pro 店铺标价</h2>
-              {comparison.length ? (
-                <SaleRows items={comparison} caption="人民币店铺标价；限定优惠和未到期续费不参与" estimates />
-              ) : (
-                <p>
-                  <a href="/ai/products">查看其他套餐</a>
-                </p>
-              )}
+              <SaleRows items={comparison} caption="人民币店铺标价；限定优惠和未到期续费不参与" estimates />
             </section>
           )
         }
-        <div class="stellar-prose guide-prose"><GuideProse slug={data.slug}><Content /></GuideProse></div>
+        <div class="stellar-prose guide-prose"><Content /></div>
         {
           isHelp && (
             <section class="help-channels" aria-labelledby="guide-help-channels">

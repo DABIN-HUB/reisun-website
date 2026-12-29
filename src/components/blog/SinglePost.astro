@@ -1,5 +1,5 @@
 ---
-import { articleIntro, articleLabel, articleAuthor, articleFigure } from '~/components/blog/format';
+import { articleIntro, articleLabel, articleAuthor, articleFigure, articleExample } from '~/components/blog/format';
 import type { MarkdownHeading } from 'astro';
 import { getEntry, render } from 'astro:content';
 import Image from '~/components/common/Image.astro';
@@ -14,6 +14,7 @@ export interface Props {
 }
 const { post, headings } = Astro.props;
 const readingTime = formatReadingTime(post.readingTime);
+const example = articleExample(post.slug);
 const entry = headings === undefined ? await getEntry('post', post.id) : undefined;
 const articleHeadings = headings ?? (entry ? (await render(entry)).headings : []);
 const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || heading.depth === 3) && heading.slug);
@@ -24,6 +25,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     <header class="corp-reading corp-intro article-intro">
       <h1>{articleLabel(post)}</h1>
       <div class="article-meta">
+        {example && <span class="example-label">{example}</span>}
         <span>发布于 <time datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time></span>
         {articleAuthor(post) && <span>{articleAuthor(post)}</span>}{
           post.category && <span>栏目：{post.category.title}</span>
@@ -36,7 +38,7 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
           )
         }
       </div>
-      {articleIntro(post) && <p class="article-summary">{articleIntro(post)}</p>}
+      {!example && articleIntro(post) && <p class="article-summary">{articleIntro(post)}</p>}
     </header>
     <div class:list={['article-grid', { 'has-toc': tocHeadings.length > 1 }]}>
       {
@@ -82,6 +84,13 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
       </div>
     </div>
   </article>
+  <template data-sample-tools>
+    <span class="sample-tools">
+      <button type="button" data-wrap aria-pressed="false">换行</button>
+      <button type="button" data-copy>复制</button>
+    </span>
+    <span class="sample-feedback" role="status" aria-live="polite"></span>
+  </template>
 </reisun-article-layout>
 
 <script>
@@ -89,21 +98,63 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     private controller?: AbortController;
     connectedCallback() {
       this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
       const toc = this.querySelector<HTMLDetailsElement>('.blog-post-toc');
       if (toc) {
-        this.controller = new AbortController();
         const wide = matchMedia('(min-width: 1000px)');
         const sync = () => {
           toc.open = wide.matches;
         };
         sync();
-        wide.addEventListener('change', sync, { signal: this.controller.signal });
+        wide.addEventListener('change', sync, { signal });
       }
       this.querySelectorAll<HTMLElement>('.blog-post-body :is(div:has(> table), pre)').forEach((wrapper) => {
         wrapper.tabIndex = 0;
         wrapper.setAttribute('role', 'region');
         wrapper.setAttribute('aria-label', wrapper.matches('pre') ? '代码或日志，可横向滚动' : '可横向滚动的表格');
       });
+      const tools = this.querySelector<HTMLTemplateElement>('[data-sample-tools]');
+      if (!tools) return;
+      for (const sample of this.querySelectorAll<HTMLElement>('.blog-post-body .article-sample')) {
+        const caption = sample.querySelector('figcaption');
+        const pre = sample.querySelector('pre');
+        const code = pre?.querySelector('code');
+        if (!caption || !pre || !code) continue;
+        if (!caption.querySelector('[data-copy]')) caption.append(tools.content.cloneNode(true));
+        const wrap = caption.querySelector<HTMLButtonElement>('[data-wrap]');
+        const copy = caption.querySelector<HTMLButtonElement>('[data-copy]');
+        const feedback = caption.querySelector<HTMLElement>('[role="status"]');
+        if (!wrap || !copy || !feedback) continue;
+        wrap.addEventListener(
+          'click',
+          () => {
+            const wrapped = pre.classList.toggle('wrapped');
+            wrap.setAttribute('aria-pressed', String(wrapped));
+          },
+          { signal }
+        );
+        copy.disabled = false;
+        feedback.textContent = '';
+        copy.addEventListener(
+          'click',
+          async () => {
+            feedback.textContent = '';
+            copy.disabled = true;
+            try {
+              await navigator.clipboard.writeText(code.textContent ?? '');
+              if (!signal.aborted) feedback.textContent = '已复制';
+            } catch {
+              if (signal.aborted) return;
+              feedback.textContent = '复制失败，请手动复制选中的原文。';
+              window.getSelection()?.selectAllChildren(code);
+            } finally {
+              if (!signal.aborted) copy.disabled = false;
+            }
+          },
+          { signal }
+        );
+      }
     }
     disconnectedCallback() {
       this.controller?.abort();
@@ -135,6 +186,10 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
     margin-top: 16px;
     color: var(--corp-muted);
     font-size: 0.875rem;
+  }
+  .example-label {
+    font-weight: 650;
+    color: var(--corp-blue);
   }
   .article-intro .article-summary {
     margin-top: 14px;
@@ -237,6 +292,77 @@ const tocHeadings = articleHeadings.filter((heading) => (heading.depth === 2 || 
   .blog-post-body :global(p:has(> strong:first-child):has(> a)) {
     font-size: 15px;
     line-height: 2.2;
+  }
+  .blog-post-body :global(.article-sample) {
+    margin-block: 1.2em;
+    border: 1px solid var(--corp-line);
+    border-radius: 8px;
+  }
+  .blog-post-body :global(.article-sample:first-child) {
+    margin-top: 0;
+  }
+  .blog-post-body :global(.article-sample > figcaption) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    padding: 0 8px 0 14px;
+    min-height: 44px;
+    background: var(--corp-soft);
+    border-radius: 7px 7px 0 0;
+    color: var(--corp-ink);
+    font-weight: 650;
+    border-bottom: 1px solid var(--corp-line);
+  }
+  .blog-post-body :global(.article-sample pre) {
+    margin: 0;
+    border-radius: 0 0 7px 7px;
+  }
+  .blog-post-body :global(.article-sample[data-kind='log']) {
+    border-color: #b1c7df;
+  }
+  .blog-post-body :global(.article-sample[data-kind='log'] > figcaption) {
+    background: #193553;
+    color: white;
+    border-bottom: none;
+  }
+  .blog-post-body :global(.article-sample[data-kind='log'] pre) {
+    border-inline-start: 3px solid #193553;
+    font-variant-numeric: tabular-nums;
+  }
+  .sample-tools {
+    display: flex;
+    margin-inline-start: auto;
+    gap: 4px;
+  }
+  .sample-tools button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 14px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .sample-tools button:hover,
+  .sample-tools button[aria-pressed='true'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 5px;
+  }
+  .sample-tools button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  .sample-feedback {
+    flex-basis: 100%;
+    font-weight: 500;
+  }
+  .sample-feedback:not(:empty) {
+    padding-bottom: 6px;
+  }
+  .blog-post-body :global(pre.wrapped),
+  .blog-post-body :global(pre.wrapped code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .blog-post-body :global(pre) {
     max-width: 100%;

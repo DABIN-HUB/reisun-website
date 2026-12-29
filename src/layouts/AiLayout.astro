@@ -85,16 +85,16 @@ const metadata: MetaData = {
   </Fragment>
   <div class:list={['stellar', { 'commercial-store': landing }]} data-stellar>
     <sale-validity
+      data-code={process.env.REISUN_SHELL === '1' ? process.env.QUOTE_CODE : undefined}
       data-preview={import.meta.env.MODE === 'preview' ? '' : undefined}
-      data-start={saleWindow.start}
-      data-end={saleWindow.end}
+      data-start={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.start}
+      data-end={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.end}
       hidden
       role="status"
       class="v4-wrap"
-      >页面价格已失效，请到<a href={SHOP_URL} rel="nofollow noreferrer" data-astro-reload>店铺查看当前商品</a
-      >。</sale-validity
+      ><span></span> <a href={SHOP_URL} rel="nofollow noreferrer" data-astro-reload>到店查看实时价格</a></sale-validity
     >
-    <slot />
+    <div data-quote-surface style="display: contents"><slot /></div>
   </div>
   <footer slot="footer" class="stellar stellar-footer v4-shop-footer">
     <div class="stellar-wrap stellar-footer-inner">
@@ -122,6 +122,8 @@ const metadata: MetaData = {
 <script is:inline src="/ai/stellar-events.js"></script>
 
 <script>
+  import { connectQuotes } from '~/utils/catalog/quote-client';
+
   class SaleValidity extends HTMLElement {
     private scope?: AbortController;
     private timer?: number;
@@ -131,6 +133,10 @@ const metadata: MetaData = {
       const { signal } = this.scope;
       const root = this.parentElement;
       if (!root) return;
+      if (this.dataset.code) {
+        connectQuotes(this, root, signal);
+        return;
+      }
       const check = () => {
         clearTimeout(this.timer);
         if (!root.querySelector('[data-purchase], [data-live-sales], [name="preset"] option[value]:not([value=""])'))

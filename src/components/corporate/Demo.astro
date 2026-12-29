@@ -26,16 +26,18 @@ const views = {
     note: '文件仅展示审批时的条款摘录。旧版计划不生效，审批通过不等于已经签署。',
   },
   mobile: {
-    title: '门店排班与预约',
+    title: '预约改期回放',
     component: ScheduleDemo,
-    note: '选择「原预约」可重置回放。排班与下方放大图同步，不会发送通知。',
+    note: '选「原预约」重置回放。排班表与放大图同步变化，不会发送通知。',
   },
 };
 const { title, component: View, note } = views[variant];
 ---
 
 <section id="demo" data-demo={variant} aria-labelledby="preview-title">
-  <header class="corp-spread"><h2 id="preview-title">{title}</h2><p>{caseDemoNotice}</p></header>
+  <header class="corp-spread">
+    <h2 id="preview-title">{title}</h2><p>{variant === 'mobile' ? '站内演示，使用模拟数据' : caseDemoNotice}</p>
+  </header>
   <div class="workspace"><View /></div>
   <p class="demo-note">{note}</p>
 </section>
@@ -74,11 +76,19 @@ const { title, component: View, note } = views[variant];
     --corp-blue: #805524;
     background: #f7f4ee;
   }
-  [data-demo='mobile'] .workspace {
+  #demo[data-demo='mobile'] {
     --corp-blue: #6045ac;
-    background: #f3f1fc;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--corp-line);
+    border-radius: 0;
+    box-shadow: none;
   }
-  .workspace :global(.demo-panel > :is(.ledger, .record, .schedule, .reading)) {
+  [data-demo='mobile'] .workspace {
+    background: none;
+    padding: 0;
+  }
+  .workspace :global(.demo-panel > :is(.ledger, .record, .reading)) {
     background: white;
     padding: clamp(12px, 2vw, 28px);
     border-radius: 10px;
@@ -132,7 +142,7 @@ const { title, component: View, note } = views[variant];
     min-width: 0;
   }
   @media (min-width: 720px) {
-    #demo :global(.demo-choice) {
+    #demo:not([data-demo='mobile']) :global(.demo-choice) {
       flex: 0 1 160px;
     }
   }

@@ -1,0 +1,17 @@
+[Unit]
+Description=REISUN quote watch
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=opc
+WorkingDirectory=/data/reisun-website
+UMask=0077
+Environment=GIT_OPTIONAL_LOCKS=0
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/data/reisun-website/site/quotes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ExecStart=/usr/bin/python3 -B scripts/quote_cycle.py watch
+TimeoutStartSec=90s

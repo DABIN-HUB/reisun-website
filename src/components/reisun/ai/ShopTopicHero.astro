@@ -1,4 +1,5 @@
 ---
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import { salePrice, type SaleItem } from '~/utils/catalog/sales';
 import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
@@ -62,7 +63,8 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
                     <label>
                       <input type="radio" name="sku" value={row.id} checked={row.id === item.id} />
                       <span>
-                        {row.variant ?? (row.points ? `${row.points} 点` : row.region)} · {row.delivery}
+                        {groups ? `${row.title} · ` : row.variant ? `${row.variant} · ` : ''}
+                        {row.points ? `${row.points} 点` : row.region} · {row.delivery}
                       </span>
                     </label>
                   ))}
@@ -77,7 +79,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
                   </option>
                   {options.map((row) => (
                     <option value={row.id} selected={row.id === item.id}>
-                      {groups ? `${row.title} · ` : ''}
+                      {groups ? `${row.title} · ` : row.variant ? `${row.variant} · ` : ''}
                       {spec(row)}
                     </option>
                   ))}
@@ -96,9 +98,10 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
           <small>到店后请选相同的地区和规格。</small>
         </div>
       ) : (
-        <p class="topic-next">
-          暂无有效报价。可到<a href="/ai/products">商品目录</a>查看其他规格。
-        </p>
+        <div class="shop-inquiry">
+          <ShopLink />
+          <p>请在店铺选择地区和规格，确认价格与库存。未显示价格不代表缺货。</p>
+        </div>
       )
     }
   </div>
@@ -148,7 +151,12 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
           this.dataset.default ?? '',
           alias && root.contains(alias) ? alias.dataset.saleId : undefined
         );
-        const selected = choices.find((row) => row.id === id);
+        const choice = choices.find((row) => row.id === id);
+        const source = choice && root.querySelector<HTMLAnchorElement>(`#sale-${choice.id} [data-purchase]`);
+        const selected =
+          choice && source?.dataset.saleId === choice.id && source.dataset.saleMinor === String(choice.minor)
+            ? choice
+            : undefined;
         if (specs && !selected) specs.open = true;
         const notice = this.querySelector<HTMLElement>('[data-reselect]');
         if (notice) notice.hidden = !!selected;
@@ -170,17 +178,14 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
           )
           .forEach((link) => {
             link.hidden = !selected;
-            if (!selected) {
+            if (!selected || !source) {
               link.removeAttribute('href');
               link.removeAttribute('aria-label');
               delete link.dataset.saleId;
               delete link.dataset.saleMinor;
               return;
             }
-            const source = document
-              .getElementById(`sale-${selected.id}`)
-              ?.querySelector<HTMLAnchorElement>('[data-purchase]');
-            if (source) link.href = source.href;
+            link.href = source.href;
             link.dataset.saleId = selected.id;
             link.dataset.saleMinor = String(selected.minor);
             link.setAttribute('aria-label', `立即购买 ${selected.title} ${selected.spec}（到店重选规格）`);
@@ -322,24 +327,20 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
     flex-wrap: wrap;
     gap: 0.45rem 1rem;
   }
-  .decision-actions > a:not([data-purchase]),
-  .topic-next,
-  .topic-next a {
-    color: #0050c9;
-  }
-  .decision-actions > a:not([data-purchase]),
-  a.topic-next,
-  .topic-next a {
+  .decision-actions > a:not([data-purchase]) {
+    color: var(--v4-action-hover);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     text-decoration: underline;
   }
-  .topic-next {
-    margin-top: 0.55rem;
+  .shop-inquiry {
+    margin-top: 1rem;
   }
-  p.topic-next {
-    color: #475467;
+  .shop-inquiry p {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--v4-muted);
   }
   shop-mobile-purchase {
     display: none;

@@ -1,4 +1,5 @@
 ---
+import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
@@ -13,7 +14,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
 
 <AiLayout
   title="AI 编程成本计算器：订阅、积分与年预算"
-  description="选择 ChatGPT 与 AI 月卡参考价或输入人民币价格，计算月度、季度、半年、年度成本及两档差价。"
+  description="输入订阅月费和一次性支出，计算月度、季度、半年、年度成本及两档差价。"
   index
 >
   <AncillaryFrame>
@@ -21,24 +22,38 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
       <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
       <p class="v4-lead">订阅和每月额外支出按月累加。单次购买的点数包填入一次性费用，只计一次。</p>
     </header>
+    {
+      !monthly.length && (
+        <div class="v4-actions">
+          <>
+            <ShopLink />
+            <span>按店铺或账单上的人民币金额手动估算，历史标价不会自动填入。</span>
+          </>
+        </div>
+      )
+    }
     <stellar-cost>
       <form class="cost-grid" hidden novalidate>
         <div class="cost-inputs">
           <h2>费用与周期</h2>
           <div class="cost-fields">
-            <label class="cost-preset"
-              >套餐 A 月费<select class="v4-control" name="preset"
-                ><option value="">手动输入</option>{
-                  monthly.map((item) => (
-                    <option value={item.priceMinor}>
-                      {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)}／月）
-                    </option>
-                  ))
-                }</select
-              ></label
-            >
+            {
+              monthly.length > 0 && (
+                <label class="cost-preset">
+                  套餐 A 月费
+                  <select class="v4-control" name="preset">
+                    <option value="">手动输入</option>
+                    {monthly.map((item) => (
+                      <option value={item.priceMinor}>
+                        {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)}／月）
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            }
             <label
-              >每月费用（元）<input
+              >套餐 A 每月费用（元）<input
                 class="v4-control"
                 name="price"
                 type="text"
@@ -146,7 +161,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
         个月总费用相减后除以实际付费席位数；人员会变动就按各月席位分开算。没有两份可比报价，不显示确定差额。
       </p>
       <p>
-        可在上面分别输入团队月度合计，并填入实际席位数。若 B
+        分别用两份团队月度合计作为月费，再填入实际席位数。若 B
         报价是整年预付，先折成同币种的等效月费，不把一次性预付款重复加入。
       </p>
     </section>
@@ -169,10 +184,19 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
       preset?.addEventListener(
         'change',
         () => {
+          if (priceField && !preset.value) priceField.value = '';
           if (priceField && preset.value) {
             const value = Number(preset.value);
             priceField.value = `${Math.floor(value / 100)}.${String(value % 100).padStart(2, '0')}`;
           }
+        },
+        { signal }
+      );
+      form.addEventListener(
+        'input',
+        (event) => {
+          if (event.target === priceField && preset) preset.value = '';
+          result.value = '费用或周期已变更，请重新计算。';
         },
         { signal }
       );

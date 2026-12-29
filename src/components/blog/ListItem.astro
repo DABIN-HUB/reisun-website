@@ -1,5 +1,5 @@
 ---
-import { articleAuthor, articleLabel, articleIntro } from '~/components/blog/format';
+import { articleAuthor, articleLabel, articleIntro, articleExample } from '~/components/blog/format';
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
 import Image from '~/components/common/Image.astro';
@@ -52,13 +52,13 @@ const readingTime = formatReadingTime(post.readingTime);
   {
     blindExample && (
       <figure class="entry-cover blind-example">
-        <figcaption>盲测示例 · 10 个可判定结果</figcaption>
+        <figcaption>盲测记分表</figcaption>
         <div aria-hidden="true">
           {Array.from({ length: 10 }, (_, i) => (
             <span class:list={{ failed: i >= 8 }} />
           ))}
         </div>
-        <p>8 项通过 · 2 项未通过</p>
+        <p>10 道题，答对 8 道，误放行 2 次</p>
       </figure>
     )
   }
@@ -72,6 +72,7 @@ const readingTime = formatReadingTime(post.readingTime);
             <span>{post.category.title}</span>
           ))
       }
+      {articleExample(post.slug) && <span>{articleExample(post.slug)}</span>}
       {featured && articleAuthor(post) && <span>{articleAuthor(post)}</span>}<time
         datetime={post.publishDate.toISOString()}>{formatChineseDate(post.publishDate)}</time
       >

@@ -22,7 +22,7 @@ const teasers: Record<string, [title: string, summary: string, figure?: string]>
     'Modbus TCP 与 OPC UA 点位映射',
   ],
   'docker-deployment-practice': [
-    '镜像退回去了，旧程序却读不到订单',
+    'Docker 镜像退回去了，旧程序却读不到订单',
     '用一张带两行明细的测试订单，检验镜像、配置和数据库迁移能否一起回退。',
     'Docker 发布与回退流程',
   ],
@@ -32,18 +32,19 @@ const teasers: Record<string, [title: string, summary: string, figure?: string]>
     '从业务问题到流程试点',
   ],
   'spring-boot-enterprise-architecture': [
-    '合同提交成功，审批消息却没发出去',
+    'Spring Boot 合同提交成功，审批消息却没发出去',
     '用 Spring Boot 的条件更新和发件表，把审批提交、请求重试和补发通知分开处理。',
     'Spring Boot 企业应用的分层与职责',
   ],
   'ai-blind-evaluation-evidence': [
-    '八道答对，两次误放行',
-    '一组模拟盲测分别统计答对、误放行和虚构引文，让每个判断都能回到原始附件。',
+    'AI 盲测：八道答对，两次误放行',
+    '附件 B 写的是测试计划，评审助手却引用它批准了发布。看看这道题该怎么算分。',
   ],
 };
 export const articleLabel = (post: { slug: string; title: string }) => teasers[post.slug]?.[0] ?? post.title;
 export const articleIntro = (post: { slug: string; excerpt?: string }) => teasers[post.slug]?.[1] ?? post.excerpt;
 export const articleFigure = (slug: string) => teasers[slug]?.[2];
+export const articleExample = (slug: string) => (teasers[slug] ? '模拟示例' : undefined);
 export const articleAuthor = (post: { slug: string; author?: string }) =>
   teasers[post.slug] ? '小斌opc' : post.author;
 

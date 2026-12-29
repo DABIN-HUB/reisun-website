@@ -23,27 +23,22 @@ const gap =
 const difference = (a: number, b: number) => (a === b ? salePrice(a) : `${salePrice(a)} 至 ${salePrice(b)}`);
 ---
 
-<section data-live-sales={items.length ? true : undefined} class="region-sales" aria-label="Plus 地区标价对比">
-  <h3>菲律宾区与美国区 Plus 标价</h3>
-  <p class="v4-muted">各地区使用条件随商品列出；交付方式或账号资格不同，不按价格推荐。</p>
-  {
-    gap && (
-      <p>
-        仅对照一个月的店铺标价：美国区减菲律宾区为 {difference(gap.min, gap.max)}，按标价恒定计算 12 个月为
-        {difference(gap.min * 12, gap.max * 12)}。渠道、结算费用与售后可能不同，不代表实际可节省的金额或年购价格。
-      </p>
-    )
-  }
-  <SaleRows items={regional} caption="Plus 地区订阅" estimates />
-  {other.length > 0 && <SaleRows items={other} caption="Plus 其他地区或渠道" estimates />}
-  {
-    !regional.length && !other.length && (
-      <p>
-        <a href="/ai/chatgpt-plus">查看 Plus 购买条件</a> · <a href="/ai/price-history">查看历史价格</a>
-      </p>
-    )
-  }
-</section>
+{
+  (regional.length > 0 || other.length > 0) && (
+    <section data-live-sales class="region-sales" aria-label="Plus 地区标价对比">
+      <h3>{ph.length && us.length ? '菲律宾区与美国区 Plus 标价' : 'Plus 地区与交付方式'}</h3>
+      <p class="v4-muted">各地区使用条件随商品列出；交付方式或账号资格不同，不按价格推荐。</p>
+      {gap && (
+        <p>
+          仅对照一个月的店铺标价：美国区减菲律宾区为 {difference(gap.min, gap.max)}，按标价恒定计算 12 个月为
+          {difference(gap.min * 12, gap.max * 12)}。渠道、结算费用与售后可能不同，不代表实际可节省的金额或年购价格。
+        </p>
+      )}
+      <SaleRows items={regional} caption="Plus 地区订阅" estimates />
+      {other.length > 0 && <SaleRows items={other} caption="Plus 其他地区或渠道" estimates />}
+    </section>
+  )
+}
 
 <style>
   .region-sales {

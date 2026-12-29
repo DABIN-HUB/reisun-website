@@ -14,7 +14,16 @@ author: '小斌opc 技术笔记'
 draft: false
 ---
 
-`Unknown column 'customer_name'`。这条模拟报错出现在回退之后。新版能登录、能查订单，却没法导出。换回旧镜像，连原来的订单也打不开了。
+<figure class="article-sample" data-kind="log">
+<figcaption>错误日志 · Text</figcaption>
+
+```text
+Unknown column 'customer_name'
+```
+
+</figure>
+
+新版能登录、能查订单，却没法导出。换回旧镜像，连原来的订单也打不开了。为什么退回去的程序还在找一个不存在的列？
 
 <div id="把发布定义成一个可识别的产物"></div>
 
@@ -35,6 +44,9 @@ draft: false
 
 只复制 compose.yaml 到一台空机器上，很快就能发现还有哪些东西藏在原服务器上。下面的片段要求调用方明确传入镜像引用和配置路径。
 
+<figure class="article-sample" data-kind="code">
+<figcaption>YAML</figcaption>
+
 ```yaml
 services:
   orders:
@@ -48,7 +60,9 @@ services:
       - '127.0.0.1:18080:8080'
 ```
 
-ORDERS_IMAGE 填仓库名加完整的 @sha256 摘要。这里的插值只检查缺值，发布脚本还得核对摘要。用 docker compose config --quiet 检查配置能否解析，另外确认挂载源是可读文件。交接记录只保存密钥引用和恢复方式。
+</figure>
+
+`ORDERS_IMAGE` 填仓库名加完整的 `@sha256` 摘要。这里的插值只检查缺值，发布脚本还得核对摘要。用 `docker compose config --quiet` 检查配置能否解析，另外确认挂载源是可读文件。交接记录只保存密钥引用和恢复方式。
 
 <div id="给运行环境设定清楚的边界"></div>
 

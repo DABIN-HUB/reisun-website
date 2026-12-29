@@ -35,7 +35,7 @@ const questions = [
   title="订单帮助与售后查询"
   description="查询店铺订单，了解卡密领取、订阅到账、点数兑换、申请售后与退款进度的处理步骤。"
 >
-  <section class="stellar-wrap support-center">
+  <stellar-order-help class="stellar-wrap support-center">
     <AiBreadcrumb items={[{ text: '订单帮助' }]} />
     <header>
       <div>
@@ -58,21 +58,33 @@ const questions = [
     }
     <footer>
       <a href="/ai/troubleshoot">订阅故障诊断 →</a><a href="/ai/guides/arrival-support#payment-cases">Plus 到账指南 →</a
-      ><a href="/ai/guides/account-safety">账号安全 →</a>
+      ><a href="/ai/guides/account-safety">账号安全 →</a><a href="/ai/about#sales-responsibility"
+        >商城与店铺的售后分工</a
+      >
     </footer>
-  </section>
+  </stellar-order-help>
 </AiLayout>
 <script>
-  function revealIssue() {
-    const issue = document.getElementById(location.hash.slice(1));
-    if (issue instanceof HTMLDetailsElement && issue.closest('.support-center')) issue.open = true;
+  class StellarOrderHelp extends HTMLElement {
+    private reveal = () => {
+      const issue = document.getElementById(location.hash.slice(1));
+      if (issue instanceof HTMLDetailsElement && this.contains(issue)) issue.open = true;
+    };
+    connectedCallback() {
+      window.addEventListener('hashchange', this.reveal);
+      document.addEventListener('astro:page-load', this.reveal);
+      this.reveal();
+    }
+    disconnectedCallback() {
+      window.removeEventListener('hashchange', this.reveal);
+      document.removeEventListener('astro:page-load', this.reveal);
+    }
   }
-  document.addEventListener('astro:page-load', revealIssue);
-  window.addEventListener('hashchange', revealIssue);
-  revealIssue();
+  if (!customElements.get('stellar-order-help')) customElements.define('stellar-order-help', StellarOrderHelp);
 </script>
 <style>
   .support-center {
+    display: block;
     max-width: 980px;
     padding-block: 18px 72px;
     color: #101828;

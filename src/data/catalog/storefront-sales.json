@@ -11,7 +11,7 @@
       "points": null,
       "delivery": "个人账号代充",
       "eligibility": "standard",
-      "condition": "仅个人免费账号；不叠加有效订阅；组织账号和近期移动端订阅不适用。",
+      "condition": "仅个人免费账号；不叠加有效订阅；组织账号、近期移动端订阅和有异常充值记录的账号不适用。",
       "priceMinor": 11024,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-01"]
@@ -50,7 +50,7 @@
       "points": null,
       "delivery": "充值卡密",
       "eligibility": "standard",
-      "condition": "仅当前没有有效订阅的个人账号；组织账号不适用。",
+      "condition": "仅本人免费账号，组织账号和购买的账号不适用。有过移动端订阅或零元充值记录，须先向店铺核实资格和等待期。",
       "priceMinor": 65720,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-05"]
@@ -115,7 +115,7 @@
       "points": null,
       "delivery": "卡渠道直充",
       "eligibility": "standard",
-      "condition": "智利渠道；不限账号注册地区，适合无订阅或已到期账号。",
+      "condition": "智利渠道，不限注册地区。须退出 Team 并恢复免费版；当前 iOS 订阅、Google 欠费、免费试用或零元账单记录均不适用。",
       "priceMinor": 310580,
       "availability": "IN_STOCK",
       "legacyIds": ["sc-09"]
@@ -217,7 +217,7 @@
       "region": "按账号条件",
       "months": 1,
       "points": null,
-      "delivery": "iOS 渠道",
+      "delivery": "个人账号代充",
       "eligibility": "standard",
       "condition": "仅个人免费账号，不能覆盖已有 Pro；曾掉订阅的账号不建议购买，购买前请确认账号的 Antigravity 使用资格。",
       "priceMinor": 9515,

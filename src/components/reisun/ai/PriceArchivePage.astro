@@ -3,16 +3,17 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from './AiBreadcrumb.astro';
 import AncillaryFrame from './AncillaryFrame.astro';
 import HistoryTable from './HistoryTable.astro';
+import ShopLink from './ShopLink.astro';
 
 interface Props {
   mode: 'archive' | 'history';
 }
 const { mode } = Astro.props;
 const isArchive = mode === 'archive';
-const title = isArchive ? 'AI 商品历史档案' : 'AI 商品价格观测历史';
+const title = isArchive ? 'AI 商品历史档案' : 'AI 商品历史标价';
 const description = isArchive
-  ? '按商品稳定标识保留订阅规格、历史参考价和上次记录的库存状态。'
-  : '查看同一商品、同口径下的实际报价观测，区分观测记录与当前可购价格。';
+  ? '按套餐、地区和记录日期查找商品规格、当时标价与库存记录。'
+  : '按时间查看同一商品的标价，比较前请确认地区、期限与开通条件相同。';
 ---
 
 <AiLayout {title} {description} index>
@@ -20,10 +21,10 @@ const description = isArchive
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: title }]} />
       <h1>{title}</h1>
-      <p class="v4-lead">{description} 归档页面不提供购买入口，价格和库存仅反映对应观测。</p>
+      <p class="v4-lead">{description} 当时标价不是成交价，也不代表当前报价或库存。</p>
       <nav class="v4-actions" aria-label="历史资料入口">
         <a class="v4-action secondary" href={isArchive ? '/ai/price-history' : '/ai/archive'}
-          >{isArchive ? '查看价格观测历史' : '返回商品档案'}</a
+          >{isArchive ? '查看历史标价' : '返回商品档案'}</a
         >
         <a href="/ai/data/history">历史数据与下载</a>
         <a href="/ai/guides">选购指南</a>
@@ -31,8 +32,10 @@ const description = isArchive
     </header>
     <HistoryTable archive={isArchive} />
     <aside class="v4-section v4-note" aria-label="现价入口">
-      <p><strong>想看当前标价？</strong> 历史记录不代表当前报价、在售或账号资格。</p>
-      <a href="/ai/products">查看现售套餐</a>
+      <p><strong>想确认现在的价格？</strong> 请在店铺按地区和规格查询，不要按历史标价付款。</p>
+      <div class="v4-actions">
+        <ShopLink /><a href="/ai/products">查看套餐目录</a><a href="/ai/about#pricing-origin">价格来源与纠错</a>
+      </div>
     </aside>
   </AncillaryFrame>
 </AiLayout>

@@ -1,0 +1,2 @@
+# Restore the existing shared deploy lock before starting the sandbox after boot.
+f /tmp/reisun-website-deploy.lock 0600 opc opc -

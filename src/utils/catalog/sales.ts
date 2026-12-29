@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { z } from 'astro/zod';
 import snapshot from '../../data/catalog/storefront-sales.json' with { type: 'json' };
 import { SHOP_URL } from './links.ts';
@@ -28,7 +29,9 @@ const checkedAt = z.strictObject({
   observedAt: timestamp,
   validUntil: timestamp,
 });
-const catalogue = checkedAt.extend({ items: z.array(saleRow).max(500) }).parse(snapshot);
+const catalogue = checkedAt
+  .extend({ items: z.array(saleRow).max(500) })
+  .parse(process.env.REISUN_QUOTES ? JSON.parse(readFileSync(process.env.REISUN_QUOTES, 'utf8')) : snapshot);
 const legacyIds = catalogue.items.flatMap((item) => item.legacyIds);
 const historicalTiers = new Map(shopItems.map(({ id, tier }) => [id, tier]));
 if (
@@ -101,6 +104,7 @@ export function selectSales(rows: readonly SaleRow[], observation: Observation, 
 }
 
 export function saleCatalog(at: Date, { preview = false }: { preview?: boolean } = {}): SaleItem[] {
+  if (process.env.REISUN_SHELL === '1') return [];
   const { items, ...observation } = catalogue;
   const sales = selectSales(items, observation, at);
   // An explicit public/production SITE_ENV overrides even an accidentally supplied preview flag.

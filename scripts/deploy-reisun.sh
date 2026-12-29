@@ -46,7 +46,7 @@ PY
 main() {
     local action="${1:-publish}"
     [[ $# -le 2 ]] || fail '用法：deploy-reisun.sh [publish|status|rollback [release-id]]'
-    [[ "$action" == publish || "$action" == status || "$action" == rollback ]] || fail '未知操作'
+    [[ "$action" == publish || "$action" == quotes || "$action" == status || "$action" == rollback ]] || fail '未知操作'
     [[ "$action" == rollback || $# -le 1 ]] || fail '此操作不接受版本参数'
     for tool in git flock python3 docker sha256sum; do
         command -v "$tool" >/dev/null || fail "缺少 $tool"
@@ -83,16 +83,29 @@ main() {
         [[ "$(git symbolic-ref --quiet --short HEAD)" == "$BRANCH" ]] || fail '分支不符，禁止自动切换'
         [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail '已跟踪文件有未提交修改，禁止覆盖'
         wrapper_sha="$(sha256sum "$PROJECT_DIR/scripts/deploy-reisun.sh")"
-        log "[1/4] 核对 origin/$BRANCH 与批准提交（仅快进）"
-        git fetch --no-tags --no-recurse-submodules --refmap= origin "refs/heads/$BRANCH"
-        remote_commit="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
-        [[ "$remote_commit" == "$EXPECTED_COMMIT" ]] || fail '远端分支与批准的 EXPECTED_COMMIT 不一致，未更新本地源码'
-        git merge-base --is-ancestor HEAD "$remote_commit" || fail '本地分支领先或分叉，禁止发布'
-        git merge --ff-only "$remote_commit"
+        local -a mode=()
+        if [[ "$action" == quotes ]]; then
+            # A timer has no authority to change the checkout or follow main.
+            log '[1/4] 核对线上版本和固定报价任务'
+            [[ "$expected_current" == "releases/${QUOTE_BASE:?}" ]] || fail '现网版本已变化'
+            remote_commit="$EXPECTED_COMMIT"
+            mode=(--scheduled)
+        else
+            log "[1/4] 核对 origin/$BRANCH 与批准提交（仅快进）"
+            git fetch --no-tags --no-recurse-submodules --refmap= origin "refs/heads/$BRANCH"
+            remote_commit="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+            [[ "$remote_commit" == "$EXPECTED_COMMIT" ]] || fail '远端分支与批准的 EXPECTED_COMMIT 不一致，未更新本地源码'
+            git merge-base --is-ancestor HEAD "$remote_commit" || fail '本地分支领先或分叉，禁止发布'
+            git merge --ff-only "$remote_commit"
+        fi
         [[ "$wrapper_sha" == "$(sha256sum "$PROJECT_DIR/scripts/deploy-reisun.sh")" ]] || fail '发布脚本已更新，请重新执行同一命令加载新版'
         [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail '拉取后源码状态异常'
         commit="$(git rev-parse --verify HEAD)"
         [[ "$commit" == "$remote_commit" && "$commit" == "$EXPECTED_COMMIT" ]] || fail '本地、远端与批准版本不一致，未开始构建'
+        local batch
+        batch="$(python3 -B scripts/quote_cycle.py select "${mode[@]}")" || fail '报价批次不合格'
+        [[ "$batch" =~ ^[0-9a-f]{64}$ ]] || fail '报价摘要不合格'
+        log "销售数据 SHA256：$batch"
         after="$(runtime_state)" || fail '更新后运行态配置校验失败'
         [[ "$before" == "$after" ]] || fail '构建前官网运行态发生变化，停止发布'
         "${DOCKER[@]}" buildx version >/dev/null || fail '需要Docker Buildx'
@@ -105,7 +118,9 @@ main() {
         # with the publisher instead of root. Build diagnostics go elsewhere.
         # Build exclusively from the captured commit. Untracked server config,
         # ignored local files and concurrent working-tree edits are not inputs.
-        if ! { git archive --format=tar "$commit" | "${DOCKER[@]}" buildx build --file Dockerfile --target static-artifact --build-arg "SITE_RELEASE_ID=$release_id" --output type=tar,dest=- -; } >"$archive" 2>"$build_log"; then
+        if ! { git archive --format=tar "$commit" | "${DOCKER[@]}" buildx build --file Dockerfile --target static-artifact \
+            --build-arg "SITE_RELEASE_ID=$release_id" --build-arg "QUOTE_CODE=$commit" --build-arg "QUOTE_BATCH=$batch" \
+            --secret "id=quotes,src=$SITE_DIR/quotes/$batch.json" --output type=tar,dest=- -; } >"$archive" 2>"$build_log"; then
             fail "构建失败，未切换网站；回执：$build_log"
         fi
         [[ "$(git rev-parse HEAD)" == "$commit" && -z "$(git status --porcelain --untracked-files=no)" ]] || fail '构建期间源码变化，保留旧网站'
@@ -113,6 +128,7 @@ main() {
         "${controller[@]}" stage --archive "$archive" --release "$release_id" --commit "$commit"
         after="$(runtime_state)" || fail '切换前运行态校验失败'
         [[ "$before" == "$after" ]] || fail '构建期间官网容器变化，拒绝切换'
+        EXPECTED_BATCH="$batch" python3 -B scripts/quote_cycle.py verify --release "$release_id" || fail '切换前报价验证失败'
         log '[4/4] 原子切换并逐文件验证实际HTTP，失败自动恢复旧版本'
         "${controller[@]}" activate --release "$release_id" --url "$CHECK_URL" --host "$CHECK_HOST" --expected-current "$expected_current" --all-assets
         rm -f -- "$archive"

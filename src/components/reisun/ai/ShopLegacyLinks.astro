@@ -49,7 +49,9 @@ const archives = Astro.props.items.map((item) => ({ item, latest: shopHistory(it
         target?.scrollIntoView({ block: 'start' });
       };
       reveal();
-      window.addEventListener('hashchange', reveal, { signal: this.controller.signal });
+      const { signal } = this.controller;
+      window.addEventListener('hashchange', reveal, { signal });
+      document.addEventListener('astro:page-load', reveal, { signal });
     }
 
     disconnectedCallback() {

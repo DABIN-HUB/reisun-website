@@ -216,10 +216,14 @@ def check_consumer_copy(pages, source_items):
 
 
 def check_current_sales(pages, production):
-    snapshot = json.loads((DATA / 'storefront-sales.json').read_bytes())
+    snapshot = json.loads(Path(os.environ.get('REISUN_QUOTES', DATA / 'storefront-sales.json')).read_bytes())
     assert snapshot['source'] == STORE_HREF
     at = datetime.fromisoformat(os.environ['CATALOG_BUILD_TIME']) if os.environ.get('CATALOG_BUILD_TIME') else datetime.now(timezone.utc)
     within_window = datetime.fromisoformat(snapshot['observedAt']) <= at < datetime.fromisoformat(snapshot['validUntil'])
+    if os.environ.get('REISUN_SHELL') == '1':
+        assert all(not page.sale_links and not page.prices and not page.sale_ids for page in pages.values())
+        assert STORE_HREF in pages['/ai/products'].links
+        within_window = False
     valid = {
         row['id']: row for row in snapshot['items']
         if within_window and row['availability'] == 'IN_STOCK' and type(row['priceMinor']) is int and row['priceMinor'] > 0
