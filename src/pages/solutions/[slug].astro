@@ -32,7 +32,7 @@ const relatedSolutions = solutions.filter((item) => item.id !== solution.id);
 const metadata = {
   robots: { index: true },
   title: `${solution.title}｜概念架构与定制交付准备`,
-  description: `${solution.summary}查看适用场景、功能模块、按项目约定的交付与前置资料。通过交互演示了解系统如何处理业务。`,
+  description: `${solution.summary}${solution.answer}`,
 };
 ---
 
@@ -48,7 +48,6 @@ const metadata = {
         <h1>{solution.title}</h1>
         <h2>{solution.question}</h2>
         <p>{solution.answer}</p>
-        <a href="/contact" class="corp-button">咨询方案</a>
       </div><div id="preview"><Scenario variant={solution.variant} href={`/cases/${relatedCases[0].id}`} /></div>
     </header>
     <div class="corp-width solution-detail">
@@ -293,9 +292,6 @@ const metadata = {
   .solution-opening h1 {
     font-size: clamp(28px, 3.35vw, 48px);
     text-wrap: balance;
-  }
-  .solution-opening .corp-button {
-    margin-top: 24px;
   }
   .solution-detail .corp-nav {
     margin-top: 20px;

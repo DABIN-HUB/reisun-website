@@ -4,19 +4,8 @@ import { blocksShopPurchase, shopItemId, shopSnapshot } from './shop-snapshot.ts
 import { calendarDay, formatPrice } from './prices.ts';
 import { shopQuoteExpired } from './shop-freshness.ts';
 
-export const tierLabels = {
-  plus: 'ChatGPT Plus',
-  pro100: 'ChatGPT Pro 100',
-  pro200: 'ChatGPT Pro 200',
-  pro500: 'ChatGPT Pro 500',
-  go: 'ChatGPT Go',
-  codex: 'Codex 点数',
-  'gemini-pro': 'Gemini Pro',
-  'gemini-ultra': 'Gemini Ultra',
-  'gro-plus': 'Gro Plus',
-  'gro-premium': 'Gro Premium',
-} as const;
-export type Tier = keyof typeof tierLabels;
+import { tierLabels, type Tier } from './tiers.ts';
+export { tierLabels, type Tier } from './tiers.ts';
 const label = z.string().min(1).max(150);
 const rowSchema = z.strictObject({
   id: shopItemId,

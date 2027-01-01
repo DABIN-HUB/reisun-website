@@ -12,7 +12,6 @@ import SaleRows from '~/components/reisun/ai/SaleRows.astro';
 import PlusRegionSales from '~/components/reisun/ai/PlusRegionSales.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
 import { saleCatalog } from '~/utils/catalog/sales';
 import { troubleshootingSources } from '~/data/catalog/troubleshooting';
 
@@ -32,8 +31,7 @@ const toc = sourceHeadings.flatMap(([, , id, title, , markdown]) => {
 const related = products.filter((product) => data.relatedProductIds.includes(product.id));
 const regional = ['philippines-vs-us', 'price-differences'].includes(data.slug);
 const compares = data.slug === 'compare-pro-tiers';
-const sales =
-  regional || compares ? saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' }) : [];
+const sales = regional || compares ? saleCatalog() : [];
 const comparison = sales.filter(
   (item) =>
     ['plus', 'pro100', 'pro200', 'pro500'].includes(item.tier) && !['discount', 'active'].includes(item.eligibility)
@@ -64,7 +62,7 @@ const schema = {
       {
         regional && (
           <p class="date-line">
-            标题与正文举例使用的是写作时的标价，不是当前报价或成交价。可查
+            Plus 的参考起价按型号列出，不是某一地区的专属报价。往期标价见
             <a href="/ai/price-history">历史记录</a>。
           </p>
         )
@@ -91,7 +89,7 @@ const schema = {
               {
                 hasPrices && (
                   <li>
-                    <a href="#guide-current-prices">查看店铺标价</a>
+                    <a href="#guide-current-prices">查看型号参考起价</a>
                   </li>
                 )
               }
@@ -121,17 +119,17 @@ const schema = {
         {
           regional && hasPrices && (
             <section id="guide-current-prices">
-              <h2>地区与交付方式</h2>
+              <h2>Plus 月卡参考起价</h2>
               <PlusRegionSales items={sales} />
-              {restricted.length > 0 && <SaleRows items={restricted} caption="Plus 限定资格，不计入地区差价" />}
+              {restricted.length > 0 && <SaleRows items={restricted} caption="Plus 限定资格，按账号条件选择" />}
             </section>
           )
         }
         {
           compares && hasPrices && (
             <section id="guide-current-prices">
-              <h2>Plus 与 Pro 店铺标价</h2>
-              <SaleRows items={comparison} caption="人民币店铺标价；限定优惠和未到期续费不参与" estimates />
+              <h2>Plus 与 Pro 参考起价</h2>
+              <SaleRows items={comparison} caption="按各型号月卡起价估算全年费用，不含限定优惠和未到期续费" estimates />
             </section>
           )
         }
@@ -140,7 +138,9 @@ const schema = {
           isHelp && (
             <section class="help-channels" aria-labelledby="guide-help-channels">
               <h2 id="guide-help-channels">联系原付款渠道</h2>
-              <p>外部交易从原订单的售后入口联系卖家；本站没有外部订单查询权限。</p>
+              <p>
+                店铺购买请查看<a href="/ai/order-help">订单帮助</a>，通过原订单联系卖家。本站无法查询外部订单。
+              </p>
               <ul role="list">
                 <li>
                   <a href={troubleshootingSources.support.url}>OpenAI 支持</a>

@@ -98,6 +98,20 @@ import { versions } from '~/data/demos';
                 </>
               </ol>
               <p>{next}</p>
+              {status === '已撤回' && (
+                <p class="rejected">旧稿审批被拒：{version} 已撤回，原意见只读，未生成付款计划。</p>
+              )}
+              {previous?.status === '已撤回' && (
+                <details>
+                  <summary>回放旧稿审批被拒</summary>
+                  <p>
+                    旧待办提交的是 {previous.version}（{previous.delivery}），当前稿为 {version}（{delivery}）。
+                  </p>
+                  <p>
+                    拒绝写入：旧稿已撤回。{version} 仍为“{status}”，新增审批意见 0 条，签署状态不变。
+                  </p>
+                </details>
+              )}
             </div>
           </div>
         </Choice>
@@ -179,11 +193,8 @@ import { versions } from '~/data/demos';
     align-items: center;
   }
   .paper {
-    border: 1px solid var(--corp-line);
-    border-left: 4px solid var(--corp-blue);
-    padding: clamp(12px, 3vw, 32px);
-    background: #fffdf8;
-    box-shadow: 0 6px 20px #6246190c;
+    padding-left: 12px;
+    border-left: 3px solid var(--corp-blue);
     overflow-wrap: anywhere;
   }
   .paper p {
@@ -192,7 +203,10 @@ import { versions } from '~/data/demos';
   .paper h3 {
     margin-top: 8px;
   }
-  blockquote,
+  .rejected {
+    color: #874239;
+  }
+  details,
   h4 {
     margin-top: 18px;
   }

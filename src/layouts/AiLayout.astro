@@ -1,6 +1,4 @@
 ---
-import { saleWindow } from '~/utils/catalog/sales';
-import { SHOP_URL } from '~/utils/catalog/links';
 import PageLayout from './PageLayout.astro';
 import type { MetaData } from '~/types';
 import ShopSupport from '~/components/reisun/ai/ShopSupport.astro';
@@ -84,18 +82,7 @@ const metadata: MetaData = {
     </reisun-stellar-mast>
   </Fragment>
   <div class:list={['stellar', { 'commercial-store': landing }]} data-stellar>
-    <sale-validity
-      data-code={process.env.REISUN_SHELL === '1' ? process.env.QUOTE_CODE : undefined}
-      data-quote-route={path}
-      data-preview={import.meta.env.MODE === 'preview' ? '' : undefined}
-      data-start={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.start}
-      data-end={process.env.REISUN_SHELL === '1' ? undefined : saleWindow.end}
-      hidden
-      role="status"
-      class="v4-wrap"
-      ><span></span> <a href={SHOP_URL} rel="nofollow noreferrer" data-astro-reload>到店查看实时价格</a></sale-validity
-    >
-    <div data-quote-surface style="display: contents"><slot /></div>
+    <slot />
   </div>
   <footer slot="footer" class="stellar stellar-footer v4-shop-footer">
     <div class="stellar-wrap stellar-footer-inner">
@@ -123,65 +110,6 @@ const metadata: MetaData = {
 <script is:inline src="/ai/stellar-events.js"></script>
 
 <script>
-  import { connectQuotes } from '~/utils/catalog/quote-client';
-
-  class SaleValidity extends HTMLElement {
-    private scope?: AbortController;
-    private timer?: number;
-    connectedCallback() {
-      this.scope?.abort();
-      this.scope = new AbortController();
-      const { signal } = this.scope;
-      const root = this.parentElement;
-      if (!root) return;
-      if (this.dataset.code) {
-        connectQuotes(this, root, signal);
-        return;
-      }
-      const check = () => {
-        clearTimeout(this.timer);
-        if (!root.querySelector('[data-purchase], [data-live-sales], [name="preset"] option[value]:not([value=""])'))
-          return;
-        const now = Date.now();
-        const remaining = Date.parse(this.dataset.end ?? '') - now;
-        if (now >= Date.parse(this.dataset.start ?? '') && remaining > 0) {
-          this.timer = window.setTimeout(check, Math.min(remaining, 2147483647));
-          return;
-        }
-        root.dataset.expired = '';
-        root.querySelectorAll('[data-live-sales], [data-purchase]').forEach((el) => el.remove());
-        const preset = root.querySelector<HTMLSelectElement>('[name="preset"]');
-        if (preset) {
-          if (preset.value) {
-            preset.form?.reset();
-            const output = root.querySelector<HTMLOutputElement>('stellar-cost output');
-            if (output) output.value = '';
-          }
-          preset.querySelectorAll('option:not([value=""])').forEach((el) => el.remove());
-        }
-        this.hidden = false;
-      };
-      window.addEventListener('pageshow', check, { signal });
-      document.addEventListener('visibilitychange', check, { signal });
-      document.addEventListener('astro:page-load', check, { signal });
-      root.addEventListener(
-        'click',
-        (event) => {
-          if (event.target instanceof Element && event.target.closest('[data-purchase]')) {
-            check();
-            if (root.hasAttribute('data-expired')) event.preventDefault();
-          }
-        },
-        { capture: true, signal }
-      );
-      check();
-    }
-    disconnectedCallback() {
-      this.scope?.abort();
-      clearTimeout(this.timer);
-    }
-  }
-  if (!customElements.get('sale-validity')) customElements.define('sale-validity', SaleValidity);
   class ReisunStellarMast extends HTMLElement {
     private scope?: AbortController;
 
@@ -240,15 +168,6 @@ const metadata: MetaData = {
 </script>
 
 <style>
-  sale-validity:not([hidden]) {
-    display: block;
-    padding: 1rem;
-    background: var(--v4-cloud);
-  }
-  sale-validity a {
-    color: var(--v4-action-hover);
-    text-decoration: underline;
-  }
   .stellar,
   .v4-shop-mast {
     --stellar-paper: #fff;

@@ -22,40 +22,58 @@ draft: false
 
 业务员提交 V3，法务随后上传了 V4。通知链接只带合同编号，页面又默认打开最新版，审批人就可能在 V4 上签下本来给 V3 的意见。
 
-我会把审批实例关联到不可变的附件版本。通知里放审批实例号，打开后按实例取回那份文件。新稿是否需要撤回重提，由业务规则决定。
+我会把审批实例关联到不可变的附件版本。通知里放审批实例号，打开后按实例取回那份文件。[合同管理方案](/solutions/contract)里，改动付款条款要撤回重提。
 
 <div id="以业务边界聚合代码"></div>
 
 ## 同一笔事务里要写什么
 
-在 Spring Boot 项目里，控制器接收合同号、稿号和请求号。登录人和所属组织从认证上下文取得。应用服务的公开提交方法由其他 Bean 通过 Spring 代理调用，事务覆盖下面几步。
-
-1. 校验当前用户能否在这个组织提交这份合同。
-2. 按原状态和稿号更新合同，确认恰好改动一行。
-3. 保存审批实例、提交人、附件版本和审计记录。
-4. 向同一个数据库的发件表写入待发送事件。
-
-把这四步写成伪代码，发送消息的动作留在事务之外：
+先看拆分前的 Java 片段。假设每个仓储方法各自提交，最后一行远程调用超时，接口就会报错。此时待办已经存在，数据库里却没有一条能供后台重试的发送记录。
 
 <figure class="article-sample" data-kind="code">
-<figcaption>伪代码 · Text</figcaption>
+<figcaption>拆分前 · 控制器内直接发通知</figcaption>
 
-```text
-事务开始
-  校验权限(租户, 操作人, 合同)
-  登记唯一请求(租户, 操作人, 请求号, 合同, 稿号)
-  要求 条件更新(合同, 稿号, 草稿 → 待审批) == 1
-  实例 = 保存审批与审计(请求号, 附件版本)
-  发件表.新增(事件号, 实例, 待发送)
-提交；任一步失败则回滚
-后台任务读取已提交的待发送事件，按原事件号重试通知
+```java
+public Approval submit(Command cmd) {
+    Actor actor = auth.current();
+    policy.checkSubmit(actor, cmd);
+    contracts.markPending(actor, cmd);
+    Approval approval = approvals.create(actor, cmd);
+    notifier.send(approval.id());
+    return approval;
+}
 ```
 
 </figure>
 
+拆分后，控制器只把命令交给应用服务。下面省略了构造器和仓储实现。控制器通过 Spring 代理调用公开方法，数据库操作共用同一个事务。`cmd` 带合同号、稿号和请求号，操作人和租户取自认证上下文。
+
+<figure class="article-sample" data-kind="code">
+<figcaption>拆分后 · 提交审批与登记发件任务</figcaption>
+
+```java
+@Transactional
+public Approval submit(Command cmd) {
+    Actor actor = auth.current();
+    policy.checkSubmit(actor, cmd);
+    requests.reserve(actor, cmd);
+    if (contracts.markPending(actor, cmd) != 1) {
+        throw new IllegalStateException("合同状态或稿号已变更");
+    }
+    Approval approval = approvals.create(actor, cmd);
+    audit.record(actor, approval);
+    outbox.enqueue(approval.id(), "APPROVAL_SUBMITTED");
+    return approval;
+}
+```
+
+</figure>
+
+把同一次通知故障分别放进两段代码。拆分前，调用方拿到错误，审批数为 1，待发事件数为 0。拆分后，调用方拿到审批号，审批数为 1，待发事件数为 1。后台发送成功后再把事件标为已发送，不改审批记录。
+
 登记请求遇到唯一键冲突时，先退出失败事务，再按租户、操作人和请求号读取已提交的结果。通知重试只认事件号，不重新执行合同提交。
 
-如果第四步写库失败，整笔事务回滚。消息服务暂时不可用时，已经提交的审批仍能从待办列表打开。两种失败给用户的提示也应该不同。
+如果 `outbox.enqueue` 写库失败并抛出未捕获的运行时异常，整笔事务回滚。消息服务暂时不可用时，已经提交的审批仍能从待办列表打开。两种失败给用户的提示也应该不同。
 
 <div id="明确事务并发和外部副作用"></div>
 
@@ -83,7 +101,7 @@ UPDATE contract
 
 ## 谁能补发通知
 
-补发入口要独立鉴权，记录操作者、事件号和原因。后台任务只拿已经提交的事件去投递。发送成功但回写状态失败时，下一轮可能再发一次，接收端要按稳定的事件号去重。
+在[Java 企业应用开发](/services#java-enterprise)的岗位权限矩阵中，补发和提交要分开授权。补发时记录操作者、事件号和原因。后台任务只拿已经提交的事件去投递。发送成功但回写状态失败时，下一轮可能再发一次，接收端要按稳定的事件号去重。
 
 <div id="让交接材料反映真实系统"></div>
 
@@ -95,9 +113,9 @@ UPDATE contract
 
 ## 对照三份附件
 
-第一稿只写到货后付款，第二稿加了清单验收，第三稿又写明验收通过后 7 日内付款。补发通知的最后一道检查，是从消息打开审批实例，确认它仍指向当初提交的那一稿。
+打开[合同版本演示](/cases/contract-workflow)，第一稿只写到货后付款，第二稿加了清单验收，第三稿又写明验收通过后 7 日内付款。补发通知的最后一道检查，是从消息打开审批实例，确认它仍指向当初提交的那一稿。
 
-**相关资源**　[合同版本演示](/cases/contract-workflow) · [合同管理方案](/solutions/contract) · [Java 企业应用开发](/services#java-enterprise) · [联系作者](/contact)
+[联系作者](/contact)讨论重复通知时，请区分提交请求号和通知事件号。
 
 ## 官方参考
 

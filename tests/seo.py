@@ -1,11 +1,9 @@
 import argparse
 import json
-import os
 import re
 import struct
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime, timezone
 from runpy import run_path
 from html.parser import HTMLParser
 from pathlib import Path
@@ -215,30 +213,32 @@ def check_consumer_copy(pages, source_items):
     assert breadcrumbs and breadcrumbs[0].get('item') == ORIGIN + '/ai', '/ai/about'
 
 
-def check_current_sales(pages, production):
-    snapshot = json.loads(Path(os.environ.get('REISUN_QUOTES', DATA / 'storefront-sales.json')).read_bytes())
-    assert snapshot['source'] == STORE_HREF
-    at = datetime.fromisoformat(os.environ['CATALOG_BUILD_TIME']) if os.environ.get('CATALOG_BUILD_TIME') else datetime.now(timezone.utc)
-    within_window = datetime.fromisoformat(snapshot['observedAt']) <= at < datetime.fromisoformat(snapshot['validUntil'])
-    if os.environ.get('REISUN_SHELL') == '1':
-        assert all(not page.sale_links and not page.prices and not page.sale_ids for page in pages.values())
-        assert STORE_HREF in pages['/ai/products'].links
-        within_window = False
-    valid = {
-        row['id']: row for row in snapshot['items']
-        if within_window and row['availability'] == 'IN_STOCK' and type(row['priceMinor']) is int and row['priceMinor'] > 0
-        and (row['months'] is None) != (row['points'] is None)
-        and (row['tier'] == 'codex') == (row['points'] is not None) == (row['eligibility'] == 'paid')
-    }
-    expected = {key: row['priceMinor'] for key, row in valid.items()}
-    if not production and os.environ.get('SITE_ENV') != 'production' and 'plus-ph-account' in expected:
-        expected['plus-ph-account'] = 11000
-
+def check_starting_prices(pages):
+    config = json.loads((DATA / 'starting-prices.json').read_bytes())
+    assert (config['currency'], config['unit']) == ('CNY', 'fen')
+    prices = {row['modelId']: row['priceMinor'] for row in config['prices']}
+    assert len(prices) == len(config['prices']) == 14
+    assert all(type(value) is int and value > 0 for value in prices.values())
+    options = json.loads((DATA / 'storefront-options.json').read_bytes())
+    valid = {row['id']: row for row in options}
+    assert len(valid) == len(options) and valid
+    models = {}
+    for key, row in valid.items():
+        assert (row['months'] is None) != (row['points'] is None)
+        assert (row['tier'] == 'codex') == (row['points'] is not None) == (row['eligibility'] == 'paid')
+        models[key] = ('codex-' + str(row['points']) if row['points'] else
+                       key if row['tier'] == 'gemini-ultra' else row['tier'])
+    assert set(models.values()) == set(prices)
+    expected = {key: prices[model] for key, model in models.items()}
     directory = pages['/ai/products']
     assert directory.prices == expected, (directory.prices, expected)
     assert directory.card_count == len(expected) and directory.purchasable_cards == set(expected)
     assert not directory.pending_purchase_cards and not directory.sold_out_cards
-    assert STORE_HREF in directory.links or not valid
+    assert STORE_HREF in directory.links
+    for key, minor in expected.items():
+        label = f'¥{minor // 100:,}' + (f'.{minor % 100:02d}' if minor % 100 else '') + ' 起'
+        assert label in ' '.join(directory.card_text[key]), (key, label)
+        assert '去店铺查看' in ' '.join(directory.card_text[key]), key
     assert not pages['/ai'].card_count, 'Old catalogue cards must not appear on the new storefront'
     home_ids = []
     for tier in ('plus', 'pro100', 'pro200', 'pro500'):
@@ -258,6 +258,8 @@ def check_current_sales(pages, production):
             assert not any(key.startswith('on') for key in attrs), (route, attrs)
             key = attrs['data-sale-id']
             assert key in expected and int(attrs['data-sale-minor']) == expected[key], (route, key, attrs)
+            assert {'nofollow', 'noopener', 'noreferrer'} <= set(attrs['rel'].split()), route
+            assert attrs['data-model-id'] == models[key] and attrs['data-astro-prefetch'] == 'false', (route, key)
             seen[route].add(key)
         assert {key: expected[key] for key in page.prices} == page.prices, (route, page.prices)
 
@@ -282,10 +284,15 @@ def check(root, production):
         route = '/' if path == '/index.html' else path[:-11] if path.endswith('/index.html') else path[:-5]
         body = file.read_text(encoding='utf-8')
         assert 'TBGHS2020' not in body, route
+        if route == '/ai' or route.startswith('/ai/'):
+            assert not re.search(r'quotes\.json|offers\.json|sale-validity|data-quote-|data-expires|/cdn-cgi/l/email-protection', body), route
+            assert not re.search(r'<link[^>]+16688\.com\.cn', body), route
         if route == '/contact' or 'data-support-wechat' in body:
             assert 'TBHGS2020' in body, route
         page = Page()
         page.feed(body)
+        if route == '/ai' or route.startswith('/ai/'):
+            assert not re.search(r'"(?:offers|priceValidUntil|availability|validThrough)"\s*:|"(?:Aggregate)?Offer"', json.dumps(page.data)), route
         assert page.canonical == [ORIGIN + route], (route, page.canonical)
         assert page.title and page.meta.get('description') and page.meta.get('robots'), route
         if not production:
@@ -325,7 +332,7 @@ def check(root, production):
     mapping = json.loads((DATA / 'shop-presentation.json').read_text(encoding='utf-8'))
     assert (len(mapping), len(raw['categories']), sum(row['soldOut'] for row in source_items.values())) == (40, 13, 5)
     check_consumer_copy(pages, source_items)
-    check_current_sales(pages, production)
+    check_starting_prices(pages)
     expected_amounts = {item['id']: source_items[item['categoryId'], item['originalName']]['priceMinor'] for item in mapping}
     for route, downloads in DATA_DOWNLOADS.items():
         page = pages[route]

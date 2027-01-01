@@ -1,6 +1,7 @@
 ---
-import { productHref, lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { productHref, salePrice, type SaleItem } from '~/utils/catalog/sales';
 import ShopLink from './ShopLink.astro';
+import ShopPriceNotice from './ShopPriceNotice.astro';
 import { tierLabels } from '~/utils/catalog/shop-view';
 import ShopPurchase from './ShopPurchase.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
@@ -16,33 +17,22 @@ const uses: Record<string, string> = {
   pro200: '开发与数据分析',
   pro500: '长时间密集任务',
 };
-const cards = tiers.flatMap((tier) => {
-  const pool = items.filter((row) => row.tier === tier && row.months === 1 && row.eligibility === 'standard');
-  const item = lowestSale(pool);
-  return item ? [{ tier, item, multiple: pool.length > 1, href: productHref(item) }] : [];
+const entries = tiers.map((tier) => {
+  const item = items.find((row) => row.modelId === tier && row.months === 1 && row.eligibility === 'standard');
+  const href = item ? productHref(item) : tier === 'plus' ? '/ai/chatgpt-plus' : `/ai/chatgpt-pro-${tier.slice(3)}`;
+  return { tier, item, href };
 });
-const guides = tiers.map((tier) => ({
-  tier,
-  item: undefined,
-  multiple: false,
-  href: tier === 'plus' ? '/ai/chatgpt-plus' : `/ai/chatgpt-pro-${tier.slice(3)}`,
-}));
-const entries = cards.length ? cards : guides;
 ---
 
-<ul
-  data-live-sales={cards.length ? true : undefined}
-  class="tier-showcase"
-  aria-label="ChatGPT 套餐"
-  data-count={entries.length}
->
+<ul class="tier-showcase" aria-label="ChatGPT 套餐">
   {
-    entries.map(({ tier, item, multiple, href }) => (
+    entries.map(({ tier, item, href }) => (
       <li
-        class:list={['tier-card', { 'tier-guide': !item }]}
+        class="tier-card"
         data-v4-sale={item ? true : undefined}
         data-sale-id={item?.id}
         data-commercial-tier={tier}
+        data-model-id={item?.modelId}
       >
         <a
           class="tier-art"
@@ -65,110 +55,31 @@ const entries = cards.length ? cards : guides;
             </a>
           </h3>
           <p>{uses[tier]}</p>
-          {item && (
-            <small class="origin">
-              {item.region} · {item.months} 个月
-            </small>
-          )}
         </div>
         {item ? (
           <div class="tier-actions">
             <p class="tier-price">
               <strong>{salePrice(item.priceMinor)}</strong>
-              {multiple && ' 起'}
             </p>
             <ShopPurchase {item} compact />
           </div>
         ) : (
-          <a
-            class="guide-link"
-            {href}
-            aria-label={`查看 ${tierLabels[tier]} 权益与条件`}
-            data-astro-prefetch="hover"
-            data-stellar-event="product_detail_click"
-          >
-            权益与条件
-          </a>
+          <ShopLink />
         )}
       </li>
     ))
   }
 </ul>
-{
-  cards.length ? (
-    <p class="store-handoff" data-live-sales>
-      点击「立即购买」进入店铺，选择地区和规格。
-    </p>
-  ) : (
-    <div class="shop-inquiry">
-      <>
-        <ShopLink />
-        <span>在店铺选择地区和规格，确认库存与结算金额。</span>
-      </>
-    </div>
-  )
-}
+{entries.some(({ item }) => item) && <ShopPriceNotice />}
 
 <style>
-  .origin {
-    display: block;
-    color: #506077;
-    font-size: 0.8rem;
-    margin-bottom: 0.4rem;
-  }
-  @media (max-width: 640px) {
-    .origin {
-      font-size: 0.75rem;
-      margin-bottom: 0;
-    }
-    .tier-info h3 a {
-      min-height: 36px;
-    }
-  }
   .tier-showcase {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(0.65rem, 1.3vw, 1.25rem);
-    margin: 0;
+    margin: 0 0 0.65rem;
     padding: 0;
     list-style: none;
-  }
-  .tier-showcase[data-count='1'] {
-    grid-template-columns: minmax(0, 24rem);
-  }
-  .tier-showcase[data-count='2'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tier-showcase[data-count='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .store-handoff {
-    margin-top: 0.65rem;
-    color: var(--v4-muted);
-    font-size: 0.875rem;
-  }
-  .shop-inquiry,
-  .guide-link {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
-    font-size: 0.9rem;
-  }
-  .shop-inquiry {
-    margin-top: 1rem;
-    color: var(--v4-muted);
-  }
-  .guide-link {
-    min-height: 44px;
-    color: var(--v4-action-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  @media (max-width: 640px) {
-    .tier-showcase .tier-guide {
-      grid-template-columns: 3rem minmax(0, 1fr) auto;
-    }
   }
   .tier-card {
     display: grid;
@@ -217,9 +128,6 @@ const entries = cards.length ? cards : guides;
     width: min(100%, 208px);
     gap: 0.45rem;
   }
-  .tier-price small {
-    font-size: 0.74rem;
-  }
   .tier-price {
     white-space: nowrap;
     color: #475467;
@@ -244,8 +152,7 @@ const entries = cards.length ? cards : guides;
     }
   }
   @media (min-width: 641px) and (max-width: 900px) {
-    .tier-showcase[data-count='3'],
-    .tier-showcase[data-count='4'] {
+    .tier-showcase {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .tier-card {
@@ -257,7 +164,7 @@ const entries = cards.length ? cards : guides;
     }
   }
   @media (max-width: 640px) {
-    .tier-showcase[data-count] {
+    .tier-showcase {
       grid-template-columns: 1fr;
     }
     .tier-card {

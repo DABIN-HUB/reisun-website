@@ -13,16 +13,18 @@ const specification = item.points === null ? `${item.months} 个月` : `${item.p
 <a
   class:list={['v4-purchase', { compact }]}
   href={SHOP_URL}
-  rel="nofollow noreferrer"
+  rel="nofollow noopener noreferrer"
   data-astro-reload
+  data-astro-prefetch="false"
   data-purchase="store"
   data-stellar-event="product_purchase_click"
   data-sale-id={item.id}
   data-sale-minor={item.priceMinor}
-  aria-label={`立即购买 ${item.title} ${item.region} ${specification}（前往店铺后选择规格）`}
+  data-model-id={item.modelId}
+  aria-label={`去店铺查看 ${item.title} ${item.region} ${specification}（前往店铺后选择规格）`}
   title="前往店铺后选择地区与规格"
 >
-  立即购买 <span aria-hidden="true">↗</span>
+  去店铺查看 <span aria-hidden="true">↗</span>
 </a>
 
 <style>
@@ -43,7 +45,8 @@ const specification = item.points === null ? `${item.months} 个月` : `${item.p
     white-space: nowrap;
   }
   .compact {
-    padding-inline: 0.75rem;
+    padding-inline: 0.6rem;
+    font-size: 0.875rem;
   }
   .v4-purchase:hover {
     background: #0048bc;

@@ -1,11 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { z } from 'astro/zod';
-import snapshot from '../../data/catalog/storefront-sales.json' with { type: 'json' };
+import options from '../../data/catalog/storefront-options.json' with { type: 'json' };
+import { startingPrice, type ModelId } from '../../data/catalog/starting-prices.ts';
 import { SHOP_URL } from './links.ts';
-import { timestamp } from './schema.ts';
-import { shopItemId } from './shop-snapshot.ts';
-import { shopItems, tierLabels, type Tier } from './shop-view.ts';
+import { tierLabels, type Tier } from './tiers.ts';
 
+const shopItemId = z.string().regex(/^sc-[0-9]{2,}$/);
 const label = z.string().trim().min(1).max(180);
 const positiveInt = z.number().int().positive().max(100_000_000);
 const tier = z.enum(Object.keys(tierLabels) as [Tier, ...Tier[]]);
@@ -19,28 +18,12 @@ const saleRow = z.strictObject({
   delivery: label,
   eligibility: z.enum(['standard', 'new', 'expired', 'active', 'discount', 'paid']),
   condition: label,
-  priceMinor: positiveInt.nullable(),
-  availability: z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'DISCONTINUED', 'UNKNOWN']),
   legacyIds: z.array(shopItemId).max(3),
 });
-
-const checkedAt = z.strictObject({
-  source: z.literal(SHOP_URL),
-  observedAt: timestamp,
-  validUntil: timestamp,
-});
-const catalogue = checkedAt
-  .extend({ items: z.array(saleRow).max(500) })
-  .parse(process.env.REISUN_QUOTES ? JSON.parse(readFileSync(process.env.REISUN_QUOTES, 'utf8')) : snapshot);
-const legacyIds = catalogue.items.flatMap((item) => item.legacyIds);
-const historicalTiers = new Map(shopItems.map(({ id, tier }) => [id, tier]));
-if (
-  new Set(catalogue.items.map(({ id }) => id)).size !== catalogue.items.length ||
-  new Set(legacyIds).size !== legacyIds.length ||
-  catalogue.items.some(({ tier, legacyIds }) => legacyIds.some((id) => historicalTiers.get(id) !== tier)) ||
-  Date.parse(catalogue.validUntil) <= Date.parse(catalogue.observedAt)
-) {
-  throw new Error('Invalid storefront snapshot identity or observation window');
+const catalogue = z.array(saleRow).min(1).max(500).parse(options);
+const legacyIds = catalogue.flatMap((row) => row.legacyIds);
+if (new Set(catalogue.map((row) => row.id)).size !== catalogue.length || new Set(legacyIds).size !== legacyIds.length) {
+  throw new Error('Duplicate storefront option or legacy anchor');
 }
 
 const topicByTier: Partial<Record<Tier, string>> = {
@@ -55,61 +38,46 @@ const topicByTier: Partial<Record<Tier, string>> = {
 };
 
 type SaleRow = z.infer<typeof saleRow>;
-type Observation = z.infer<typeof checkedAt>;
-export type SaleItem = Omit<SaleRow, 'priceMinor'> &
-  Observation & {
-    readonly priceMinor: number;
-    readonly title: string;
-    readonly detailHref: string;
-  };
+export type SaleItem = SaleRow & {
+  readonly modelId: ModelId;
+  readonly source: typeof SHOP_URL;
+  readonly priceMinor: number;
+  readonly title: string;
+  readonly detailHref: string;
+};
 
-/** Publication rejects future readings, expired snapshots and incomplete sale records. */
-export function selectSales(rows: readonly SaleRow[], observation: Observation, at: Date): SaleItem[] {
-  const when = +at;
-  const observed = Date.parse(observation.observedAt);
-  const expires = Date.parse(observation.validUntil);
-  if (
-    observation.source !== SHOP_URL ||
-    !Number.isFinite(when) ||
-    !Number.isFinite(observed) ||
-    !Number.isFinite(expires) ||
-    when < observed ||
-    when >= expires
-  ) {
-    return [];
-  }
-  return rows.flatMap((row) => {
+/** Only the model determines its reference price. Regions describe eligibility, never discounts. */
+export function optionPrice(row: SaleRow) {
+  if (row.tier === 'codex') {
     if (
-      !row.priceMinor ||
-      !Number.isSafeInteger(row.priceMinor) ||
-      row.priceMinor < 1 ||
-      row.availability !== 'IN_STOCK' ||
-      (row.months === null) === (row.points === null) ||
-      (row.tier === 'codex') !== (row.points !== null) ||
-      (row.eligibility === 'paid') !== (row.points !== null)
-    ) {
-      return [];
-    }
+      row.months !== null ||
+      !row.points ||
+      row.eligibility !== 'paid' ||
+      !new RegExp(`^codex-${row.points}(?:-|$)`).test(row.id)
+    )
+      return undefined;
+    return startingPrice(`codex-${row.points}`);
+  }
+  if (row.months !== 1 || row.points !== null || row.eligibility === 'paid') return undefined;
+  if (row.tier === 'gemini-ultra') return startingPrice(row.id);
+  return row.variant ? undefined : startingPrice(row.tier);
+}
+
+export function saleCatalog(): SaleItem[] {
+  return catalogue.flatMap((row): SaleItem[] => {
+    const price = optionPrice(row);
+    if (!price) return [];
     const slug = topicByTier[row.tier];
     return [
       {
         ...row,
-        ...observation,
-        priceMinor: row.priceMinor,
+        ...price,
+        source: SHOP_URL,
         title: [tierLabels[row.tier], row.variant].filter(Boolean).join(' · '),
         detailHref: `${slug ? `/ai/${slug}` : '/ai/products'}#sale-${row.id}`,
       },
     ];
   });
-}
-
-export function saleCatalog(at: Date, { preview = false }: { preview?: boolean } = {}): SaleItem[] {
-  if (process.env.REISUN_SHELL === '1') return [];
-  const { items, ...observation } = catalogue;
-  const sales = selectSales(items, observation, at);
-  // An explicit public/production SITE_ENV overrides even an accidentally supplied preview flag.
-  if (!preview || import.meta.env?.MODE !== 'preview' || process.env.SITE_ENV === 'production') return sales;
-  return sales.map((item) => (item.id === 'plus-ph-account' ? { ...item, priceMinor: 11000 } : item));
 }
 
 const comparableUnit = ({ tier, months, points, variant, eligibility }: SaleItem) =>
@@ -147,15 +115,15 @@ const currency = new Intl.NumberFormat('en-US', {
   currency: 'CNY',
   currencyDisplay: 'narrowSymbol',
 });
-export const salePrice = (minor: number) => currency.format(minor / 100);
-export const saleWindow = { start: catalogue.observedAt, end: catalogue.validUntil };
+export const saleAmount = (minor: number) => currency.format(minor / 100).replace(/\.00$/, '');
+export const salePrice = (minor: number) => `${saleAmount(minor)} 起`;
 export const productHref = (item: SaleItem) =>
   item.detailHref.startsWith('/ai/products#') ? item.detailHref : item.detailHref.split('#')[0];
 
 /** Preserve bookmarked sale anchors without displaying stale amounts or purchase actions. */
 export function formerSales(items: readonly SaleItem[], slug?: string) {
   const ids = new Set(items.map((i) => i.id));
-  const scope = slug ? topicSales(slug, catalogue.items) : catalogue.items;
+  const scope = slug ? topicSales(slug, catalogue) : catalogue;
   return scope
     .filter((i) => !ids.has(i.id))
     .map((i) => ({ ...i, title: [tierLabels[i.tier], i.variant].filter(Boolean).join(' · ') }));

@@ -1,5 +1,4 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import FormerSales from '~/components/reisun/ai/FormerSales.astro';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
@@ -8,12 +7,9 @@ import StructuredData from '~/components/common/StructuredData.astro';
 import { shopItems } from '~/utils/catalog/shop-view';
 import { saleCatalog, directoryOrder } from '~/utils/catalog/sales';
 
-const at = new Date(BUILD_AT);
-const items = saleCatalog(at, {
-  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-});
+const items = saleCatalog();
 const current = new URL('/ai/products', Astro.site).href;
-const schemaItems = directoryOrder(saleCatalog(at));
+const schemaItems = directoryOrder(items);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -22,7 +18,7 @@ const schema = {
   itemListElement: schemaItems.map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    name: item.title,
+    name: item.points ? `${item.title} ${item.points} 点` : `${item.title} ${item.region} ${item.delivery}`,
     url: `${current}#sale-${item.id}`,
   })),
 };
@@ -40,7 +36,7 @@ const schema = {
       <h1>全部商品</h1>
       <p>
         <a data-astro-prefetch="hover" href="/ai/tools/compare">套餐对比 →</a> · <a href="/ai/about#pricing-origin"
-          >报价怎么核对？</a
+          >起价说明</a
         >
       </p>
     </header>

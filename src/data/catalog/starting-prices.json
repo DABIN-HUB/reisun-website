@@ -1,0 +1,62 @@
+{
+  "currency": "CNY",
+  "unit": "fen",
+  "prices": [
+    {
+      "modelId": "go",
+      "priceMinor": 2862
+    },
+    {
+      "modelId": "plus",
+      "priceMinor": 11000
+    },
+    {
+      "modelId": "pro100",
+      "priceMinor": 62010
+    },
+    {
+      "modelId": "pro200",
+      "priceMinor": 98800
+    },
+    {
+      "modelId": "pro500",
+      "priceMinor": 310580
+    },
+    {
+      "modelId": "codex-250",
+      "priceMinor": 7070
+    },
+    {
+      "modelId": "codex-500",
+      "priceMinor": 14119
+    },
+    {
+      "modelId": "codex-1000",
+      "priceMinor": 27136
+    },
+    {
+      "modelId": "codex-2500",
+      "priceMinor": 68900
+    },
+    {
+      "modelId": "gemini-pro",
+      "priceMinor": 10670
+    },
+    {
+      "modelId": "gemini-ultra-5x",
+      "priceMinor": 63600
+    },
+    {
+      "modelId": "gemini-ultra-200",
+      "priceMinor": 132500
+    },
+    {
+      "modelId": "gro-plus",
+      "priceMinor": 6784
+    },
+    {
+      "modelId": "gro-premium",
+      "priceMinor": 24380
+    }
+  ]
+}

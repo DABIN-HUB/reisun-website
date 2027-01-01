@@ -8,7 +8,7 @@ import { stellarBrand } from '~/data/stellar-brand';
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 const title = '关于星核AI商城｜AI会员订阅与价格查询服务';
 const description =
-  '星核AI如何核对店铺标价、地区和开通条件，怎样读核价时间与历史标价，以及页面纠错、查单和退款分别找谁。';
+  '了解星核AI商城的型号参考起价、地区与续费条件，区分历史标价和店铺实付金额，查找订单、退款与页面纠错入口。';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
@@ -26,41 +26,40 @@ const schema = {
       <AiBreadcrumb items={[{ text: '关于商城' }]} />
       <h1>关于星核AI商城</h1>
       <p class="v4-lead">
-        {stellarBrand.name}维护本站的套餐资料、价格记录与购买指南。页面信息有误，请<a href="#support">联系我们纠错</a
-        >；已经付款，请从<a href="/ai/order-help">原订单查交付和售后</a>。
+        {stellarBrand.name}提供套餐比较、预算估算和选购指南。本站不是产品厂商的官方网站，不收款、不发货。已付款请先看<a
+          href="/ai/order-help">订单帮助</a
+        >；页面资料有误可<a href="#support">反馈纠错</a>。
       </p>
     </header>
     <div class="about-grid">
       <div>
         <section class="v4-body" aria-labelledby="pricing-origin">
-          <h2 id="pricing-origin">一条店铺标价是怎么核对的？</h2>
+          <h2 id="pricing-origin">起价和实付金额有什么区别？</h2>
           <p>
-            我们对照店铺公开商品页，逐项看套餐、地区、时长或点数、交付方式和账号资格，再核对人民币标价与销售状态。只有在核价有效期内、店铺列为有货的规格，才显示购买入口。
+            <a href="/ai/products">商品目录</a
+            >按型号列出人工维护的人民币参考起价。不同档位和点数包分别定价，选地区只改变开通条件说明。比如，菲律宾区和美国区的
+            Plus 都显示同一个起价，不代表两地的实付金额相同。
           </p>
-          <p>
-            例如，同为 Plus 月卡，菲律宾区个人账号充值和美国区 iOS
-            商品的开通条件不同。比较起价时，地区与规格跟随标价最低的那一款，不把首购优惠算成普通续费价。
-          </p>
+          <p>点击“去店铺查看”会打开店铺首页，不会预选商品或提交订单。请在店内选择规格，确认最终售价。</p>
         </section>
         <section class="v4-section v4-body" aria-labelledby="price-dates">
-          <h2 id="price-dates">核价时间和更新日期有什么区别？</h2>
+          <h2 id="price-dates">历史记录里的日期指什么？</h2>
           <p>
-            核价时间是我们看到店铺标价的时间，按北京时间显示。截止时间只说明本站最晚展示到什么时候，不是店铺的保价承诺。店铺可能提前变价，没显示价格也不代表缺货。
-          </p>
-          <p>
-            <a href="/ai/price-history">价格档案</a
-            >按记录日期保留当时标价，不是成交价或当前报价。指南的更新日期指文章修订时间，文末的查阅日期指核对服务商资料的时间，两者都不能证明商品现在有货。
+            <a href="/ai/price-history">历史标价</a
+            >按北京时间显示记录日期，只说明当时看到的价格。需要按商品标识查看原始记录，可到<a href="/ai/data"
+              >数据中心下载</a
+            >。指南的更新日期对应文章修订，文末日期对应资料查阅。
           </p>
         </section>
         <section class="v4-section v4-body">
-          <h2>到店后金额不一致，怎么查？</h2>
+          <h2>付款前核对哪些条件？</h2>
           <ol>
-            <li>对照<a href="/ai/products">商品目录</a>，先看是不是同一地区、同一周期和同一种交付方式。</li>
             <li>
-              分清首购和续费，核对是否另收税费或服务费。<a href="/ai/tools/compare">套餐对比</a
-              >里的权益说明不等于店铺的交易条款。
+              在<a href="/ai/tools/compare">套餐对比</a
+              >里选好型号，核对使用地区、时长或点数，以及是卡密兑换还是账号充值。
             </li>
-            <li>以店铺确认页的实付金额为准。条件有疑问先不要付款，可把差异反馈给本站。</li>
+            <li>确认账号是首次开通、已经到期还是仍在订阅，查清优惠资格和下次扣款时间。</li>
+            <li>看清税费、服务费和结算合计，问明交付期限及失败后的处理方式。条件不明确时先不要付款。</li>
           </ol>
           <div class="v4-actions">
             <ShopLink /><a href="/ai/guides">查看购买指南</a>
@@ -69,11 +68,12 @@ const schema = {
         <section class="v4-section v4-body" aria-labelledby="sales-responsibility">
           <h2 id="sales-responsibility">哪些问题找本站，订单问题找谁？</h2>
           <p>
-            本站不是产品厂商的官方网站。购买入口只到店铺首页，不会预选单品。本站负责核对页面信息，不收款、不发货，也不能查询外部订单或办理退款。
+            套餐说明、参考起价或链接有误，请联系本站。查单、交付、退款和交易纠纷由原购买渠道处理，本站无法查询或修改外部订单。
           </p>
           <p>
-            已付款订单、退款和交易纠纷优先通过原购买渠道处理，留存订单与沟通凭证。<a
-              href="/ai/guides/arrival-support#original-order">按实际付款渠道找售后</a
+            没收到卡密时，先查看<a href="/ai/order-help#delivery">原订单的发货记录</a
+            >，不要重复付款。若从应用商店或官网购买，请<a href="/ai/guides/arrival-support#original-order"
+              >按实际付款渠道找售后</a
             >。
           </p>
         </section>
@@ -87,8 +87,8 @@ const schema = {
         </section>
       </div>
       <aside id="support" class="support-box" aria-labelledby="stellar-about-support">
-        <h2 id="stellar-about-support">反馈标价或页面错误</h2>
-        <p>请提供本站页面链接、套餐与地区、查看时间，并说明哪一项与店铺不同。我们会对照公开商品页核查。</p>
+        <h2 id="stellar-about-support">反馈页面错误</h2>
+        <p>请附上页面链接、型号和地区，指出哪条说明有误。</p>
         <p>请勿发送账号、订单号、付款凭证或卡密。</p>
         <ShopSupport />
         <p><a href="/ai/guides/arrival-support#payment-cases">已付款？先排查原订单</a></p>

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import quote_cycle as q
+import legacy_cycle as q
 
 
 class QuoteCycle(unittest.TestCase):
@@ -85,7 +85,7 @@ class QuoteCycle(unittest.TestCase):
         with patch.object(q, 'active', return_value=('new', self.code, self.index)), patch.dict(os.environ, QUOTE_BASE='old'):
             with self.assertRaisesRegex(q.Refused, 'conflict'):
                 q.select_batch('b' * 64, True, self.now)
-        with patch.object(q, 'active', return_value=('old', self.code, self.index)), patch.object(q.subprocess, 'run'):
+        with patch.object(q, 'active', return_value=('old', self.code, self.index)), patch.object(q, 'command'):
             with self.assertRaisesRegex(q.Refused, 'not_activated'):
                 q.publish(self.code, 'old', 'b' * 64)
 

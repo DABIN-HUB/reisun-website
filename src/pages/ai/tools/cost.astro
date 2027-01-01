@@ -4,23 +4,27 @@ import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
-import { saleCatalog, salePrice } from '~/utils/catalog/sales';
+import { saleCatalog, salePrice, saleAmount } from '~/utils/catalog/sales';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
-const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' }).filter(
-  (item) => item.months === 1 && item.eligibility === 'standard'
-);
+const items = saleCatalog();
+const monthly = [
+  ...new Map(
+    items.filter((item) => item.months === 1 && item.eligibility === 'standard').map((item) => [item.modelId, item])
+  ).values(),
+];
+const points = items.filter((item) => item.points !== null);
+const plus = monthly.find(({ tier }) => tier === 'plus');
 ---
 
 <AiLayout
   title="AI 编程成本计算器：订阅、积分与年预算"
-  description="输入订阅月费和一次性支出，计算月度、季度、半年、年度成本及两档差价。"
+  description="按型号起价或自填月费估算两档订阅成本。可另加一次性点数包，计算季度、半年和年度预算。"
   index
 >
   <AncillaryFrame>
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '成本计算' }]} /><h1>订阅成本计算器</h1>
-      <p class="v4-lead">订阅和每月额外支出按月累加。单次购买的点数包填入一次性费用，只计一次。</p>
+      <p class="v4-lead">选型号带入人民币参考起价，或填入账单金额。月费按周期累加，单次购买的点数包只计一次。</p>
     </header>
     {
       !monthly.length && (
@@ -33,19 +37,52 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
       )
     }
     <stellar-cost>
-      <form class="cost-grid" hidden novalidate>
+      <form class="cost-grid" inert novalidate>
         <div class="cost-inputs">
           <h2>费用与周期</h2>
           <div class="cost-fields">
             {
-              monthly.length > 0 && (
-                <label class="cost-preset">
-                  套餐 A 月费
-                  <select class="v4-control" name="preset">
-                    <option value="">手动输入</option>
-                    {monthly.map((item) => (
+              [
+                { field: 'price', name: 'preset', plan: 'A', required: true },
+                { field: 'second', name: 'second-preset', plan: 'B', required: false },
+              ].map(({ field, name, plan, required }) => (
+                <>
+                  {monthly.length > 0 && (
+                    <label>
+                      套餐 {plan} 月卡{!required && '（可选）'}
+                      <select class="v4-control" name={name} data-fill={field}>
+                        <option value="">手动输入</option>
+                        {monthly.map((item) => (
+                          <option value={item.priceMinor}>
+                            {item.title} · {salePrice(item.priceMinor)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label>
+                    套餐 {plan} 每月费用{required ? '（元）' : '（元，可空）'}
+                    <input
+                      class="v4-control"
+                      name={field}
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      required={required}
+                    />
+                  </label>
+                </>
+              ))
+            }
+            {
+              points.length > 0 && (
+                <label>
+                  A 加购 Codex 点数（可选）
+                  <select class="v4-control" name="points-preset" data-fill="once">
+                    <option value="">不加购或手动输入</option>
+                    {points.map((item) => (
                       <option value={item.priceMinor}>
-                        {item.title} · {item.region} · {item.delivery}（{salePrice(item.priceMinor)}／月）
+                        {item.points} 点 · {salePrice(item.priceMinor)}
                       </option>
                     ))}
                   </select>
@@ -53,26 +90,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
               )
             }
             <label
-              >套餐 A 每月费用（元）<input
-                class="v4-control"
-                name="price"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                required
-              /></label
-            >
-            <label
-              >每月额外支出（元，可空）<input
-                class="v4-control"
-                name="extra"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-              /></label
-            >
-            <label
-              >一次性费用（如点数包，元）<input
+              >A 一次性费用（元，可空）<input
                 class="v4-control"
                 name="once"
                 type="text"
@@ -80,10 +98,10 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
                 autocomplete="off"
               /></label
             >
-            <label
-              >套餐 B 月价（元，可空）<input
+            <label class="cost-preset"
+              >A 每月额外支出（元，可空）<input
                 class="v4-control"
-                name="second"
+                name="extra"
                 type="text"
                 inputmode="decimal"
                 autocomplete="off"
@@ -117,7 +135,7 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
         </div>
         <section class="cost-estimate" aria-labelledby="estimate-heading">
           <h2 id="estimate-heading">费用估算</h2>
-          <p class="v4-muted">按输入金额计算，不是购买报价或实际扣款账单。</p>
+          <p class="v4-muted">按月费不变估算。型号起价不区分地区，实际售价以店铺为准。</p>
           <output aria-live="polite">输入金额和周期，再计算总费用。</output>
         </section>
       </form>
@@ -130,8 +148,11 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
     <section id="cost-formula" class="v4-section v4-body">
       <h2>ChatGPT 月费加上 Codex 支出，总预算是多少？</h2>
       <p>
-        订阅总成本＝（固定月费＋预计每月额外支出）×付费月数＋一次性费用。假设月费 100 元、每月另买 20 元积分、连续付费
-        12 个月且没有一次性费用，年预算是 1440 元。这是算例，不是套餐报价。
+        订阅总成本＝（月费＋每月额外支出）×付费月数＋一次性费用。
+        {
+          plus &&
+            `以 ChatGPT Plus 为例，按月卡 ${salePrice(plus.priceMinor)} 估算，连续订阅 12 个月约 ${saleAmount(plus.priceMinor * 12)}，另购点数再单独相加。`
+        }
       </p>
     </section>
     <div class="v4-scroller v4-body mt-4" role="region" tabindex="0" aria-label="无脚本计算参考">
@@ -179,23 +200,27 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
       const result = this.querySelector('output');
       if (!form || !result) return;
       const { signal } = this.cleanup;
-      const preset = form.querySelector<HTMLSelectElement>('[name="preset"]');
-      const priceField = form.querySelector<HTMLInputElement>('[name="price"]');
-      preset?.addEventListener(
-        'change',
-        () => {
-          if (priceField && !preset.value) priceField.value = '';
-          if (priceField && preset.value) {
-            const value = Number(preset.value);
-            priceField.value = `${Math.floor(value / 100)}.${String(value % 100).padStart(2, '0')}`;
-          }
-        },
-        { signal }
-      );
+      for (const preset of form.querySelectorAll<HTMLSelectElement>('select[data-fill]')) {
+        const field = form.elements.namedItem(preset.dataset.fill ?? '');
+        if (!(field instanceof HTMLInputElement)) continue;
+        preset.addEventListener(
+          'change',
+          () => {
+            field.value = preset.value ? (Number(preset.value) / 100).toFixed(2) : '';
+          },
+          { signal }
+        );
+        field.addEventListener(
+          'input',
+          () => {
+            preset.value = '';
+          },
+          { signal }
+        );
+      }
       form.addEventListener(
         'input',
-        (event) => {
-          if (event.target === priceField && preset) preset.value = '';
+        () => {
           result.value = '费用或周期已变更，请重新计算。';
         },
         { signal }
@@ -237,14 +262,14 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
           result.value =
             total === null || (second && other === null) || !seatsValid
               ? '请输入非负人民币金额（最多两位小数）、1–60 的整数月数；席位数可空，填写时限 1–10000。先统一币种。'
-              : `${costs}。A 同期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期 ${formatPrice(other, 'CNY')}（按输入月价），差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}${seats ? `；A 每席位约 ${formatPrice(Math.round(total / Number(seats)), 'CNY')}${other !== null ? `，同期人均差额约 ${formatPrice(Math.round(Math.abs(other - total) / Number(seats)), 'CNY')}` : ''}` : ''}。`;
+              : `参考估算：${costs}。A 同期 ${formatPrice(total, 'CNY')}（恒价）${other !== null ? `；B 同期 ${formatPrice(other, 'CNY')}（按输入月价），差额 ${formatPrice(Math.abs(other - total), 'CNY')}` : ''}${seats ? `；A 每席位约 ${formatPrice(Math.round(total / Number(seats)), 'CNY')}${other !== null ? `，同期人均差额约 ${formatPrice(Math.round(Math.abs(other - total) / Number(seats)), 'CNY')}` : ''}` : ''}。`;
           if (event.isTrusted && total !== null && (!second || other !== null) && seatsValid) {
             form.dispatchEvent(new Event('stellar:calculator-result', { bubbles: true }));
           }
         },
         { signal: this.cleanup.signal }
       );
-      form.hidden = false;
+      form.inert = false;
     }
     disconnectedCallback() {
       this.cleanup?.abort();
@@ -254,6 +279,11 @@ const monthly = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE 
 </script>
 
 <style>
+  @media (scripting: none) {
+    .cost-grid[inert] {
+      display: none;
+    }
+  }
   .cost-grid {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);

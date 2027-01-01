@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { Readable } from 'node:stream';
-import * as sync from '../scripts/storefront-sync.mjs';
-import template from '../src/data/catalog/storefront-sales.json' with { type: 'json' };
-import names from '../scripts/storefront-identities.json' with { type: 'json' };
+import * as sync from './fixtures/legacy/storefront-sync.mjs';
+import template from './fixtures/legacy/storefront-sales.json' with { type: 'json' };
+import names from './fixtures/legacy/storefront-identities.json' with { type: 'json' };
 
 // Sanitized buyer fixture: reviewed name/detail fingerprints, not seller copy or buyer fields.
 const gemini = {
@@ -175,27 +175,15 @@ test('category counts and exact multisets must agree with the all-items grid', (
   ])
     assert.throws(() => sync.groupCards([row], groups));
 });
-test('JSON CLI accepts file and stdin; malformed input gives one safe line and exit 2, offline', async () => {
+test('legacy parser accepts offline fixtures only; CLI, browser and sync entry points are retired', async () => {
   assert.deepEqual(await sync.readBaseline('-', Readable.from([JSON.stringify(template)])), template);
-  assert.deepEqual(await sync.readBaseline('src/data/catalog/storefront-sales.json'), template);
-  for (const args of [
-    ['--baseline', '-'],
-    ['--baseline', 'tests/storefront-acquisition.test.mjs'],
-    ['--baseline'],
-    ['--write'],
-  ]) {
-    const result = spawnSync(process.execPath, ['scripts/storefront-sync.mjs', '--json', ...args], {
-      input: '{secret',
-      encoding: 'utf8',
-      env: { ...process.env, CHROME_PATH: 'invalid-offline-executable' },
-    });
-    assert.equal(result.status, 2);
-    assert.equal(result.stdout.trim().split('\n').length, 1);
-    const out = JSON.parse(result.stdout);
-    assert.equal(out.status, 'invalid');
-    assert.ok(!('candidate' in out));
-    assert.doesNotMatch(result.stdout, /secret/);
-  }
+  assert.deepEqual(await sync.readBaseline('tests/fixtures/legacy/storefront-sales.json'), template);
+  await assert.rejects(sync.readBaseline('-', Readable.from(['{broken'])), SyntaxError);
+  await assert.rejects(sync.readBaseline('tests/storefront-acquisition.test.mjs'), SyntaxError);
+  assert.equal(existsSync('scripts/storefront-sync.mjs'), false);
+  assert.equal(existsSync('scripts/storefront-buyer.mjs'), false);
+  assert.equal('readBuyerPage' in sync, false);
+  assert.equal('candidate' in (await sync.acquire(template)), false);
 });
 test('sudden price or inventory collapse is not an ordinary update', async () => {
   for (const priceMinor of [1, 100_000_000]) {

@@ -2,6 +2,7 @@
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import { salePrice, type SaleItem } from '~/utils/catalog/sales';
 import ShopPurchase from './ShopPurchase.astro';
+import ShopPriceNotice from './ShopPriceNotice.astro';
 import ShopSaleArt from './ShopSaleArt.astro';
 
 interface Props {
@@ -12,18 +13,21 @@ interface Props {
   tier?: SaleItem['tier'];
 }
 const { options, item, tier, title, description } = Astro.props;
-const spec = (row: SaleItem) =>
-  `${row.region} · ${row.points ? `${row.points} 点整包` : `${row.months} 个月`} · ${row.delivery}`;
-const term = (row: SaleItem) => (row.points ? '整包价格' : `当前规格周期：${row.months} 个月`);
+const unit = (row: SaleItem) => (row.points ? `${row.points} 点整包` : `${row.months} 个月`);
+const spec = (row: SaleItem) => `${row.region} · ${unit(row)} · ${row.delivery}`;
+const term = (row: SaleItem) => [row.title === title ? '' : row.title, unit(row)].filter(Boolean).join(' · ');
+const condition = (row: SaleItem) => `${row.region} · ${row.delivery}。${row.condition}`;
 const choices = options.map((row) => ({
   id: row.id,
+  modelId: row.modelId,
   title: row.title,
   price: salePrice(row.priceMinor),
   minor: row.priceMinor,
   spec: spec(row),
   term: term(row),
-  condition: row.condition,
+  condition: condition(row),
 }));
+const variants = new Set(options.map((row) => row.modelId)).size > 1;
 const groups = new Set(options.map((row) => row.tier)).size > 1;
 ---
 
@@ -38,33 +42,34 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
   <div class="decision">
     <h1>{title}</h1>
     {description && <p class="intro">{description}</p>}
-    <p class="purchase-notice">
-      {
-        tier === 'plus'
-          ? '中国大陆不在支持范围内。请核对所在地、账号资格及原订阅到期日，不通过代充绕过限制。'
-          : '请先核对使用地区、账号资格和交付条件。'
-      }交易与退款由外部店铺处理，勿提供密码、验证码或登录凭据。
-    </p>
     {
       item ? (
-        <div class="decision-buy" data-sale-primary data-live-sales>
-          <p class="decision-price" aria-live="polite">
-            <strong>{salePrice(item.priceMinor)}</strong>
-          </p>
+        <div class="decision-buy" data-sale-primary>
+          <div aria-live="polite" aria-atomic="true">
+            <p class="decision-spec">{term(item)}</p>
+            <p class="decision-price">
+              <strong>{salePrice(item.priceMinor)}</strong>
+            </p>
+          </div>
+          <ShopPriceNotice />
           <shop-region inert data-default={item.id} data-choices={JSON.stringify(choices)}>
             <p data-reselect role="alert" hidden>
-              原规格已不可选，请重新选择。
+              未找到该规格，请重新选择或到店查看。
             </p>
             {choices.length <= 4 ? (
               <fieldset>
-                <legend>{item.points ? '点数包' : '地区与交付方式'}</legend>
+                <legend>{item.points ? '点数包' : variants ? '型号与交付方式' : '地区与交付方式'}</legend>
                 <div class="segments">
                   {options.map((row) => (
                     <label>
                       <input type="radio" name="sku" value={row.id} checked={row.id === item.id} />
                       <span>
                         {groups ? `${row.title} · ` : row.variant ? `${row.variant} · ` : ''}
-                        {row.points ? `${row.points} 点` : row.region} · {row.delivery}
+                        {row.points
+                          ? `${row.points} 点 · ${row.region}`
+                          : row.variant
+                            ? row.delivery
+                            : `${row.region} · ${row.delivery}`}
                       </span>
                     </label>
                   ))}
@@ -87,28 +92,36 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
               </label>
             )}
           </shop-region>
-          <p class="decision-spec">{term(item)}</p>
-          <p data-condition-copy>{item.condition}</p>
           <div class="decision-actions">
-            <>
-              <ShopPurchase {item} />
-              <a href="/ai/order-help">订单帮助</a>
-            </>
+            <ShopPurchase {item} />
+            <span data-store-fallback hidden>
+              <ShopLink />
+            </span>
+            <a href="/ai/order-help">订单帮助</a>
           </div>
-          <small>到店后请选相同的地区和规格。</small>
+          <p data-condition-copy aria-live="polite">
+            {condition(item)}
+          </p>
         </div>
       ) : (
         <div class="shop-inquiry">
           <ShopLink />
-          <p>请在店铺选择地区和规格，确认价格与库存。未显示价格不代表缺货。</p>
+          <p>
+            到店选择地区和规格，核对账号条件。<a href="/ai/order-help">订单帮助</a>
+          </p>
         </div>
       )
     }
+    <p class="purchase-notice">
+      {item && '型号起价不是地区专属报价。到店后请选择地区和规格。'}
+      {tier === 'plus' && '中国大陆不在支持范围内。请核对所在地、账号资格及原订阅到期日，不通过代充绕过限制。'}
+      交易与退款由外部店铺处理，勿提供密码、验证码或登录凭据。
+    </p>
   </div>
 </header>
 {
   item && (
-    <shop-mobile-purchase data-live-sales hidden>
+    <shop-mobile-purchase hidden>
       <div>
         <>
           <p class="dock-title">
@@ -135,6 +148,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
       if (!root) return;
       const choices: {
         id: string;
+        modelId: string;
         title: string;
         price: string;
         minor: number;
@@ -154,12 +168,19 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
         const choice = choices.find((row) => row.id === id);
         const source = choice && root.querySelector<HTMLAnchorElement>(`#sale-${choice.id} [data-purchase]`);
         const selected =
-          choice && source?.dataset.saleId === choice.id && source.dataset.saleMinor === String(choice.minor)
+          choice &&
+          source?.dataset.saleId === choice.id &&
+          source.dataset.modelId === choice.modelId &&
+          source.dataset.saleMinor === String(choice.minor)
             ? choice
             : undefined;
         if (specs && !selected) specs.open = true;
         const notice = this.querySelector<HTMLElement>('[data-reselect]');
         if (notice) notice.hidden = !!selected;
+        const fallback = root.querySelector<HTMLElement>('[data-store-fallback]');
+        if (fallback) fallback.hidden = !!selected;
+        const priceNotice = root.querySelector<HTMLElement>('.shop-price-notice');
+        if (priceNotice) priceNotice.hidden = !selected;
         const select = this.querySelector('select');
         if (select) select.value = selected?.id ?? '';
         this.querySelectorAll('input').forEach((input) => (input.checked = input.value === selected?.id));
@@ -178,17 +199,17 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
           )
           .forEach((link) => {
             link.hidden = !selected;
-            if (!selected || !source) {
-              link.removeAttribute('href');
+            if (!selected) {
               link.removeAttribute('aria-label');
               delete link.dataset.saleId;
               delete link.dataset.saleMinor;
+              delete link.dataset.modelId;
               return;
             }
-            link.href = source.href;
+            link.dataset.modelId = selected.modelId;
             link.dataset.saleId = selected.id;
             link.dataset.saleMinor = String(selected.minor);
-            link.setAttribute('aria-label', `立即购买 ${selected.title} ${selected.spec}（到店重选规格）`);
+            link.setAttribute('aria-label', `去店铺查看 ${selected.title} ${selected.spec}（到店选择规格）`);
           });
         window.dispatchEvent(new Event('stellar:selection'));
       };
@@ -317,7 +338,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
     letter-spacing: -0.04em;
   }
   .decision-spec {
-    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
     color: #475467;
     font-size: 0.9rem;
   }
@@ -396,8 +417,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
     visibility: hidden;
   }
   @media (scripting: none) {
-    shop-region[inert],
-    .decision-buy {
+    shop-region[inert] {
       display: none;
     }
   }
@@ -412,7 +432,7 @@ const groups = new Set(options.map((row) => row.tier)).size > 1;
   }
   .segments label {
     position: relative;
-    flex: 1 1 9rem;
+    flex: 1 1 8rem;
     cursor: pointer;
   }
   .segments input {

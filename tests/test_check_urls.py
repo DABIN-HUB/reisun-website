@@ -24,6 +24,20 @@ def redirect(location, status=301):
 
 
 class UrlTests(unittest.TestCase):
+    def test_static_catalog_urls_and_no_retired_payloads(self):
+        probes = set(audit.matrix(False, []))
+        for path in ('/ai', '/ai/data', '/ai/about', '/ai/guides/arrival-support'):
+            self.assertIn(('http://reisun.cn' + path, WWW + path, False), probes)
+            self.assertIn((WWW + path, WWW + path, False), probes)
+        for path in ('/ai/quotes.json', '/ai/products/offers.json', '/ai/tools/compare/offers.json'):
+            self.assertFalse(audit.allowed(WWW + path))
+        self.assertFalse(audit.allowed('https://www.16688.com.cn/shop/S777854'))
+        for query in ('tier=gro-plus', 'tier=gro-premium', 'category=us-pro100', 'category=ph-plus'):
+            self.assertTrue(audit.allowed(WWW + '/ai/products?' + query))
+            self.assertFalse(audit.allowed(WWW + '/ai?' + query))
+            self.assertFalse(audit.allowed(WWW + '/ai/products?' + query + '&extra=1'))
+        self.assertFalse(audit.allowed(WWW + '/ai/products?category=unknown'))
+
     def check(self, responses, start=OLD, expected=WWW + US, **kwargs):
         def request(method, url):
             return responses.get((method, url)) or responses[url]

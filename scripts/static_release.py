@@ -788,7 +788,7 @@ class Site:
             require(file_record(self.root / 'assets' / rel) == record,
                     'asset_mismatch', 'A shared asset is absent or differs from its release manifest.')
 
-    def load_release(self, identifier):
+    def release_manifest(self, identifier):
         identifier = release_id(identifier)
         path = self.manifests / (identifier + '.json')
         try:
@@ -804,6 +804,14 @@ class Site:
             require(created.utcoffset() == datetime.timedelta(0), 'invalid_manifest', 'Manifest time must be UTC.')
         except (KeyError, TypeError, AttributeError, ValueError):
             raise PublishError('invalid_manifest', 'Manifest creation time is invalid.')
+        require(isinstance(manifest.get('files'), dict), 'invalid_manifest', 'Invalid file table.')
+        return manifest
+
+    def load_release(self, identifier):
+        manifest = self.release_manifest(identifier)
+        require('ai/quotes.json' not in manifest.get('files', {}) and not any(
+            path.endswith('/offers.json') for path in manifest.get('files', {})),
+            'retired_release', 'A dynamic storefront release cannot be activated or verified.')
         root = self.releases / identifier
         files, _directories, total = inventory(root)
         require(files == manifest.get('files') and manifest.get('file_count') == len(files)
@@ -892,6 +900,12 @@ class Site:
         candidate = self.load_release(identifier)
         target = 'releases/' + candidate['release']
         require(target != old, 'already_current', 'Requested release is already current; use verify instead.')
+        # Migrating from a retired release must never reactivate its client or
+        # request its payloads, including when candidate verification fails.
+        if 'ai/quotes.json' in self.release_manifest(old[len('releases/'):]).get('files', {}):
+            require(previous is not None and previous != target, 'missing_fallback',
+                    'A separate verified static fallback is required before migration.')
+            old = previous
         old_manifest = self.load_release(old[len('releases/'):])
         try:
             self.set_pointer('current', target)

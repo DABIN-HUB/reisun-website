@@ -26,7 +26,12 @@ MISSING = WWW + '/reisun-url-review-not-found-v58'
 US = '/ai/chatgpt-plus-us'
 ARRIVAL = '/ai/guides/arrival-support'
 SKU = '/ai/chatgpt-plus?sku=plus-us-ios'
-GRO_FILTER = urlencode({'platform': '其他平台'})
+# Only the actual public directory links, never arbitrary filter or tracking queries.
+DIRECTORY_FILTERS = {
+    urlencode({'platform': '其他平台'}), 'tier=gro-plus', 'tier=gro-premium',
+    'category=codex', 'category=go', 'category=gro', 'category=ph-plus', 'category=ph-pro100',
+    'category=ph-pro200', 'category=pro100', 'category=pro500', 'category=us-plus', 'category=us-pro100',
+}
 GSC = {'https://reisun.cn/': 'redirect', 'http://reisun.cn' + US: 'redirect',
        'http://reisun.cn/ai/guides': 'redirect', 'http://reisun.cn' + ARRIVAL: 'old_http_example',
        WWW + '/ai/about': 'crawled_not_indexed'}
@@ -41,9 +46,10 @@ def allowed(url):
         p = urlsplit(url)
         return (p.scheme in ('http', 'https') and p.netloc in ('reisun.cn', 'www.reisun.cn')
                 and re.fullmatch(r'/[a-zA-Z0-9_./-]{0,240}', p.path) and '//' not in p.path
+                and not p.path.lower().endswith(('/quotes.json', '/offers.json'))
                 and '..' not in p.path and not p.fragment and not re.search(r'\s', url)
                 and (not p.query or re.fullmatch(r'sku=[a-z0-9-]{1,48}', p.query)
-                     or (p.path == '/ai/products' and p.query == GRO_FILTER)))
+                     or (p.path == '/ai/products' and p.query in DIRECTORY_FILTERS)))
     except ValueError:
         return False
 
@@ -376,7 +382,7 @@ def build_pages(root):
 
 def matrix(origin, blogs):
     # Explicit probes are independent of sitemap coverage and the current navigation.
-    paths = {'/', US, '/ai/guides', ARRIVAL, '/ai/about', '/services', '/solutions/contract', '/rss.xml', SKU}
+    paths = {'/', US, '/ai/guides', ARRIVAL, '/ai/about', '/ai/data', '/ai', '/services', '/solutions/contract', '/rss.xml', SKU}
     paths.update(urlsplit(url).path for url in blogs)
     for path in sorted(paths):
         target = WWW + path
@@ -391,7 +397,7 @@ def matrix(origin, blogs):
             yield WWW + clean.rstrip('/') + '/index.html' + sep + query, target, True
     # Isolate hostname normalization from the path redirects that can follow it.
     if not origin:
-        for path in ('/ai/guides/', '/ai/chatgpt-plus/?sku=plus-us-ios'):
+        for path in ('/ai/', '/ai/guides/', '/ai/chatgpt-plus/?sku=plus-us-ios'):
             for prefix in ('http://reisun.cn', 'https://reisun.cn'):
                 yield prefix + path, WWW + path.replace('/?', '?').rstrip('/'), False
 

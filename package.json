@@ -24,9 +24,7 @@
     "check:prettier": "prettier --check .",
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
-    "fix:prettier": "prettier -w .",
-    "store:check": "node scripts/storefront-sync.mjs",
-    "store:sync": "node scripts/storefront-sync.mjs --write"
+    "fix:prettier": "prettier -w ."
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",

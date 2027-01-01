@@ -33,8 +33,8 @@ const order = purchases[0];
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro corp-spread">
-      <div><h1>技术服务</h1><p>开发新系统，也接手已有的 Java 项目。</p></div>
-      <a class="corp-link" href="#engagement-title">咨询前要准备什么？</a>
+      <div><h1>技术服务</h1><p>按业务场景查看交付样例，展开详情可核对技术要求和准备资料。</p></div>
+      <a class="corp-link" href="#engagement-title">项目沟通准备</a>
     </header>
     <div class="corp-width service-body">
       <nav id="service-directory" aria-labelledby="service-directory-title">
@@ -114,7 +114,7 @@ const order = purchases[0];
                       </table>
                       <p>手册从 HR 0001 起，驱动从 0 起，填偏移量 31。</p>
                       <strong>原始值 265 × 0.1 = 26.5 °C</strong>
-                      <p>先提供设备型号、协议手册、点表和一组仪表对照值，再核准地址和倍率。</p>
+                      <p>同一时刻，仪表应显示 26.5 °C。</p>
                     </>
                   )}
                   {id === 'enterprise-management' && (
@@ -153,7 +153,10 @@ const order = purchases[0];
                       <code>{JSON.stringify({ requestId: 'Q-07', entry: 'IN-02', added: 30 })}</code>
                       <b>同一请求重发</b>
                       <code>{JSON.stringify({ requestId: 'Q-07', entry: 'IN-02', added: 0 })}</code>
-                      <p>按请求号找回原响应记录，按来源和收货流水号防止重复入账。数量不同则转人工核对。</p>
+                      <p>
+                        Q-07 是请求号，R-02 是收货流水号，IN-02 是入库凭证号。重发沿用原凭证，本次新增 0
+                        件。数量不同则转人工核对。
+                      </p>
                     </>
                   )}
                   {id === 'system-upgrade' && (
@@ -170,7 +173,7 @@ const order = purchases[0];
                 <div>
                   <h3>{service.deliveryTitle}</h3>
                   <p>{service.summary}</p>
-                  <p class="handover">可交付：{service.deliverables[0]}。</p>
+                  <p class="handover">交付示例：{service.deliverables[0]}。</p>
                   <div class="corp-actions">
                     {relatedCases.map((item) => (
                       <a class="corp-link" href={`/cases/${item.id}`}>

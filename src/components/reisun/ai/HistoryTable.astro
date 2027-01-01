@@ -1,6 +1,5 @@
 ---
 import { BUILD_AT } from 'virtual:stellar-build';
-import { shopQuoteExpired, priceFreshness } from '~/utils/catalog/shop-freshness';
 import { shopHistory } from '~/utils/catalog/shop-history';
 import { shopItems, priceText } from '~/utils/catalog/shop-view';
 import { calendarDay, shanghai } from '~/utils/catalog/prices';
@@ -16,19 +15,15 @@ const stockLabels = {
 const series = shopItems.flatMap((item) => {
   const history = shopHistory(item, now);
   if (!history.latest) return [];
-  const freshness = shopQuoteExpired(item.priceValidUntil, now)
-    ? '报价已过期'
-    : priceFreshness(item.observedAt, now).label;
-  return [{ item, history, latest: history.latest, freshness }];
+  return [{ item, history, latest: history.latest }];
 });
 const records = series
-  .flatMap(({ item, history, latest, freshness }) =>
+  .flatMap(({ item, history, latest }) =>
     (archive ? [latest] : [...history.all].reverse()).map((row) => ({
       item,
       row,
       latest: row.observedAt === latest.observedAt && row.priceMinor === latest.priceMinor,
       day: calendarDay(new Date(row.observedAt)),
-      freshness,
     }))
   )
   .sort((a, b) => Date.parse(b.row.observedAt) - Date.parse(a.row.observedAt));
@@ -42,7 +37,7 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
     <p>还没有可供查询的历史标价。</p>
   ) : (
     <stellar-v4-history>
-      <form hidden class="archive-controls" aria-label="筛选历史记录">
+      <form inert class="archive-controls" aria-label="筛选历史记录">
         <label>
           套餐
           <select class="v4-control" name="tier">
@@ -76,9 +71,9 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
         <output aria-live="polite" />
       </form>
       {!archive && series.every(({ history }) => history.all.length < 2) && (
-        <p class="v4-note">每件商品目前只有一条记录，不能据此判断涨跌。</p>
+        <p class="v4-note">每件商品只有一条历史记录，不能据此判断涨跌。</p>
       )}
-      <div class="v4-scroller archive-scroll" role="region" aria-label="历史报价表" tabindex="0">
+      <div class="v4-scroller archive-scroll" role="region" aria-label="历史标价表" tabindex="0">
         <table class="v4-table">
           <caption>{archive ? '每件商品最近一次记录' : '历史记录，按日期从近到远排列'}（北京时间）</caption>
           <thead>
@@ -93,7 +88,7 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
             </tr>
           </thead>
           <tbody>
-            {records.map(({ item, row, day, latest, freshness }) => (
+            {records.map(({ item, row, day, latest }) => (
               <tr
                 id={latest ? `record-${item.id}` : undefined}
                 data-archive-row
@@ -115,11 +110,7 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
                   <strong>{priceText(row.priceMinor)}</strong>
                 </td>
                 <td>
-                  {archive && (
-                    <small>
-                      {stockLabels[item.stockStatus]} · {freshness}
-                    </small>
-                  )}
+                  {archive && <small>{stockLabels[item.stockStatus]}</small>}
                   <a href={`/ai/products#item-${item.id}`}>商品资料</a>
                   {' · '}
                   <a href={`${archive || dataPage ? '/ai/price-history' : '/ai/archive'}#record-${item.id}`}>
@@ -160,7 +151,7 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
       form.addEventListener('change', update, { signal });
       form.addEventListener('reset', () => queueMicrotask(update), { signal });
       form.addEventListener('submit', (event) => event.preventDefault(), { signal });
-      form.hidden = false;
+      form.inert = false;
       update();
     }
     disconnectedCallback() {
@@ -171,6 +162,11 @@ const regions = [...new Set(records.map(({ item }) => item.region ?? '未标地�
 </script>
 
 <style>
+  @media (scripting: none) {
+    .archive-controls[inert] {
+      display: none;
+    }
+  }
   stellar-v4-history {
     display: block;
   }

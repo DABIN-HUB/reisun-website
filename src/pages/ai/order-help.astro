@@ -39,9 +39,13 @@ const questions = [
     <AiBreadcrumb items={[{ text: '订单帮助' }]} />
     <header>
       <div>
-        <h1>订单帮助</h1><p>查单、交付和退款请回原交易平台办理，本站不收集订单资料。</p>
+        <h1>订单帮助</h1><p>
+          先看付款记录里的收款方。店铺订单可从下方查单；官网或应用商店购买的订阅，请回原渠道办理。本站不收集订单资料。
+        </p>
         <p class="support-safety">请勿提供密码、验证码、Cookie、其他登录凭据或完整卡密。</p>
-        <a href="https://www.16688.com.cn/order" data-astro-reload rel="nofollow noreferrer">前往店铺查单 ↗</a>
+        <a href="https://www.16688.com.cn/order" data-astro-reload data-astro-prefetch="false" rel="nofollow noreferrer"
+          >前往店铺查单 ↗</a
+        >
       </div>
       <Icon name="tabler:package" aria-hidden="true" />
     </header>
@@ -57,6 +61,7 @@ const questions = [
       ))
     }
     <footer>
+      <a href="/ai/guides/arrival-support#original-order">按收据找原付款渠道</a>
       <a href="/ai/troubleshoot">订阅故障诊断 →</a><a href="/ai/guides/arrival-support#payment-cases">Plus 到账指南 →</a
       ><a href="/ai/guides/account-safety">账号安全 →</a><a href="/ai/about#sales-responsibility"
         >商城与店铺的售后分工</a

@@ -1,11 +1,10 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import ShopPurchase from './ShopPurchase.astro';
-import { productHref, saleCatalog, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import { saleCatalog, saleAmount, salePrice, type SaleItem } from '~/utils/catalog/sales';
 import type { PublicShopItem } from '~/utils/catalog/shop-view';
 
 interface Props {
-  /** Legacy callers resolve by exact legacy ID and never show a withdrawn amount. Pass SaleItem[] on new routes. */
+  /** Legacy callers resolve by exact legacy ID only. Pass SaleItem[] on new routes. */
   items: readonly (SaleItem | PublicShopItem)[];
   caption: string;
   landing?: boolean;
@@ -23,27 +22,18 @@ const {
   credits = false,
   legacyAnchors,
 } = Astro.props;
-const at = new Date(BUILD_AT);
-const realItems = estimates ? new Map(saleCatalog(at).map((item) => [item.id, item.priceMinor])) : undefined;
-const legacy = items.some((item) => !('title' in item));
-const current = legacy
-  ? saleCatalog(at, {
-      preview:
-        import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-    })
-  : [];
+const current = items.some((item) => !('title' in item)) ? saleCatalog() : [];
 const selected = items.flatMap((item) =>
   'title' in item ? [item] : current.filter((row) => row.legacyIds.includes(item.id))
 );
 const rows = [...new Map(selected.map((item) => [item.id, item])).values()];
 const allowedAliases = legacyAnchors && new Set(legacyAnchors);
-const eligibleProjection = (item: SaleItem) =>
-  item.months === 1 && item.eligibility === 'standard' && realItems?.get(item.id) === item.priceMinor;
+const eligibleProjection = (item: SaleItem) => item.months === 1 && item.eligibility === 'standard';
 ---
 
 {
   rows.length ? (
-    <div data-live-sales class:list={['sales-table', { 'credits-table': credits }]}>
+    <div class:list={['sales-table', { 'credits-table': credits }]}>
       <table role="table">
         <caption>
           {caption}
@@ -61,15 +51,15 @@ const eligibleProjection = (item: SaleItem) =>
               购买条件
             </th>
             <th role="columnheader" scope="col" class="price-cell">
-              {credits ? '总价' : '价格'}
+              {credits ? '整包起价' : '型号起价'}
             </th>
             {estimates && (
               <>
                 <th role="columnheader" scope="col">
-                  月度费用
+                  月费估算
                 </th>
                 <th role="columnheader" scope="col">
-                  恒价年估算
+                  年费估算
                 </th>
               </>
             )}
@@ -93,7 +83,7 @@ const eligibleProjection = (item: SaleItem) =>
                 data-item-id={item.id}
                 data-eligibility={item.eligibility}
                 data-price={item.priceMinor}
-                data-stock="IN_STOCK"
+                data-model-id={item.modelId}
                 data-month={item.months === 1 ? '1' : '0'}
               >
                 <th role="rowheader" scope="row" class="item-cell">
@@ -105,7 +95,7 @@ const eligibleProjection = (item: SaleItem) =>
                     <strong>{spec}</strong>
                   ) : (
                     <>
-                      {landing ? <strong>{item.title}</strong> : <a href={productHref(item)}>{item.title}</a>}
+                      {landing ? <strong>{item.title}</strong> : <a href={item.detailHref}>{item.title}</a>}
                       <small>{spec}</small>
                     </>
                   )}
@@ -123,12 +113,12 @@ const eligibleProjection = (item: SaleItem) =>
                 {estimates && (
                   <>
                     <td role="cell" class="estimate-cell">
-                      <span aria-hidden="true">月度费用</span>
-                      {eligibleProjection(item) ? salePrice(item.priceMinor) : '—'}
+                      <span aria-hidden="true">月费估算</span>
+                      {eligibleProjection(item) ? saleAmount(item.priceMinor) : '—'}
                     </td>
                     <td role="cell" class="estimate-cell">
-                      <span aria-hidden="true">恒价年估算</span>
-                      {eligibleProjection(item) ? salePrice(item.priceMinor * 12) : '—'}
+                      <span aria-hidden="true">年费估算</span>
+                      {eligibleProjection(item) ? saleAmount(item.priceMinor * 12) : '—'}
                     </td>
                   </>
                 )}
@@ -144,7 +134,7 @@ const eligibleProjection = (item: SaleItem) =>
     </div>
   ) : (
     <p class="sales-empty">
-      本组选购条件下没有可购买的商品。<a href="/ai/products">查看其他套餐</a>
+      没有符合这些条件的规格。<a href="/ai/products">查看其他套餐</a>
     </p>
   )
 }
@@ -247,7 +237,7 @@ const eligibleProjection = (item: SaleItem) =>
     color: #475467;
     margin-block: 0.6rem;
   }
-  @media (max-width: 780px) {
+  @media (max-width: 880px) {
     .sales-table table {
       min-width: 0;
     }
@@ -278,6 +268,7 @@ const eligibleProjection = (item: SaleItem) =>
       font-size: 0.85rem;
     }
     .item-cell {
+      overflow-wrap: anywhere;
       grid-column: 1;
       grid-row: 1;
     }

@@ -82,6 +82,18 @@ import { purchases } from '~/data/demos';
             )}
           </tbody>
         </table>
+        {vouchers.slice(-1).map((last) => (
+          <details data-receipt-replay>
+            <summary>重发 {last.serial} · 查看重复回执</summary>
+            <p>
+              首次入账：{last.warehouse} 收到 {last.qty} 件，库存从 {last.balance - last.qty} 件增至 {last.balance} 件。
+            </p>
+            <p>
+              重发后：返回原回执 {last.serial}（{last.status}），新增 0 件。结余仍为 {last.balance} 件，待收{' '}
+              {last.waiting} 件。
+            </p>
+          </details>
+        ))}
         {vouchers.length > 0 && (
           <details data-vouchers>
             <summary>查看原始收货凭证（{vouchers.length} 张）</summary>
@@ -116,7 +128,9 @@ import { purchases } from '~/data/demos';
 </div>
 <script>
   function closeVouchers() {
-    document.querySelectorAll<HTMLDetailsElement>('[data-vouchers][open]').forEach((item) => (item.open = false));
+    document
+      .querySelectorAll<HTMLDetailsElement>('[data-vouchers][open], [data-receipt-replay][open]')
+      .forEach((item) => (item.open = false));
   }
   document.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.matches('#demo input[name=purchase]')) closeVouchers();
@@ -133,7 +147,6 @@ import { purchases } from '~/data/demos';
   }
   .vouchers article {
     background: white;
-    border-top: 2px solid var(--corp-blue);
     padding: 14px;
     font-size: 15px;
   }
@@ -201,11 +214,6 @@ import { purchases } from '~/data/demos';
     height: 7px;
     accent-color: var(--corp-blue);
     margin-bottom: 12px;
-  }
-  .stock {
-    padding: 8px 18px;
-    background: var(--corp-soft);
-    border-radius: 8px;
   }
   .stock div {
     display: flex;

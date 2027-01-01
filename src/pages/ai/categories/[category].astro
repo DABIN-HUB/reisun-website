@@ -1,5 +1,4 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import ShopCatalog from '~/components/reisun/ai/ShopCatalog.astro';
@@ -17,9 +16,7 @@ const inCategory = (item: { region?: string; tier: keyof typeof tierLabels }) =>
   category.dimension === 'region'
     ? item.region === region
     : item.tier === category.value || tierLabels[item.tier] === category.value;
-const items = saleCatalog(new Date(BUILD_AT), {
-  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-}).filter(inCategory);
+const items = saleCatalog().filter(inCategory);
 const legacyItems = shopItems.filter(inCategory);
 ---
 

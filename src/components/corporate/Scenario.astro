@@ -1,124 +1,140 @@
 ---
 import type { SolutionVariant } from '~/data/solutions';
+import { purchases, shifts, versions, replaySlots } from '~/data/demos';
 import CaseLinks from './CaseLinks.astro';
 interface Props {
   variant: SolutionVariant;
   href: string;
 }
 const { variant, href } = Astro.props;
+const order = purchases[0];
+const [original, requested] = replaySlots;
 const titles = {
-  industrial: '采样数据流向',
-  enterprise: '三方单据流',
-  contract: '送审文件与履约关系',
-  mobile: '最后一位的确认时序',
+  industrial: '主轴温度 · 断线与补采',
+  enterprise: '备件一库 · 库存流水（件）',
+  contract: '第四条 · 验收与付款',
+  mobile: '我的预约 · A-0610',
 };
 ---
 
 <div id="demo">
-  <figure class="scene">
+  <figure class="scene" data-scene={variant}>
     <figcaption><strong id="preview-title">{titles[variant]}</strong><small>模拟数据</small></figcaption>
     {
       variant === 'industrial' && (
-        <ol class="topology" role="list">
-          <>
-            <li>
-              <b>PLC</b>只读寄存器
-            </li>
-            <li>
-              <b>网关</b>Modbus TCP 读取
-            </li>
-            <li>
-              <b>采集服务</b>MQTT 接收带时间戳的样本
-            </li>
-            <li>
-              <b>时序库</b>按点位存值和质量标记
-            </li>
-            <li>
-              <b>监控端</b>经查询接口读趋势，断线处留空
-            </li>
-          </>
+        <ol class="timeline" role="list">
+          <li>
+            <>
+              <time>08:30</time>
+              <span>正常上报，平台收到 72 °C。</span>
+            </>
+          </li>
+          <li>
+            <>
+              <time>08:35</time>
+              <span>上行断线。网关缓存 78 °C，平台暂无读数。</span>
+            </>
+          </li>
+          <li>
+            <>
+              <time>08:40</time>
+              <span>设备读取超时，网关也没有样本。</span>
+            </>
+          </li>
+          <li>
+            <>
+              <time>08:45</time>
+              <span>
+                重连后读到 71 °C。补采结果：<b>08:35 补回 78 °C</b>，08:40 仍缺测。
+              </span>
+            </>
+          </li>
         </ol>
       )
     }
     {
       variant === 'enterprise' && (
-        <dl class="papers">
-          <>
-            <div>
+        <table>
+          <caption>
+            采购单 {order.code} · {order.material} · 期初 {order.stock} 件
+          </caption>
+          <thead>
+            <tr>
               <>
-                <dt>采购</dt>
-                <dd>订单 P-12 第 2 行，订购 60 件</dd>
+                <th scope="col">收货单</th>
+                <th scope="col">入库</th>
+                <th scope="col">结存</th>
+                <th scope="col">待收</th>
               </>
-            </div>
-            <div>
+            </tr>
+          </thead>
+          <tbody>
+            {order.vouchers.map((v) => (
+              <tr>
+                <th scope="row">{v.serial}</th>
+                <td>+{v.qty}</td>
+                <td>{v.balance}</td>
+                <td>{v.waiting}</td>
+              </tr>
+            ))}
+            <tr>
               <>
-                <dt>仓库</dt>
-                <dd>
-                  按原单行收货，W1 / R-08 入库 <strong>18 件</strong>，待收 42 件
-                </dd>
+                <th scope="row">重发 {order.vouchers[1].serial}</th>
+                <td>0</td>
+                <td>{order.balance}</td>
+                <td>{order.waiting}</td>
               </>
-            </div>
-            <div>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
               <>
-                <dt>财务</dt>
-                <dd>凭原单行和入库回执对账，本批只核对 18 件</dd>
+                <th scope="row">累计实收</th>
+                <td>{order.received}</td>
+                <td colspan="2">不含期初</td>
               </>
-            </div>
-          </>
-        </dl>
+            </tr>
+          </tfoot>
+        </table>
       )
     }
     {
       variant === 'contract' && (
-        <div class="archive">
-          <>
-            <p>第二稿 · 附件 F2 → 审批实例 S2（撤回）</p>
-            <p>第三稿 · 附件 F3 → 审批实例 S3（通过）</p>
-            <p>待签署 → 核对签署件对应 F3 → 登记验收和付款计划</p>
-          </>
-        </div>
+        <dl class="revisions">
+          {versions.slice(1).map((v, i) => (
+            <div>
+              <dt>
+                {v.version} · {i === 0 ? '撤回前的原稿' : '重提后已通过'}
+              </dt>
+              <dd>{v.terms.map((part) => (i === 1 && v.changes.includes(part.trim()) ? <ins>{part}</ins> : part))}</dd>
+              <dd>{i === 0 ? <del>{v.delivery}</del> : <ins>{v.delivery}</ins>}</dd>
+            </div>
+          ))}
+        </dl>
       )
     }
     {
       variant === 'mobile' && (
-        <table aria-labelledby="preview-title">
-          <>
-            <thead>
-              <tr>
-                <>
-                  <th>顾客请求</th>
-                  <th>门店处理</th>
-                  <th>余位</th>
-                </>
-              </tr>
-            </thead>
-            <tbody>
-              <>
-                <tr>
-                  <>
-                    <td>甲、乙同时申请</td>
-                    <td>等待确认</td>
-                    <td>1</td>
-                  </>
-                </tr>
-                <tr>
-                  <>
-                    <td>甲预约成功</td>
-                    <td>占位和写单同时成功</td>
-                    <td>0</td>
-                  </>
-                </tr>
-                <tr>
-                  <>
-                    <td>乙另选时段</td>
-                    <td>无余位，拒绝占位</td>
-                    <td>0</td>
-                  </>
-                </tr>
-              </>
-            </tbody>
-          </>
-        </table>
+        <div class="booking">
+          <b>
+            已确认 · {shifts[0].date} {original.time}
+          </b>
+          <p>
+            申请改期 · {shifts[1].date} · 已选 {requested.time}
+          </p>
+          <ul role="list">
+            {shifts[1].slots.map((slot) => (
+              <li class:list={['corp-spread', { selected: slot === requested }]}>
+                <b>{slot.time}</b>
+                <span>{slot.staff}</span>
+                <span>余 {slot.capacity - slot.booked} 位</span>
+              </li>
+            ))}
+          </ul>
+          <a class="corp-link" href={`${href}#replay-1`}>
+            查看 {requested.time} 改期申请
+          </a>
+        </div>
       )
     }
   </figure>
@@ -147,60 +163,83 @@ const titles = {
     font-size: 14px;
     color: var(--corp-muted);
   }
-  .topology li,
-  .papers div {
+  .timeline li {
     display: grid;
-    grid-template-columns: 4.5em minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: 3.3em minmax(0, 1fr);
     gap: 12px;
-    background: white;
-    padding: 10px 12px;
+  }
+  .timeline span {
+    padding: 0 0 16px 16px;
+    border-left: 2px solid var(--corp-line);
     position: relative;
   }
-  .papers div {
-    grid-template-columns: 2.5em minmax(0, 1fr);
+  .timeline li:last-child span {
+    padding-bottom: 0;
+    border-color: transparent;
   }
-  .topology li + li,
-  .papers div + div {
-    margin-top: 22px;
-  }
-  .topology li + li::before,
-  .papers div + div::before {
-    content: '↓';
+  .timeline span::before {
+    content: '';
     position: absolute;
-    top: -24px;
-    left: 30px;
-    color: var(--corp-blue);
-  }
-  .papers strong {
-    color: var(--corp-blue);
-    white-space: nowrap;
-  }
-  .papers dt {
-    font-weight: 650;
-  }
-  .archive p {
-    padding: 12px;
-    background: white;
-    border-left: 3px solid var(--corp-line);
-    color: var(--corp-ink);
-  }
-  .archive p:nth-child(2) {
-    border-color: var(--corp-blue);
+    left: -5px;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--corp-blue);
   }
   table {
     width: 100%;
     background: white;
+    text-align: right;
+    font-size: clamp(14px, 1.2vw, 16px);
+  }
+  caption,
+  th:first-child {
     text-align: left;
+  }
+  caption {
+    padding-bottom: 10px;
   }
   th,
   td {
-    padding: 10px 6px;
+    padding: 10px 4px;
     border-bottom: 1px solid var(--corp-line);
   }
-  th:last-child,
-  td:last-child {
-    white-space: nowrap;
-    text-align: center;
+  tfoot {
+    color: #006958;
+  }
+  .revisions {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  }
+  .revisions dt {
+    font-weight: 650;
+  }
+  .revisions dd {
+    margin-top: 10px;
+  }
+  del {
+    color: #874239;
+  }
+  ins {
+    color: #075748;
+    text-underline-offset: 4px;
+  }
+  .scene[data-scene='mobile'] {
+    width: min(100%, 370px);
+    margin-inline: auto;
+  }
+  .booking li {
+    padding: 10px;
+    gap: 4px;
+    background: white;
+  }
+  .booking .selected {
+    background: #f2edff;
+    color: #6045ac;
+  }
+  .booking p {
+    margin-block: 12px 6px;
   }
 </style>

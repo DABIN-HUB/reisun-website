@@ -13,18 +13,18 @@ const metadata = {
   title: '联系合作与开发需求准备',
   description: '通过微信或邮箱联系 小斌opc，交流软件开发需求与技术方案。了解沟通前可准备的资料，可复制项目需求提纲。',
 };
-const preparation = ['谁在使用？现在的流程是……', '最想解决的问题是……', '希望在……之前交付，验收标准是……'];
+const preparation = ['使用岗位和现有流程：……', '遇到的问题、复现步骤和预期结果：……', '希望交付的时间和验收标准：……'];
 ---
 
 <Layout metadata={metadata}>
   <Frame>
     <header class="corp-width corp-intro">
-      <h1>联系开发者</h1><p>我是{brand.name}。软件开发和设备接入的需求可以直接发给我。</p>
+      <h1>联系开发者</h1><p>我是{brand.name}。先告诉我你在用什么系统，哪一步遇到了问题。</p>
     </header>
     <div class="corp-width contact-layout">
       <div class="contact-primary">
         <section id="channels-heading" aria-labelledby="contact-heading">
-          <h2 id="contact-heading">{channelsReady ? '开发咨询' : '暂无公开联系渠道'}</h2>
+          <h2 id="contact-heading">{channelsReady ? '联系方式' : '暂无公开联系渠道'}</h2>
           <p id="contact-field-note">{brand.contact.notice}</p>
           <reisun-copy-contact id="request-contact">
             <dl class="corp-rows">
@@ -49,8 +49,9 @@ const preparation = ['谁在使用？现在的流程是……', '最想解决的
                       <dt>邮箱</dt>
                       <dd>
                         <>
-                          <a class="corp-link" data-copy-source href={`mailto:${email}`}>
-                            {email}
+                          <a class="corp-link" data-copy-source href={`mailto:${encodeURIComponent(email)}`}>
+                            {email.split('@')[0]}
+                            <wbr />@{email.split('@')[1]}
                           </a>
                           <button
                             type="button"

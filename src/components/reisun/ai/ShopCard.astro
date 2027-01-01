@@ -9,9 +9,13 @@ interface Props {
   platform: string;
   period: string;
   aliases: readonly string[];
+  familyAnchor?: string;
   category: string;
 }
 const { item, eager, platform, period, aliases, category } = Astro.props;
+const detailHref = item.detailHref.startsWith('/ai/products#')
+  ? item.detailHref
+  : `${productHref(item)}?sku=${item.id}`;
 const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '美国' ? '美区' : '';
 ---
 
@@ -21,7 +25,8 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
   data-shop-card
   data-v4-sale
   data-sale-id={item.id}
-  data-query={`${item.title} ${item.tier} ${item.region} ${regionAlias} ${period} ${item.points ?? ''} ${item.delivery} ${item.condition}`}
+  data-model-id={item.modelId}
+  data-query={`${item.title} ${item.tier} ${item.modelId} ${item.region} ${regionAlias} ${period} ${item.points ?? ''} ${item.delivery} ${item.condition}`}
   data-tier={item.tier}
   data-region={item.region}
   data-platform={platform}
@@ -32,19 +37,18 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
   data-category={category}
   data-price={item.priceMinor}
 >
+  {Astro.props.familyAnchor && <span id={Astro.props.familyAnchor} class="alias" aria-hidden="true" />}
   {aliases.map((id) => <span id={`item-${id}`} class="alias" aria-hidden="true" />)}
   <div class="card-title">
     <a
-      href={productHref(item)}
+      href={detailHref}
       aria-label={`查看 ${item.title}`}
       data-astro-prefetch="hover"
       data-stellar-event="product_detail_click"><ShopSaleArt tier={item.tier} size="compact" {eager} /></a
     >
     <div>
       <h3>
-        <a href={productHref(item)} data-astro-prefetch="hover" data-stellar-event="product_detail_click"
-          >{item.title}</a
-        >
+        <a href={detailHref} data-astro-prefetch="hover" data-stellar-event="product_detail_click">{item.title}</a>
       </h3>
       <p>{item.points === null ? period : `${item.points} 点`} · {item.region}</p>
       <p>{item.delivery}</p>
@@ -59,7 +63,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
         <a href={`/ai/products?tier=${item.tier}#catalog-filters`}>同档商品</a>
       ) : (
         <a
-          href={`${productHref(item)}?sku=${item.id}`}
+          href={detailHref}
           data-astro-prefetch="hover"
           data-stellar-event="product_detail_click"
           aria-label={`查看 ${item.title} ${item.region}的购买条件`}
@@ -101,6 +105,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
     gap: 0.55rem;
   }
   .card-title h3 {
+    overflow-wrap: anywhere;
     font-size: 1.04rem;
     font-weight: 760;
   }
@@ -167,7 +172,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
       text-align: right;
     }
     .card-price strong {
-      font-size: 1.25rem;
+      font-size: clamp(1rem, 5vw, 1.25rem);
     }
     .card-actions {
       grid-column: 2;
@@ -188,7 +193,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
       gap: 0;
     }
     .card-price {
-      z-index: 1;
+      white-space: nowrap;
     }
     .card-title {
       grid-template-columns: 40px minmax(0, 1fr);
@@ -201,7 +206,7 @@ const regionAlias = item.region === '菲律宾' ? '菲区' : item.region === '�
       margin-top: 4px;
     }
     .shop-card {
-      min-height: 136px;
+      min-height: 140px;
     }
   }
 </style>

@@ -1,5 +1,4 @@
-"""One REISUN sales writer. The browser has no mounts or publication authority."""
-import argparse
+"""Offline replay of retired V5.8 file invariants; every external boundary is disabled."""
 import contextlib
 import datetime as dt
 import hashlib
@@ -7,16 +6,12 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
-import sys
 import tempfile
 import time
-import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = ROOT / 'site'
-STATE = SITE / 'quotes'
-TEMPLATE = ROOT / 'src/data/catalog/storefront-sales.json'
+STATE = None
+TEMPLATE = ROOT / 'tests/fixtures/legacy/storefront-sales.json'
 ORIGIN = 'https://www.reisun.cn'
 SHOP = 'https://www.16688.com.cn/shop/S777854'
 DAY = 86400
@@ -149,18 +144,11 @@ def load(batch, now, fresh=True):
     return data
 
 
-def active():
-    link = os.readlink(SITE / 'current')
-    require(re.fullmatch('releases/[a-zA-Z0-9._-]+', link) and '..' not in link, 'current')
-    name = link.split('/')[1]
-    manifest = read(SITE / 'manifests' / (name + '.json'))
-    require(manifest['release'] == name and manifest['origin'] == ORIGIN, 'manifest')
-    path = SITE / link / 'ai/quotes.json'
-    index = None
-    if 'ai/quotes.json' in manifest['files']:
-        index = read(path)
-        require(index['code'] == manifest['commit'] and digest(path.read_bytes()) == manifest['files']['ai/quotes.json']['sha256'], 'index')
-    return name, manifest['commit'], index
+def disabled(*args, **kwargs):
+    raise AssertionError('No external operations in offline replay')
+
+
+active = acquire = command = public = disabled
 
 
 def select_batch(expected, scheduled, now):
@@ -182,62 +170,8 @@ def select_batch(expected, scheduled, now):
     return batch
 
 
-def verify(root, batch, code):
-    data = load(batch, time.time())
-    index = read(root / 'ai/quotes.json')
-    require(index['code'] == code and index['batch'] == batch and index['prices'] == prices(data)
-            and index['validUntil'] == data['validUntil'] and index['observedAt'] == data['observedAt'], 'wrong_batch')
-    if prices(data):
-        require({'/ai/products', '/ai/tools/choose', '/ai/tools/compare'} <= set(index['pages']), 'missing_views')
-    for route, sha in index['pages'].items():
-        require(re.fullmatch(r'/ai(?:/[a-z0-9-]+)*', route), 'route')
-        file = root / route[1:] / 'offers.json'
-        require(digest(file.read_bytes()) == sha and read(file)['batch'] == batch, 'view_digest')
-    require(instant(index['validUntil']) > time.time() + 30, 'expires_in_transit')
-
-
-def command(args, **kwargs):
-    return subprocess.check_output(args, cwd=ROOT, text=True, stderr=subprocess.DEVNULL, **kwargs).strip()
-
-
-def acquire(image, live):
-    require(re.fullmatch('sha256:[0-9a-f]{64}', image), 'reader')
-    cmd = ['sudo', '-n', 'docker', 'run', '--rm', '--init', '--pull=never', '--read-only', '--cap-drop=ALL',
-           '--security-opt=no-new-privileges', '--user', '1000:1000', '--memory=768m', '--cpus=1', '--pids-limit=160',
-           '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m', '--shm-size=128m', '-e', 'HOME=/tmp', '-i', image]
-    try:
-        res = subprocess.run(cmd, input=encode(live), cwd=ROOT, capture_output=True, timeout=110)
-    except subprocess.TimeoutExpired:
-        return {'status': 'network'}
-    require(len(res.stdout) < 250000 and res.returncode in (0, 2), 'reader_failure')
-    result = json.loads(res.stdout)
-    require((res.returncode == 0) == bool(result.get('candidate')), 'reader_status')
-    return result
-
-
-class Direct(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-def public(index, include_directory=True):
-    for suffix in ('', '?batch=' + index['batch']):
-        paths = [('/ai/quotes.json', None)]
-        if include_directory and index['prices']:
-            paths.append(('/ai/products/offers.json', index['pages']['/ai/products']))
-        for path, expected in paths:
-            # Identify our own public readback just like scripts/check_urls.py.
-            req = urllib.request.Request(ORIGIN + path + suffix, headers={
-                'User-Agent': 'REISUN-URL-Review/1.0', 'Accept-Encoding': 'identity',
-            })
-            with urllib.request.build_opener(Direct()).open(req, timeout=12) as response:
-                body = response.read(1024 * 1024)
-                require(response.status == 200 and (digest(body) == expected if expected else json.loads(body) == index), 'public_stale')
-
-
 def publish(code, base, batch):
-    env = dict(os.environ, EXPECTED_COMMIT=code, QUOTE_BASE=base, EXPECTED_BATCH=batch, GIT_OPTIONAL_LOCKS='0')
-    subprocess.run(['bash', str(ROOT / 'deploy-reisun.sh'), 'quotes'], cwd=ROOT, env=env, check=True)
+    command('publish', code, base, batch)
     name, actual, index = active()
     require(name != base and actual == code and index and index['batch'] == batch, 'not_activated')
     return name, index
@@ -282,7 +216,7 @@ def cycle(action, code, image, state):
             state['effectiveAt'] = stamp(time.time())
     if auto:
         if state.get('release') != base and reason == 'unchanged':
-            state['effectiveAt'] = stamp((SITE / 'current').lstat().st_mtime)
+            state['effectiveAt'] = stamp(time.time())
         state.update(phase='readback', release=base, batch=index['batch'], validUntil=index['validUntil'],
                      sellable=len(index['prices']), remaining=int(instant(index['validUntil']) - time.time()))
         public(index)
@@ -335,54 +269,3 @@ def watch(state, monitor):
     else:
         report['monitor'] = read(STATE / 'monitor.json') if (STATE / 'monitor.json').exists() else None
     return report
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['prepare', 'dry-run', 'run', 'watch', 'status', 'select', 'verify'])
-    parser.add_argument('--scheduled', action='store_true')
-    parser.add_argument('--release')
-    args = parser.parse_args()
-    os.umask(0o077)
-    require(not STATE.is_symlink() and STATE.resolve() == STATE, 'path')
-    code = os.environ.get('EXPECTED_COMMIT', '')
-    batch = os.environ.get('EXPECTED_BATCH', '')
-    if args.action == 'select':
-        print(select_batch(batch, args.scheduled, time.time()))
-        return
-    if args.action == 'verify':
-        require(re.fullmatch('[a-zA-Z0-9_-]+', args.release), 'release')
-        verify(SITE / 'releases' / args.release, batch, code)
-        return
-    if args.action != 'status':
-        STATE.mkdir(mode=0o700, exist_ok=True)
-    path = STATE / 'health.json'
-    if args.action in ('watch', 'status'):
-        report = watch(read(path) if path.exists() else {}, args.action == 'watch')
-        print(json.dumps(report, sort_keys=True))
-        return
-    with exclusive(STATE / 'cycle.lock'):
-        auto = args.action == 'run'
-        state = read(path) if auto and path.exists() else {}
-        state.update(attempt=stamp(time.time()), phase='reader', reason=None)
-        if auto:
-            save(path, state)
-        try:
-            cycle(args.action, code, os.environ['QUOTE_IMAGE'], state)
-            state.update(failures=0, failure=None, phase='idle')
-        except Exception as ex:
-            state.update(failures=state.get('failures', 0) + 1,
-                         failure=str(ex) if isinstance(ex, Refused) else type(ex).__name__)
-            raise
-        finally:
-            if auto:
-                save(path, state)
-            print(json.dumps(state, sort_keys=True))
-
-
-if __name__ == '__main__':
-    try:
-        main()
-    except Exception as failure:
-        print(str(failure) if isinstance(failure, Refused) else type(failure).__name__, file=sys.stderr)
-        sys.exit(1)

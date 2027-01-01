@@ -1,16 +1,11 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import ShopPriceTable from './ShopPriceTable.astro';
 import { saleCatalog, topicSales, type SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
   items?: readonly SaleItem[];
 }
-const {
-  items = saleCatalog(new Date(BUILD_AT), {
-    preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-  }),
-} = Astro.props;
+const { items = saleCatalog() } = Astro.props;
 const regions = [...topicSales('chatgpt-plus-ph', items), ...topicSales('chatgpt-plus-us', items)].filter(
   ({ months }) => months === 1
 );
@@ -18,8 +13,11 @@ const regions = [...topicSales('chatgpt-plus-ph', items), ...topicSales('chatgpt
 
 <section class="region-comparison" aria-labelledby="plus-region-comparison">
   <h2 id="plus-region-comparison">菲律宾区和美国区的 Plus 月卡</h2>
-  <p>先看账号地区、账期和交付。iOS 与个人账号充值是不同渠道，不能只按差价决定。优惠资格和续费不能拿来替代普通开通。</p>
-  <ShopPriceTable items={regions} caption="在售 Plus 一个月规格" />
+  <p>
+    先看账号地区、账期和交付。iOS
+    与个人账号充值是不同渠道，型号起价不代表地区专属报价。优惠资格和续费不能拿来替代普通开通。
+  </p>
+  <ShopPriceTable items={regions} caption="Plus 月卡适用条件" />
 </section>
 
 <style>

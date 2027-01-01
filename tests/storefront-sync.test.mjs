@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCard, reconcile } from '../scripts/storefront-sync.mjs';
+import { parseCard, reconcile } from './fixtures/legacy/storefront-sync.mjs';
 import { SHOP_URL } from '../src/utils/catalog/links.ts';
 const old = {
   source: SHOP_URL,

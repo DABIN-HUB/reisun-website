@@ -20,7 +20,16 @@ draft: false
 
 ## 先在同一个时刻抄三列数
 
-等同一支探头的面板读数稳定，再对照两条链路。Modbus 给的是原始整数，下面的 OPC UA 节点已经换算成了摄氏度。
+先把两条链路的配置对齐。以下是同一支探头的模拟点表，地址和类型只适用于这个例子。
+
+| 核对项     | Modbus TCP        | OPC UA                       |
+| ---------- | ----------------- | ---------------------------- |
+| 地址       | HR 0032，偏移 31  | `ns=2;s=Spindle.Temperature` |
+| 类型       | Int16，有符号整数 | Float，浮点数                |
+| 读到的值   | 265               | 26.5 °C                      |
+| 转成摄氏度 | 乘 0.1            | 已换算，直接使用             |
+
+等面板稳定，再同时抄下面三列。若节点值和面板都为 26.5，进入看板的值才变成 2.65，就沿节点之后的转换配置找第二次乘法。
 
 | 面板 °C | HR 0032 原始整数 × 0.1 | OPC UA 节点值 °C |
 | ------- | ---------------------- | ---------------- |
@@ -47,6 +56,12 @@ modbus:
   type: int16
   scale: 0.1
   unit: degC
+opcua:
+  namespaceUri: urn:demo:machine
+  identifier: 's=Spindle.Temperature'
+  type: Float
+  scale: 1
+  unit: degC
 ```
 
 </figure>
@@ -57,7 +72,7 @@ modbus:
 
 ## 节点已经给了工程值
 
-示例节点返回 Float 26.5，单位为 °C。这里把倍率设成 1，保留原来的 StatusCode、SourceTimestamp 和 ServerTimestamp。节点配置里保存命名空间 URI 和标识符，重新建立会话时再解析当前索引，避免换服务器后仍把 ns=2 当成同一个命名空间。
+示例中 `ns=2` 是当前会话里 `urn:demo:machine` 的命名空间索引，`s=` 后是字符串标识符。节点返回 Float 26.5，单位为 °C。这里把倍率设成 1，保留原来的 StatusCode、SourceTimestamp 和 ServerTimestamp。节点配置里保存命名空间 URI 和标识符，重新建立会话时再解析当前索引，避免换服务器后仍把 ns=2 当成同一个命名空间。
 
 如果返回 Bad，即使值字段还带着 26.5，我也不会让它刷新有效温度。Uncertain 是否允许展示要按用途约定，至少让使用者看见质量标记。联调使用只读账户，证书信任关系由双方确认。
 
@@ -73,9 +88,9 @@ modbus:
 
 ## 留一行能复算的点表
 
-加工中心的另一组模拟读数是 780 × 0.1 = 78 °C。把地址、原始字节、倍率和仪表值一起交给下一位联调人员，他就能独立复算这一步。
+在[加工中心点位演示](/cases/industrial-iot-monitoring)里展开点位详情，原始值为 780。按[设备采集服务](/services#industrial-iot)里的同一套地址规则，取偏移 31 的整数，只换算一次，结果应为 78 °C。
 
-**相关资源**　[加工中心点位演示](/cases/industrial-iot-monitoring) · [工业接入方案](/solutions/industrial) · [设备采集服务](/services#industrial-iot) · [联系作者](/contact)
+若还要核对断线后的数据，见[工业接入方案](/solutions/industrial)。复算不一致时，可带上脱敏的原始字节和仪表读数[联系作者](/contact)。
 
 ## 官方参考
 

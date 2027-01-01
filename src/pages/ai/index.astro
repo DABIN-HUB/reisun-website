@@ -1,5 +1,4 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import { Icon } from 'astro-icon/components';
 import AiLayout from '~/layouts/AiLayout.astro';
 import ShopTierShowcase from '~/components/reisun/ai/ShopTierShowcase.astro';
@@ -12,13 +11,9 @@ import { stellarBrand } from '~/data/stellar-brand';
 import { saleCatalog } from '~/utils/catalog/sales';
 import { featuredItems } from '~/utils/catalog/shop-view';
 
-const items = saleCatalog(new Date(BUILD_AT), {
-  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-});
-const tiers = new Set(items.map(({ tier }) => tier));
+const items = saleCatalog();
 const choices = [
   {
-    tiers: ['go'],
     text: 'ChatGPT Go',
     note: '问答与文档',
     href: '/ai/chatgpt-go',
@@ -26,7 +21,6 @@ const choices = [
     tone: 'green',
   },
   {
-    tiers: ['codex'],
     text: 'Codex 点数',
     note: '按点数加购',
     href: '/ai/codex-credits',
@@ -34,28 +28,21 @@ const choices = [
     tone: 'blue',
   },
   {
-    tiers: ['gemini-pro', 'gemini-ultra'],
     text: 'Gemini',
-    note:
-      !items.length || (tiers.has('gemini-pro') && tiers.has('gemini-ultra'))
-        ? 'Google AI Pro 与 Ultra 订阅'
-        : tiers.has('gemini-pro')
-          ? 'Google AI Pro 订阅'
-          : 'Google AI Ultra 订阅',
-    href: !items.length || tiers.has('gemini-pro') ? '/ai/gemini-pro' : '/ai/gemini-ultra',
+    note: 'Google AI Pro 与 Ultra 订阅',
+    href: '/ai/gemini-pro',
     icon: 'tabler:sparkles',
     tone: 'purple',
     id: 'gemini-subscription',
   },
   {
-    tiers: ['gro-plus', 'gro-premium'],
     text: 'Gro 系列',
     note: '两档月卡',
     href: '/ai/products?platform=%E5%85%B6%E4%BB%96%E5%B9%B3%E5%8F%B0#catalog-filters',
     icon: 'tabler:bolt',
     tone: 'amber',
   },
-].filter((choice) => !items.length || choice.tiers.some((tier) => tiers.has(tier as (typeof items)[number]['tier'])));
+];
 const support = [
   {
     title: '订单帮助',
@@ -85,7 +72,7 @@ const schema = {
 
 <AiLayout
   title="AI 会员充值、商品价格与订阅选择"
-  description="查看 ChatGPT、Codex 与 Gemini 的可选订阅和价格。按地区及账号资格选套餐，已付款可直接查看订单帮助。"
+  description="查看 ChatGPT、Codex 与 Gemini 的订阅规格和参考起价。按地区及账号资格选套餐，已付款可直接查看订单帮助。"
   index
 >
   <StructuredData slot="head" schema={schema} />
@@ -96,7 +83,7 @@ const schema = {
           <h1 id="showcase-heading">AI 会员<span>订阅</span></h1>
           <p>ChatGPT、Gemini 会员与 Codex 点数</p>
           <div class="hero-actions">
-            <a class="hero-primary" href="#shop-products">{items.length ? '选购套餐' : '按用途选套餐'}</a>
+            <a class="hero-primary" href="#shop-products">选购套餐</a>
             <a class="text-link" href="/ai/tools/compare">套餐对比</a>
           </div>
         </div>
@@ -121,35 +108,29 @@ const schema = {
       </div>
       <ShopTierShowcase {items} />
     </section>
-    {
-      choices.length > 0 && (
-        <section
-          data-live-sales={items.length ? true : undefined}
-          class="shop-width choices"
-          aria-labelledby="store-choices"
-        >
-          <h2 id="store-choices">更多选择</h2>
-          <ul>
-            {choices.map(({ text, note, href, icon, tone, id }) => (
-              <li {id}>
-                <a {href} data-astro-prefetch="hover">
-                  <span class:list={['choice-icon', tone]}>
-                    <Icon name={icon} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <strong>{text}</strong>
-                    <small>{note}</small>
-                  </span>
-                  <span class="list-arrow" aria-hidden="true">
-                    ›
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <section class="shop-width choices" aria-labelledby="store-choices">
+      <h2 id="store-choices">更多选择</h2>
+      <ul>
+        {
+          choices.map(({ text, note, href, icon, tone, id }) => (
+            <li {id}>
+              <a {href} data-astro-prefetch="hover">
+                <span class:list={['choice-icon', tone]}>
+                  <Icon name={icon} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>{text}</strong>
+                  <small>{note}</small>
+                </span>
+                <span class="list-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
     <aside class="shop-width store-support" aria-label="订单与选购帮助">
       <div class="support-strip">
         {
@@ -169,13 +150,6 @@ const schema = {
       <div class="store-footnotes">
         <a class="text-link" href="/ai/tools/choose">帮我选套餐</a>
         <a class="text-link" href="/ai/about#sales-responsibility">交易与售后说明</a>
-        {
-          !choices.some(({ id }) => id === 'gemini-subscription') && (
-            <a class="text-link" id="gemini-subscription" href="/ai/gemini-pro">
-              Gemini 订阅指南
-            </a>
-          )
-        }
         <ShopLegacyLinks items={featuredItems} />
       </div>
     </aside>

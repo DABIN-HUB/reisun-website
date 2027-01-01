@@ -27,7 +27,8 @@ const points =
   latest && min !== null && max !== null && (
     <details class="stellar-history">
       <summary>
-        {item.displayName} · {priceText(latest.priceMinor)} · {all.length} 笔观测
+        {item.displayName} · <time datetime={latest.observedAt}>{shanghai(latest.observedAt)}</time> 历史标价{' '}
+        {priceText(latest.priceMinor)} · {all.length} 笔记录
       </summary>
       <p>
         历史参考最低 {priceText(min)}，最高 {priceText(max)}；近 7 日 {recent7.length} 笔，近 30 日 {recent30.length}{' '}
@@ -50,7 +51,7 @@ const points =
           </li>
         ))}
       </ul>
-      {all.length === 1 && <p>仅一笔核对结果，没有变化趋势。</p>}
+      {all.length === 1 && <p>仅一条历史记录，无法判断涨跌。</p>}
     </details>
   )
 }

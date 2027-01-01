@@ -13,7 +13,7 @@ const views = {
   industrial: {
     title: '产线监控工作台',
     component: LineDemo,
-    note: '只读示例，不连接设备。停机时仍能采样，断线后只保留最后一次有效读数。',
+    note: '拖动曲线上的标线或用左右方向键逐次查值，也可展开采样记录。演示不连接设备。',
   },
   enterprise: {
     title: '采购收货与库存',
@@ -36,7 +36,7 @@ const { title, component: View, note } = views[variant];
 
 <section id="demo" data-demo={variant} aria-labelledby="preview-title">
   <header class="corp-spread">
-    <h2 id="preview-title">{title}</h2><p>{variant === 'mobile' ? '站内演示，使用模拟数据' : caseDemoNotice}</p>
+    <h2 id="preview-title">{title}</h2><p>{caseDemoNotice}</p>
   </header>
   <div class="workspace"><View /></div>
   <p class="demo-note">{note}</p>
@@ -78,11 +78,7 @@ const { title, component: View, note } = views[variant];
   }
   #demo[data-demo='mobile'] {
     --corp-blue: #6045ac;
-    padding: 18px 0 0;
-    border: 0;
-    border-top: 1px solid var(--corp-line);
-    border-radius: 0;
-    box-shadow: none;
+    padding-bottom: 0;
   }
   [data-demo='mobile'] .workspace {
     background: none;
@@ -111,11 +107,8 @@ const { title, component: View, note } = views[variant];
     }
   }
   #demo {
-    padding: clamp(14px, 3vw, 36px);
-    background: white;
-    box-shadow: 0 6px 24px #15284708;
-    border: 1px solid var(--corp-line);
-    border-radius: 14px;
+    padding-block: 18px;
+    border-top: 1px solid var(--corp-line);
     font-variant-numeric: tabular-nums;
   }
   header {

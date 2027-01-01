@@ -1,5 +1,5 @@
 ---
-import { AI_INDEX_ROUTES, BUILD_AT } from 'virtual:stellar-build';
+import { AI_INDEX_ROUTES } from 'virtual:stellar-build';
 import FormerSales from '~/components/reisun/ai/FormerSales.astro';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
@@ -12,7 +12,7 @@ import ShopLegacyLinks from '~/components/reisun/ai/ShopLegacyLinks.astro';
 import ShopTopicLinks from '~/components/reisun/ai/ShopTopicLinks.astro';
 import MonthlyPriceOverview from '~/components/reisun/ai/MonthlyPriceOverview.astro';
 import { landingItems, landings, providerCheckedOn, providerSources } from '~/utils/catalog/shop-landings';
-import { lowestSale, saleCatalog, topicSales } from '~/utils/catalog/sales';
+import { saleCatalog, topicSales } from '~/utils/catalog/sales';
 
 export function getStaticPaths() {
   return landings.map((page) => ({ params: { topic: page.slug }, props: { page } }));
@@ -22,19 +22,11 @@ const isPlus = page.slug === 'chatgpt-plus';
 const isRenewal = page.slug === 'chatgpt-plus-renew';
 const isMonthly = page.slug === 'chatgpt-price';
 const isCodex = page.slug === 'codex-credits';
-const at = new Date(BUILD_AT);
-const inScope = (slug: string, rows: ReturnType<typeof saleCatalog>) =>
-  topicSales(slug, rows).filter((item) => !isMonthly || item.months === 1);
-const items = inScope(
-  page.slug,
-  saleCatalog(at, {
-    preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-  })
-);
+const items = topicSales(page.slug, saleCatalog()).filter((item) => !isMonthly || item.months === 1);
 if (isCodex) items.sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
-const leadItems = items.filter(({ months, eligibility }) => months === 1 && eligibility === 'standard');
-const best = lowestSale(leadItems) ?? items[0];
-const compareRegions = items.length > 0 && !isMonthly && !isCodex && new Set(items.map((item) => item.tier)).size === 1;
+const initial = items.find(({ eligibility }) => eligibility === 'standard') ?? items[0];
+const compareRegions =
+  items.length > 0 && !isMonthly && !isCodex && new Set(items.map((item) => item.modelId)).size === 1;
 const formerItems = landingItems(page);
 const archiveItems = formerItems.filter(({ id }) => !items.some((item) => item.legacyIds.includes(id)));
 const source = providerSources[page.source];
@@ -55,44 +47,23 @@ const intro: Record<string, string> = {
 const response: Record<string, string> = {
   'chatgpt-plus-us': '先从上一笔收据找原付款方和下一账单日期。只有目标渠道明确支持延续现有订阅，才能把它当续费。',
   'chatgpt-plus-renew': '续订是否享受优惠看当前账户和付款页列出的条款。上一个账期的优惠不会自动证明下一期有资格。',
-  'chatgpt-price': '只对同周期、同资格的规格比较总价；最终付款前再确认账号条件及店铺结算金额。',
   'codex-credits': '不能。先确认你的客户端按 ChatGPT 账号还是 API 项目计费，两个余额不能互抵。',
   'gemini-pro': '不能仅凭下单页面判断不同渠道的权益相同；先对齐账号地区、会员期限和售后主体。',
   'gemini-ultra':
     'Ultra 与 Pro 的 Gemini 用量及存储规格不同。若常规文档与分析已够用，先看 Pro；升档前按当地方案比较实际权限与结算价。',
 };
-const question =
-  page.slug === 'gemini-pro' ? '不同渠道的权益相同吗？' : isMonthly ? '不同地区的月卡可以直接比价吗？' : page.question;
-const title = page.slug === 'gemini-ultra' ? 'Gemini Ultra 订阅价格、购买条件与套餐区别' : page.title;
-const description =
-  page.slug === 'gemini-ultra'
-    ? '比较可选的 Gemini Ultra 规格与购买条件，了解 Google AI Pro、用量和家庭共享的区别。'
-    : isRenewal
-      ? '查看 ChatGPT Plus 的账单渠道、到期日、优惠资格及续费条件。'
-      : page.description;
-const notes = page.notes.map((note, index) => {
-  if (isCodex && index === 1) return '250 点和 500 点是不同规格，不能把两种点数包的总价当作同一规格的最低价。';
-  if (page.slug === 'chatgpt-pro-500' && index === 1)
-    return '部分渠道的地区名称指付款途径，不等同于所有地区账号均可开通。按该商品列出的资格购买。';
-  if (page.slug === 'gemini-ultra' && index === 1)
-    return '若不需要 Ultra 的用量或存储规格，先比较 Pro；不为未列入可选规格的商品支付占位款。';
-  if (isMonthly && index === 0)
-    return '一个地区的价格不能用于推断其他地区，也不要把官方美元标价和第三方人民币结算价直接排序。';
-  return note;
-});
+const { question, title, description, notes } = page;
 const url = new URL(Astro.url.pathname, Astro.site);
-const schemaItems = inScope(page.slug, saleCatalog(at));
-if (isCodex) schemaItems.sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   url: url.href,
   name: title,
   description,
-  ...(schemaItems.length && {
+  ...(items.length && {
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: schemaItems.map((item, i) => ({
+      itemListElement: items.map((item, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: item.points === null ? `${item.title} ${item.region}` : `${item.title} ${item.points} 点`,
@@ -110,7 +81,7 @@ const schema = {
     <ShopTopicHero
       title={page.nav}
       description={intro[page.slug] ?? page.audience}
-      item={best}
+      item={initial}
       options={items}
       tier={isMonthly ? undefined : page.tiers[0]}
     />
@@ -136,11 +107,11 @@ const schema = {
         items.length ? (
           <details class:list={['specification', { expanded: !compareRegions }]} open={!compareRegions}>
             <summary hidden={!compareRegions}>
-              {items.length > 1 ? '对比各地区价格与购买条件' : '查看完整规格与购买条件'}
+              {items.length > 1 ? '对比各地区开通条件' : '查看完整规格与购买条件'}
             </summary>
             <ShopPriceTable
               {items}
-              caption={isCodex ? '点数总价（非月费）' : `${page.nav} · 人民币`}
+              caption={isCodex ? '整包起价（非月费）' : `${page.nav} · 人民币`}
               landing
               credits={isCodex}
               legacyAnchors={formerItems.map(({ id }) => id)}
@@ -201,7 +172,7 @@ const schema = {
           )
         }
         <p>
-          店铺标价取自公开商品页。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
+          本站按型号和点数整理人民币参考起价。<a href={source.url} rel="noreferrer">{source.label}</a> 用于核对订阅规则（<time
             datetime={providerCheckedOn}>{providerCheckedOn}</time
           > 查阅），不作为店铺报价。
         </p>

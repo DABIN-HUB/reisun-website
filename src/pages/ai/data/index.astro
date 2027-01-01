@@ -9,9 +9,11 @@ import { datasetSchema, publicCatalog, publicDataPaths, publicDataVersion } from
 import { shanghai } from '~/utils/catalog/prices';
 
 const title = '商品数据中心｜公开商品数据接口';
-const description = '下载星核AI商城的历史商品目录与人民币标价记录，查看数据来源、日期与接口字段含义。';
+const description = '下载历史商品目录与标价 JSON，按商品 ID 关联记录，查看人民币分、时间戳和历史查询示例。';
 const schema = datasetSchema('/ai/data', title, description, [publicDataPaths.catalog, publicDataPaths.prices]);
-const observations = publicCatalog(new Date(BUILD_AT)).items.map(({ verifiedAt }) => verifiedAt);
+const { items } = publicCatalog(new Date(BUILD_AT));
+const example = items.at(0);
+const observations = items.map(({ verifiedAt }) => verifiedAt);
 const latest = observations.reduce<string | undefined>(
   (result, at) => (!result || Date.parse(at) > Date.parse(result) ? at : result),
   undefined
@@ -19,13 +21,13 @@ const latest = observations.reduce<string | undefined>(
 const datasets = [
   {
     title: '商品目录',
-    description: '按商品标识查询记录时的规格、地区、库存状态和交付方式。',
+    description: '每件商品一条，包含当时的规格、地区、交付方式、库存状态和标价。',
     path: publicDataPaths.catalog,
     action: '商品目录 JSON',
   },
   {
     title: '当时标价',
-    description: '与商品目录是同一份记录，保留原价格接口地址，金额以人民币分计。',
+    description: '兼容旧链接，内容与商品目录相同。两份文件任选其一，不要合并计数。',
     path: publicDataPaths.prices,
     action: '标价记录 JSON',
   },
@@ -45,7 +47,7 @@ const datasets = [
       <AiBreadcrumb items={[{ text: '公开数据' }]} />
       <h1>商品数据中心</h1>
       <p class="v4-lead">
-        这里的公开接口提供历史档案，不随商城在售列表更新。当时标价不是成交价，也不代表当前报价或库存。
+        下载历史数据，按商品标识关联规格和标价。记录只反映当时的情况，不是成交价，也不用于计算商城的固定起价。
       </p>
       <p class="v4-muted">
         格式 v{publicDataVersion}{
@@ -57,9 +59,13 @@ const datasets = [
           )
         }
       </p>
-      <div class="v4-actions"><ShopLink /><a href="/ai/about#pricing-origin">核价方法与纠错</a></div>
+      <nav class="v4-actions" aria-label="按用途查询">
+        <a class="v4-action" href="#downloads">下载 JSON</a>
+        <a href="/ai/archive">按规格查商品档案</a>
+        <a href="/ai/price-history">按日期查历史标价</a>
+      </nav>
     </header>
-    <section>
+    <section id="downloads">
       <h2>数据集与下载</h2>
       <ul class="dataset-list" role="list">
         {
@@ -73,7 +79,7 @@ const datasets = [
                     <code>{path}</code>
                   </>
                 </div>
-                <a class="v4-action secondary" href={path} data-astro-reload>
+                <a class="v4-action secondary" href={path} download data-astro-reload>
                   {action}
                 </a>
               </>
@@ -88,25 +94,63 @@ const datasets = [
       </div>
     </section>
     <section class="v4-section v4-body">
+      <h2>按商品标识关联两份数据</h2>
+      <p>
+        在商品目录的 <code>items</code> 中找到所需规格，复制 <code>id</code>。在历史标价文件里查找相同的 <code>id</code
+        >，再读取 <code>observations</code> 数组。不要按套餐名称合并不同地区或交付方式的记录。
+      </p>
+      {
+        example && (
+          <aside class="v4-note example">
+            <strong>
+              目录示例：<code>{example.id}</code>
+            </strong>
+            <p>
+              {example.productName}，记录于 <time datetime={example.verifiedAt}>{shanghai(example.verifiedAt)}</time>
+              （北京时间）。<code>price</code> 为 {example.price} 分，换算为人民币 {(example.price / 100).toFixed(2)}{' '}
+              元。
+            </p>
+            <div class="v4-actions">
+              <a href={`/ai/archive#record-${example.id}`}>核对这件商品的条件</a>
+              <a href={`/ai/price-history#record-${example.id}`}>查看历次标价</a>
+            </div>
+          </aside>
+        )
+      }
       <h2>常用字段</h2>
       <div class="v4-scroller" role="region" tabindex="0" aria-label="数据字段说明">
         <table class="v4-table">
           <thead><tr><th scope="col">字段</th><th scope="col">含义</th></tr></thead>
           <tbody>
             <tr><th scope="row"><code>id</code></th><td>商品稳定标识，用于目录与历史关联。</td></tr>
-            <tr><th scope="row"><code>price</code></th><td>金额用整数最小货币单位表示，CNY 以分计。</td></tr>
-            <tr><th scope="row"><code>verifiedAt</code></th><td>记录标价的时间，不是下载或成交时间。</td></tr>
-            <tr><th scope="row"><code>recordType</code></th><td>HISTORICAL 表示历史记录，不能用作在售依据。</td></tr>
-            <tr><th scope="row"><code>priceValidUntil</code></th><td>已知的报价有效期；为空代表未知。</td></tr>
+            <tr><th scope="row"><code>price</code></th><td>人民币（CNY）整数分，除以 100 得到元。</td></tr>
+            <tr
+              ><th scope="row"><code>verifiedAt</code></th><td
+                >ISO 8601 记录时间，Z 表示 UTC；网页按北京时间（UTC+8）显示和筛选日期。</td
+              ></tr
+            >
+            <tr><th scope="row"><code>recordType</code></th><td>HISTORICAL 表示历史记录，不能据此判断能否购买。</td></tr
+            >
+            <tr
+              ><th scope="row"><code>observations</code></th><td>历史文件中的时间与标价明细。没有记录的日期不补零。</td
+              ></tr
+            >
             <tr><th scope="row"><code>stockStatus</code></th><td>记录时的库存状态；未知库存不是有货。</td></tr>
           </tbody>
         </table>
       </div>
+      <div class="v4-actions"><a href="/ai/about#pricing-origin">了解型号参考起价与纠错方式</a><ShopLink /></div>
     </section>
   </AncillaryFrame>
 </AiLayout>
 
 <style>
+  .example {
+    margin-block: 1rem 2rem;
+  }
+  .example .v4-actions {
+    margin-bottom: 0;
+  }
   .dataset-list {
     padding: 0;
     margin-top: 16px;

@@ -53,10 +53,15 @@ const notes = [
       <div>
         <p class="byline">关于 REISUN</p>
         <h1 id="brand-heading">你好，我是{brand.name}。</h1>
-        <p>我做 Java 后端开发，平时写得最多的是设备采集程序和企业管理系统，也接手已有项目的维护和接口改造。</p>
         <p>
-          在这里，我把开发中常遇到的问题做成了<a class="corp-link" href="/cases">交互演示</a
-          >。你可以切换工位、翻看收货流水，或者看看一份合同改了几次。
+          我做 Java
+          后端、企业管理页面和系统接口，也维护已有项目。接手旧系统前，需要确认源码授权，并能在独立环境里复现问题。
+        </p>
+        <p>
+          设备接入默认只读，不改 PLC 控制逻辑。能读哪些点位、断线后能补回多少数据，要拿样机和点表联调。站内的<a
+            class="corp-link"
+            href="/cases">交互演示</a
+          >不代表现场验收结果。
         </p>
       </div>
       <aside aria-labelledby="technology-heading">
@@ -119,7 +124,7 @@ const notes = [
       >
     </div>
     <section class="corp-width corp-chapter" aria-labelledby="method-heading">
-      <h2 id="method-heading">怎么一起做项目</h2>
+      <h2 id="method-heading">从样单到交接</h2>
       <div>
         <p>
           需求还没写完也可以聊。比如你想改仓库收货的流程，发一张隐去公司名和金额的入库单，圈出每次都得手填的几项就行。
@@ -127,12 +132,14 @@ const notes = [
         <p>
           我会先问清楚这张单从哪里来、谁来填、填错了怎么改。我们用一张样单把原型走通，再定第一版的范围。后面分段演示，交接时一起核对代码、接口和部署说明。
         </p>
-        <p class="corp-note" id="principles-heading">签约前，双方先确认签约主体、交付清单、验收方式和维护范围。</p>
+        <p class="corp-note" id="principles-heading">
+          签约前明确签约主体、交付清单和验收方式。生产变更、第三方接口授权和上线后的值守需另行约定。
+        </p>
         {legalName && <p>签约主体为{legalName}</p>}{location && <p>所在地为{location}</p>}
         <p>想了解 AI 会员或查询订单，请到<a class="corp-link" href="/ai">星核 AI 商城</a>。</p>
       </div>
     </section>
-    <Cooperate title="有项目想聊聊？" description="微信或邮件都可以。发截图之前，记得遮住账号和客户资料。" />
+    <Cooperate title="讨论开发范围" description="请注明要改的系统、使用岗位和验收人。" />
   </Frame>
 </Layout>
 <style>

@@ -1,7 +1,7 @@
 ---
 import ShopPurchase from './ShopPurchase.astro';
-import { shanghai } from '~/utils/catalog/prices';
-import { productHref, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import ShopPriceNotice from './ShopPriceNotice.astro';
+import { saleAmount, salePrice, type SaleItem } from '~/utils/catalog/sales';
 
 interface Props {
   items: readonly SaleItem[];
@@ -15,12 +15,9 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
 
 {
   items.length > 0 && (
-    <div data-live-sales class="v4-scroller sale-results" role="region" aria-label={caption} tabindex="0">
+    <div class="v4-scroller sale-results" role="region" aria-label={caption} tabindex="0">
       <table class="v4-table" role="table">
-        <caption>
-          {caption} · <time datetime={items[0].observedAt}>{shanghai(items[0].observedAt)}</time>
-          （北京时间）。地区与规格在店内选择。
-        </caption>
+        <caption>{caption}</caption>
         <thead role="rowgroup">
           <tr role="row">
             <th scope="col" role="columnheader">
@@ -30,11 +27,11 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
               地区、规格与条件
             </th>
             <th scope="col" role="columnheader">
-              店铺标价
+              型号起价
             </th>
             {estimates && (
               <th scope="col" role="columnheader">
-                同价续订年估算
+                按起价估算年费
               </th>
             )}
             <th scope="col" role="columnheader">
@@ -52,11 +49,11 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
               data-region={item.region}
               data-eligibility={item.eligibility}
               data-price={item.priceMinor}
-              data-stock={item.availability}
+              data-model-id={item.modelId}
               data-month={item.months ?? 0}
             >
               <th scope="row" role="rowheader">
-                {linkDetail ? <a href={productHref(item)}>{item.title}</a> : item.title}
+                {linkDetail ? <a href={item.detailHref}>{item.title}</a> : item.title}
               </th>
               <td role="cell" class="sale-terms">
                 <strong>
@@ -71,8 +68,8 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
               </td>
               {estimates && (
                 <td role="cell" class="sale-amount sale-year">
-                  <span aria-hidden="true">同价续订年估算 </span>
-                  {item.months === 1 && item.eligibility === 'standard' ? salePrice(item.priceMinor * 12) : '—'}
+                  <span aria-hidden="true">按起价估算年费 </span>
+                  {item.months === 1 && item.eligibility === 'standard' ? saleAmount(item.priceMinor * 12) : '—'}
                 </td>
               )}
               <td role="cell" class="sale-next">
@@ -87,6 +84,7 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
           ))}
         </tbody>
       </table>
+      {assistant && <ShopPriceNotice />}
     </div>
   )
 }
@@ -162,9 +160,13 @@ const { items, caption, estimates = false, assistant = false, linkDetail = true 
     .sale-results .sale-terms {
       grid-column: 1 / -1;
     }
+    .sale-amount strong {
+      font-size: clamp(1rem, 5cqw, 1.25rem);
+    }
     .sale-year {
       grid-column: 1;
       color: var(--v4-muted);
+      white-space: normal;
       font-size: 0.875rem;
     }
     .sale-year span {

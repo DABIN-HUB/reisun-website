@@ -25,7 +25,11 @@ const categories = Object.entries(troubleshootingCategories).map(([id, title]) =
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: 'AI 订阅故障诊断' }]} />
       <h1>AI 订阅故障诊断</h1>
-      <p class="v4-lead">已扣款但权益未到账？先确认付款渠道和登录账号，再决定找谁处理。不要再次付款来测试。</p>
+      <p class="v4-lead">
+        已扣款但权益未到账？先确认付款渠道和登录账号，不要重复付款。店铺购买可先查<a href="/ai/order-help"
+          >订单与交付进度</a
+        >。
+      </p>
     </header>
     <stellar-v4-diagnosis>
       <nav id="issue-index" class="issue-index" aria-labelledby="issue-index-heading">
@@ -224,6 +228,11 @@ const categories = Object.entries(troubleshootingCategories).map(([id, title]) =
   }
   .issue-group {
     margin-block: 24px;
+  }
+  @media (scripting: enabled) {
+    stellar-v4-diagnosis:not(:defined) .issue-group:not(:target, :has(:target)) {
+      display: none;
+    }
   }
   .issue-group[hidden] {
     display: none;

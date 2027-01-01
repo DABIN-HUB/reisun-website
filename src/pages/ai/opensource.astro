@@ -12,7 +12,7 @@ const projects = [
     docs: 'README.zh-CN.md',
     href: '/ai/data',
     action: '查看数据与格式',
-    description: '核对可追溯的人民币参考报价、价格观测时间和库存状态。',
+    description: '按商品标识查找历史人民币标价、记录时间和当时的库存状态。',
     example: '用稳定商品 ID 对照目录和历史；只有同一款、同条款且有多次观测时才比较涨跌。',
   },
   {
@@ -24,7 +24,7 @@ const projects = [
     href: '/ai/embed/calculator',
     action: '打开计算器',
     description: '在浏览器比较多档订阅费用，估算 API 用量，或生成嵌入代码。',
-    example: '选用同币种、同报价口径，分别输入两款月费，切换到 12 个月对比。',
+    example: '选人民币，带入两档月卡的型号参考起价，切换到 12 个月对比预算。',
   },
   {
     id: 'mcp',
@@ -33,8 +33,8 @@ const projects = [
     revision: '46c635a45ceb35195cfb5a5ce016bc82552bd953',
     docs: 'docs/installation.md',
     href: '/ai/tools/compare',
-    action: '体验同源套餐比较',
-    description: '通过本地 stdio 查询报价、比较套餐、读取历史、估算成本、选购和诊断。',
+    action: '查看套餐比较',
+    description: '通过本地 stdio 查询价格记录、比较套餐、读取历史和估算成本。',
     example: '在已配置的 MCP 客户端调用 get_subscription_prices，先读来源和观测时间，再引用价格。不提供远程 MCP 服务。',
   },
 ];
@@ -45,8 +45,8 @@ const projects = [
     <header class="v4-intro">
       <AiBreadcrumb items={[{ text: '开源项目中心' }]} />
       <h1>开源项目中心</h1>
-      <p class="v4-lead">从核对报价，到比较成本，再到把选购信息带入自己的工具。</p>
-      <p class="v4-muted">以下项目均处于开发阶段，尚未正式发布。报价不是实时成交价，工具不代办购买。</p>
+      <p class="v4-lead">查阅历史价格、比较订阅成本，或将选购资料接入本地工具。</p>
+      <p class="v4-muted">以下项目均处于开发阶段，尚未正式发布。历史记录与型号起价用途不同，工具不代办购买。</p>
     </header>
     <ol class="project-list">
       {

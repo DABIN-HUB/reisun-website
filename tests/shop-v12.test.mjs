@@ -1,3 +1,4 @@
+import { selectSales } from './fixtures/legacy/select-sales.mjs';
 import { selectedSku, selectionUrl } from '../src/utils/catalog/sale-selection.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -7,9 +8,9 @@ import { shopSnapshot } from '../src/utils/catalog/shop-snapshot.ts';
 import { featuredItems, referenceRange, shopCategories, shopItems } from '../src/utils/catalog/shop-view.ts';
 import { landingIndexEntries, landingItems, landings } from '../src/utils/catalog/shop-landings.ts';
 import { shopHistory } from '../src/utils/catalog/shop-history.ts';
-import storefront from '../src/data/catalog/storefront-sales.json' with { type: 'json' };
+import storefront from './fixtures/legacy/storefront-sales.json' with { type: 'json' };
 import { SHOP_URL, checkDetailLink } from '../src/utils/catalog/links.ts';
-import { lowestSale, saleCatalog, salePrice, selectSales, topicSales } from '../src/utils/catalog/sales.ts';
+import { lowestSale, saleCatalog, salePrice, topicSales } from '../src/utils/catalog/sales.ts';
 
 const now = new Date('2026-12-22T03:30:00.000Z');
 
@@ -73,23 +74,30 @@ test('single snapshot observations preserve independent history and Beijing date
   }
 });
 
-test('public store quotes keep exact cents, scoped minima and the item-link trust boundary', () => {
-  const sales = saleCatalog(new Date(storefront.observedAt), { preview: true });
+test('static model prices keep exact cents, legacy anchors and the shop-only link boundary', () => {
+  const sales = saleCatalog();
+  assert.deepEqual(
+    sales.map((row) => row.id),
+    storefront.items.map((row) => row.id)
+  );
   for (const item of sales) {
-    const observed = storefront.items.find((row) => item.id === row.id);
-    assert.equal(item.priceMinor, observed?.priceMinor); // Node is not Astro preview mode.
     assert.equal(item.source, SHOP_URL);
+    assert.deepEqual(item.legacyIds, storefront.items.find((row) => row.id === item.id).legacyIds);
+    assert.equal('availability' in item || 'validUntil' in item || 'observedAt' in item, false);
   }
   const region = sales.filter(
     (item) => item.tier === 'plus' && item.region === '美国' && item.eligibility !== 'active'
   );
   assert.deepEqual(topicSales('chatgpt-plus-us', sales), region);
   assert.ok(topicSales('chatgpt-plus-renew', sales).every((item) => ['expired', 'active'].includes(item.eligibility)));
-  assert.equal(salePrice(12340), '¥123.40');
-  assert.equal(salePrice(68900), '¥689.00');
-  assert.equal(salePrice(123456), '¥1,234.56');
+  assert.equal(salePrice(12340), '¥123.40 起');
+  assert.equal(salePrice(68900), '¥689 起');
+  assert.equal(salePrice(123456), '¥1,234.56 起');
   assert.equal(checkDetailLink(SHOP_URL, SHOP_URL, 'plus-ph-account'), false);
-  assert.deepEqual(saleCatalog(new Date(storefront.validUntil)), []);
+  assert.deepEqual(
+    region.map((row) => row.priceMinor),
+    [11000]
+  );
 });
 
 test('sales exclude unavailable, missing-price and incomparable rows without inventing a fallback', () => {

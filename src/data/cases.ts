@@ -40,14 +40,14 @@ export interface CaseStudy {
   boundary: string;
 }
 
-export const caseDemoNotice = '本页面为自主设计的系统演示，使用模拟数据。';
+export const caseDemoNotice = '站内演示，使用模拟数据。';
 
 export const cases: CaseStudy[] = [
   {
     id: 'industrial-iot-monitoring',
     title: '工业物联网采集与监控平台',
     category: '工业物联网',
-    summary: '切换工位，对照采样时间和趋势，区分停机、温度告警与断线。',
+    summary: '切换工位，回看 08:35 前后的采样记录。加工中心报了超温，检测工位却没报读数。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', 'MQTT / Modbus TCP'],
     variant: 'industrial',
     label: '演示案例',
@@ -144,7 +144,7 @@ export const cases: CaseStudy[] = [
       },
       {
         title: '08:40，上料机停下',
-        description: '速度读数为 0，停机信号也到了。这里的零是一次有效采样。',
+        description: '上料速度从 08:35 的 26 件/分降到 0，同时收到停机信号。这里的零是一次有效采样。',
         highlights: ['规则关联', '处理记录', '历史区间'],
       },
     ],
@@ -159,7 +159,7 @@ export const cases: CaseStudy[] = [
     id: 'enterprise-erp',
     title: 'ERP 企业运营协同系统',
     category: '企业管理',
-    summary: '选择一张采购单，查看分批收货后还有多少待收、库存增加了多少。',
+    summary: '采购单 PO-101 收了两批货。重发第二批收货单，核对回执和库存结余。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '角色与数据权限'],
     variant: 'enterprise',
     label: '演示案例',
@@ -251,7 +251,7 @@ export const cases: CaseStudy[] = [
     id: 'contract-workflow',
     title: '合同审批与履约流程平台',
     category: '流程协同',
-    summary: '切换送审版本，核对审批人当时看到的文件、付款条款和履约计划。',
+    summary: '第二稿撤回后，审批人又打开了旧待办。切换版本，查看旧稿被拒的原因和第三稿的付款期限。',
     stack: ['Java / Spring Boot', 'Vue 3 / TypeScript', 'PostgreSQL', '流程状态机'],
     variant: 'contract',
     label: '演示案例',
@@ -347,7 +347,7 @@ export const cases: CaseStudy[] = [
       },
       {
         title: '6 月 5 日 · 法务审阅',
-        description: '第二稿加了验收清单，付款期限仍没写明。交付日期有变，这一稿随后撤回。',
+        description: '第二稿加了验收清单，付款期限仍没写明。交付延期后，业务员撤回第二稿。旧待办不再接受审批。',
         highlights: ['版本快照', '节点意见', '退回路径'],
       },
       {
@@ -368,7 +368,7 @@ export const cases: CaseStudy[] = [
     id: 'mobile-service',
     title: '小程序预约与服务管理',
     category: '小程序应用',
-    summary: '选择日期和时段，查看接待排班、剩余名额与改期处理进度。',
+    summary: '两位顾客争最后一个名额。分别回放门店确认和新时段满员，核对预约单与两天的余位。',
     stack: ['微信小程序 / TypeScript', 'Java / Spring Boot', 'PostgreSQL', 'Vue 3 管理端'],
     variant: 'mobile',
     label: '演示案例',

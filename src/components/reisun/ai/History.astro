@@ -26,14 +26,14 @@ const geometry = (days: (typeof series)[number]['days']) => {
     return (
       <details class="stellar-history" open={length === 7}>
         <summary>
-          最近 {length} 天 · {count} 个有效样本
+          截至 {days.at(-1)?.day} 的 {length} 天 · {count} 个历史样本
         </summary>
         {count === 0 ? (
           <p>这段时间没有同口径有效样本。缺测不记为零。</p>
         ) : (
           <>
             {dots.filter(Boolean).length > 1 && (
-              <svg viewBox="0 0 320 96" role="img" aria-label="每日最低核实价，缺测处断开">
+              <svg viewBox="0 0 320 96" role="img" aria-label="每日最低历史标价，缺测处断开">
                 {dots.map(
                   (dot, i) =>
                     dot && (
@@ -61,7 +61,7 @@ const geometry = (days: (typeof series)[number]['days']) => {
                   <tr>
                     <th scope="col">日期</th>
                     <th scope="col">最低</th>
-                    <th scope="col">最新</th>
+                    <th scope="col">当天最后一次</th>
                     <th scope="col">样本数</th>
                   </tr>
                 </thead>

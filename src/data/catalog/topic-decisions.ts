@@ -12,7 +12,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'ph-plus-month',
       title: '菲律宾区 ChatGPT Plus：先看币种和交付',
       answer:
-        '菲区 Plus 的官方结算金额和商城人民币参考价不是同一个数字。下单前先核对原价币种、一个月是否从兑换起算，以及店铺显示的交付方式；有日期的报价不代表当前价格。',
+        '本站的 Plus 起价适用于型号比较，不是菲律宾区专属价格。到店先看结算币种和交付方式，再确认一个月从付款日还是兑换日算起。',
       next: { href: '/ai/guides/philippines-vs-us', label: '比较两地区的账单与资格' },
     },
     {
@@ -34,7 +34,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'us-plus-invoice',
       title: '美区 ChatGPT Plus 的账单怎么看？',
       answer:
-        '美区 Plus 订阅先看付款确认页的美元标价，再核对结账是否另计销售税及最后扣款币种。本站曾记录美区 iOS 月卡参考价，不代表网页或 Google Play 的同价承诺。',
+        '美区 Plus 订阅先看付款确认页的美元标价，再核对结账是否另计销售税及最后扣款币种。本站的 Plus 起价不区分地区；iOS、网页和 Google Play 的实际扣款要分别核对。',
     },
     {
       id: 'us-plus-renewal',
@@ -56,7 +56,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'pro100-spec',
       title: 'Pro 100 官方标价与商城参考金额',
       answer:
-        'OpenAI 当前列出的 Pro 100 标价为每月 100 美元。表中的人民币是外部参考记录，不是按汇率换出来的官方实付价。商家所称 Pro 10X、卡密规格和官方 ChatGPT Pro 100 权益要分别核对。',
+        'Pro 100 的美元档位是每月 100 美元。商城的人民币参考起价按型号列出，不是按汇率折算的官方实付价。商家所称 Pro 10X、卡密规格和官方 ChatGPT Pro 100 权益要分别核对。',
       next: { href: '/ai/guides/compare-pro-tiers#pro-naming', label: '对照 Pro 档位命名' },
     },
     {
@@ -71,7 +71,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'pro200-spec',
       title: 'ChatGPT Pro 200 一个月多少钱？',
       answer:
-        '官方 Pro 200 标价为每月 200 美元；可否购买及含费总额由当前账号和购买渠道确认。外部商品写的 20X 不是官方权益保证，也不能从 20X 换算固定消息次数。',
+        'Pro 200 的美元档位是每月 200 美元；可否购买及含费总额由当前账号和购买渠道确认。外部商品写的 20X 不是官方权益保证，也不能从 20X 换算固定消息次数。',
       next: { href: '/ai/guides/compare-pro-tiers#pro-naming', label: '核对美元档与权益区别' },
     },
     {
@@ -100,7 +100,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'pro500-budget',
       title: 'ChatGPT Pro 500 的月费和使用上限',
       answer:
-        '官方 Pro 500 标价为每月 500 美元。商城人民币记录按商品和核价日另列，商家旧称 50X 不能代表当期有效价格或单位额度。',
+        'Pro 500 的美元档位是每月 500 美元。做人民币预算时看 Pro 500 本身的参考起价，不要用商家旧称 50X 去乘其他套餐的价格或用量。',
       next: { href: '/ai/guides/compare-pro-tiers#pro-naming', label: '核对 Pro 档位与速度条件' },
     },
     {
@@ -136,7 +136,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'codex-credit-spec',
       title: 'Codex Credits 从哪里买，最少可以买多少？',
       answer:
-        'Codex 积分购买前，先看套餐额度何时恢复，再在本人账号的用量设置核对最小可买规格、结算金额和期限。外部商品此前记录的 250 或 500 点只是对应规格，不证明官方最低量，也不是 API 余额。若卖家交付的是另一个账号，不能当作给本人账号加积分；未确认积分归属不付款。',
+        'Codex 积分购买前，先看套餐额度何时恢复，再在本人账号的用量设置核对最小可买规格、结算金额和期限。商城按点数包分别列出参考起价，不能把小包价格按比例换算成大包价格。点数不是 API 余额。若卖家交付的是另一个账号，不能当作给本人账号加积分；未确认积分归属不付款。',
     },
     {
       id: 'codex-credit-duration',
@@ -185,7 +185,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'go-start',
       title: 'ChatGPT Go 的开通条件和价格',
       answer:
-        '先确认实际所在地与账号能使用 Go，再从账号的升级方案查看月费、结算币种和下次扣款。目录中的记录不代表当前有货，未核实的期限定价不算月费。',
+        '先确认实际所在地与账号能使用 Go，再从账号的升级方案查看月费、结算币种和下次扣款。Go 和 Plus 的起价分别列出，比较时注意所需工具是否包含在 Go 中。',
       next: { href: 'https://help.openai.com/en/articles/11989085-what-is-chatgpt-go', label: 'OpenAI：Go 订阅与开通' },
     },
     {
@@ -201,7 +201,7 @@ export const topicDecisions: Readonly<Record<string, readonly DecisionSection[] 
       id: 'ultra-price',
       title: 'Gemini Ultra 先核实版本、期限和价格',
       answer:
-        'Google AI Ultra 的实际价格以当前地区和账号的购买页为准。外部商品写的 20X 不是对所有模型或功能的承诺；此页只保留有日期的报价信息，不把上次缺货的记录当作可买。',
+        'Google AI Ultra 的实际价格以当前地区和账号的购买页为准。商城分别列出 5x 和 200 美元档的参考起价。先核对所选档位、账期和权益，不要用一个档位的价格估算另一个档位。',
     },
     {
       id: 'ultra-family',

@@ -1,6 +1,7 @@
 ---
 import ShopLink from '~/components/reisun/ai/ShopLink.astro';
 import ShopCard from './ShopCard.astro';
+import ShopPriceNotice from './ShopPriceNotice.astro';
 import ShopTopicLinks from './ShopTopicLinks.astro';
 import ShopDirectoryControls from './ShopDirectoryControls.astro';
 import ShopLegacyLinks from './ShopLegacyLinks.astro';
@@ -25,6 +26,16 @@ const rows = directoryOrder(items).map((item) => ({
   oldCategories: [...new Set(item.legacyIds.flatMap((id) => categoriesById.get(id) ?? []))],
 }));
 const mapped = new Set(rows.flatMap(({ aliases }) => aliases));
+// Former guide-only directory links now land on the first matching specification.
+const familyAnchors = new Map<string, string>();
+if (directory) {
+  for (const [family, group] of Map.groupBy(rows, ({ item }) => {
+    const prefix = item.tier.split('-')[0];
+    return ['gemini', 'gro', 'codex'].includes(prefix) ? prefix : 'chatgpt';
+  })) {
+    familyAnchors.set(group[0].item.id, `plans-${family}`);
+  }
+}
 const options = (values: string[]) => [...new Set(values)].map((value) => ({ value, label: value }));
 const labels = {
   standard: '一般开通',
@@ -94,26 +105,28 @@ const fields = [
   {
     name: 'sort',
     label: '排序',
-    prompt: '同款低价优先',
+    prompt: '默认排序',
     options: [
-      { value: 'asc', label: '总价从低到高' },
-      { value: 'desc', label: '总价从高到低' },
+      { value: 'asc', label: '起价从低到高' },
+      { value: 'desc', label: '起价从高到低' },
     ],
   },
 ];
 ---
 
-<shop-sale-directory data-live-sales={items.length ? true : undefined} id={directory ? 'catalog-filters' : undefined}>
+<shop-sale-directory id={directory ? 'catalog-filters' : undefined}>
   {items.length > 0 && <ShopDirectoryControls {fields} count={items.length} />}
   {
     items.length ? (
       <>
-        <ul class="shop-grid" data-shop-grid aria-label="可选商品">
+        <ShopPriceNotice />
+        <ul class="shop-grid" data-shop-grid aria-label="商品规格">
           {rows.map(({ item, aliases, oldCategories }, index) => (
             <ShopCard
               eager={index === 0}
               {item}
               {aliases}
+              familyAnchor={familyAnchors.get(item.id)}
               platform={platform(item)}
               period={period(item)}
               category={oldCategories.join(' ')}
@@ -132,7 +145,7 @@ const fields = [
         <div class="inquiry">
           <>
             <ShopLink />
-            <p>这里按用途介绍套餐。请在店铺选择地区和规格，确认价格、库存与开通条件。</p>
+            <p>请在店铺选择地区和规格，确认账号开通条件。</p>
           </>
         </div>
         {directory && (
@@ -220,8 +233,7 @@ const fields = [
       const selects = [...form.querySelectorAll('select')];
       const cards = [...grid.querySelectorAll<HTMLElement>('[data-shop-card]')];
       const terms = new Map(cards.map((card) => [card, normalize(card.dataset.query ?? '').replace(/\s+/g, '')]));
-      const scoped = ['stock', 'category'] as const;
-      let scope = new URLSearchParams();
+      let oldCategory = '';
       const missingOptions = new Map<string, string>();
       const families = [...form.querySelectorAll<HTMLButtonElement>('[data-family]')];
       const counter = form.querySelector('[data-filter-count]');
@@ -234,7 +246,7 @@ const fields = [
         missingOptions.clear();
         const params = new URL(location.href).searchParams;
         family = families.find((btn) => btn.dataset.family === params.get('family'))?.dataset.family ?? '';
-        scope = new URLSearchParams(scoped.flatMap((key) => (params.has(key) ? [[key, params.get(key) ?? '']] : [])));
+        oldCategory = params.get('category') ?? '';
         search.value = (params.get('q') ?? '').slice(0, search.maxLength);
         for (const field of selects) {
           const value = params.get(field.name);
@@ -249,8 +261,6 @@ const fields = [
         const sort = selects.find((field) => field.name === 'sort')?.value;
         const active = selects.filter((field) => field.name !== 'sort' && field.value);
         const target = showHash ? document.getElementById(location.hash.slice(1))?.closest('[data-shop-card]') : null;
-        const oldCategory = scope.get('category');
-        const stock = scope.get('stock');
         const sorted = sort
           ? [...cards].sort((a, b) => (Number(a.dataset.price) - Number(b.dataset.price)) * (sort === 'asc' ? 1 : -1))
           : cards;
@@ -266,7 +276,6 @@ const fields = [
           const matches =
             !!inFamily &&
             missingOptions.size === 0 &&
-            (!stock || stock === 'IN_STOCK' || stock === 'in_stock') &&
             hasCategory &&
             tokens.every((token) => terms.get(card)?.includes(token)) &&
             active.every(
@@ -280,7 +289,7 @@ const fields = [
         if (empty) empty.hidden = count > 0;
         grid.hidden = count === 0;
         for (const btn of families) btn.setAttribute('aria-pressed', String(btn.dataset.family === family));
-        const filters = selects.filter((s) => s.value).length + missingOptions.size + scope.size;
+        const filters = selects.filter((s) => s.value).length + missingOptions.size + Number(!!oldCategory);
         if (counter) counter.textContent = filters ? '(' + filters + ')' : '';
         if (output) output.value = `${count} 款商品`;
         if (target instanceof HTMLElement && grid.contains(target)) target.scrollIntoView({ block: 'start' });
@@ -292,12 +301,13 @@ const fields = [
           ['family', family],
           ['q', search.value.trim()],
           ...selects.map((field) => [field.name, field.value || missingOptions.get(field.name) || '']),
-          ...scoped.map((key) => [key, scope.get(key) ?? '']),
+          ['category', oldCategory],
+          ['stock', ''],
         ]) {
           if (value) url.searchParams.set(key, value);
           else url.searchParams.delete(key);
         }
-        if (/^#(?:item|sale)-/.test(url.hash)) url.hash = '';
+        if (/^#(?:item|sale|plans)-/.test(url.hash)) url.hash = '';
         const changed = url.href !== location.href;
         if (changed) {
           if (replace) history.replaceState(history.state, '', url);
@@ -315,7 +325,7 @@ const fields = [
           'click',
           () => {
             family = btn.dataset.family ?? '';
-            scope = new URLSearchParams();
+            oldCategory = '';
             for (const field of selects)
               if (['tier', 'platform'].includes(field.name)) {
                 field.value = '';
@@ -364,7 +374,7 @@ const fields = [
         'reset',
         (event) => {
           event.preventDefault();
-          scope = new URLSearchParams();
+          oldCategory = '';
           missingOptions.clear();
           typingEntry = false;
           family = '';
@@ -376,7 +386,9 @@ const fields = [
         { signal }
       );
       empty?.querySelector('[data-shop-clear]')?.addEventListener('click', () => form.reset(), { signal });
+      window.addEventListener('pageshow', restoreAndPaint, { signal });
       window.addEventListener('popstate', restoreAndPaint, { signal });
+      document.addEventListener('astro:page-load', restoreAndPaint, { signal });
       window.addEventListener('hashchange', () => paint(true), { signal });
     }
 
@@ -438,7 +450,8 @@ const fields = [
   }
   shop-sale-directory {
     display: grid;
-    gap: 0.95rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
     scroll-margin-top: 5.75rem;
   }
   .shop-grid {

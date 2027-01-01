@@ -16,7 +16,7 @@ const { wechat, email, qrImage } = stellarBrand.support;
     <button type="button" class="support-copy" data-channel="微信号" hidden>复制微信号</button>
   </div>
   <div class="support-row">
-    <p>邮箱：<span data-support-email>{email}</span></p>
+    <p>邮箱：<span data-support-email>{email.split('@')[0]}<wbr />@{email.split('@')[1]}</span></p>
     <button type="button" class="support-email-copy" data-channel="邮箱" hidden>复制邮箱</button>
   </div>
   <p class="support-status" role="status" aria-live="polite" aria-atomic="true"></p>

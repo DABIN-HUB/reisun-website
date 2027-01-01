@@ -74,7 +74,7 @@ import { stations, sampleTime } from '~/data/demos';
             </dl>
             <p>
               {offline
-                ? '08:30 的值可以查历史。08:35 以后没有新读数，不能用 0 填补空档。'
+                ? '08:30 的合格率为 99%。08:35 和 08:40 都没读到数据，不能填 0，也不能沿用 99%。'
                 : i === 0
                   ? '08:40 收到了停机信号和速度 0。设备停机时通信仍然正常。'
                   : '08:35 读到原始值 780，乘以 0.1 后为 78 °C。超温告警不影响这次读数的有效性。'}
@@ -83,6 +83,9 @@ import { stations, sampleTime } from '~/data/demos';
           <details>
             <summary>查看采样记录</summary>
             <table>
+              <caption>
+                {label} · {metric} · {offline ? '断线后保留缺测记录' : '每 5 分钟一条'}
+              </caption>
               <thead>
                 <tr>
                   <>
@@ -113,6 +116,11 @@ import { stations, sampleTime } from '~/data/demos';
     width: 100%;
     text-align: left;
     font-size: 14px;
+  }
+  caption {
+    text-align: left;
+    color: var(--corp-muted);
+    padding-block: 8px;
   }
   th,
   td {

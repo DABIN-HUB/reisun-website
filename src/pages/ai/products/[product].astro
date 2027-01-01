@@ -1,12 +1,11 @@
 ---
-import { BUILD_AT } from 'virtual:stellar-build';
 import AiLayout from '~/layouts/AiLayout.astro';
 import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import ShopPriceTable from '~/components/reisun/ai/ShopPriceTable.astro';
 import ShopTopicHero from '~/components/reisun/ai/ShopTopicHero.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { catalog, products } from '~/utils/catalog/site';
-import { saleCatalog, lowestSale } from '~/utils/catalog/sales';
+import { saleCatalog } from '~/utils/catalog/sales';
 import { tierLabels } from '~/utils/catalog/shop-view';
 import { shanghai } from '~/utils/catalog/prices';
 import type { Product } from '~/utils/catalog/schema';
@@ -17,9 +16,7 @@ export function getStaticPaths() {
 const { product } = Astro.props as { product: Product };
 const plans = catalog.plans.filter(({ productId }) => productId === product.id);
 const regions = { PH: '菲律宾', US: '美国' } as const;
-const items = saleCatalog(new Date(BUILD_AT), {
-  preview: import.meta.env.MODE === 'preview' && (import.meta.env.SITE_ENV ?? process.env.SITE_ENV) !== 'production',
-}).filter((item) =>
+const items = saleCatalog().filter((item) =>
   plans.some(
     (plan) =>
       (plan.tier === item.tier || plan.tier === tierLabels[item.tier]) &&
@@ -35,7 +32,6 @@ const items = saleCatalog(new Date(BUILD_AT), {
   )
 );
 const onlyTier = new Set(items.map(({ tier }) => tier)).size === 1 ? items[0].tier : undefined;
-const main = lowestSale(items);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -49,13 +45,7 @@ const schema = {
   <StructuredData slot="head" schema={schema} />
   <article class="v4-wrap product-page">
     <AiBreadcrumb items={[{ text: '商品目录', href: '/ai/products' }, { text: product.name }]} />
-    <ShopTopicHero
-      title={product.name}
-      description={product.summary}
-      item={main ?? items[0]}
-      tier={onlyTier}
-      options={items}
-    />
+    <ShopTopicHero title={product.name} description={product.summary} item={items[0]} tier={onlyTier} options={items} />
     <section id="topic-prices">
       <h2>规格与购买条件</h2>
       {items.length > 0 && <ShopPriceTable {items} caption={product.name} landing />}

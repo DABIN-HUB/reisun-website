@@ -7,10 +7,9 @@ import ToolNav from '~/components/reisun/ai/ToolNav.astro';
 import SaleRows from '~/components/reisun/ai/SaleRows.astro';
 import PlanMatrix from '~/components/reisun/ai/PlanMatrix.astro';
 import PlusRegionSales from '~/components/reisun/ai/PlusRegionSales.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
 import { saleCatalog } from '~/utils/catalog/sales';
 
-const sales = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' });
+const sales = saleCatalog();
 const subscription = sales.filter(
   (item) => item.tier !== 'plus' && item.months !== null && item.eligibility === 'standard'
 );
@@ -31,7 +30,7 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
       {
         sales.length > 0 ? (
           <a href="#comparison-reference" data-stellar-event="plan_compare_use">
-            查看各地区价格 ↓
+            查看型号起价与地区条件 ↓
           </a>
         ) : (
           <div class="v4-actions">
@@ -48,13 +47,13 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
       {
         sales.length > 0 ? (
           <>
-            <h2 id="comparison-reference">按地区与规格查价</h2>
-            <p class="v4-muted">按账号地区和开通条件选规格，下单与售后在店铺完成。</p>
+            <h2 id="comparison-reference">型号起价与地区条件</h2>
+            <p class="v4-muted">地区只说明开通条件，型号起价不是地区专属报价。请到店选择规格并确认实付金额。</p>
             <PlusRegionSales items={sales} />
             {subscription.length > 0 && (
               <>
                 <h3>其他订阅套餐</h3>
-                <SaleRows items={subscription} caption="现售订阅 · 年估算按同价计算，不是年卡报价" estimates />
+                <SaleRows items={subscription} caption="年预算按月卡参考起价乘以 12 估算，不是年卡报价" estimates />
               </>
             )}
             {limited.length > 0 && (
@@ -66,7 +65,7 @@ const limited = sales.filter((item) => item.months !== null && item.eligibility 
             {points.length > 0 && (
               <>
                 <h3>点数包（非月卡）</h3>
-                <SaleRows items={points} caption="按点数规格显示总价" />
+                <SaleRows items={points} caption="每包参考起价，按点数规格分别计算" />
               </>
             )}
           </>

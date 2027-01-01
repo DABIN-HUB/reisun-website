@@ -2,7 +2,8 @@
 import { providerSources } from '~/utils/catalog/shop-landings';
 import ShopSaleArt from './ShopSaleArt.astro';
 import ShopPurchase from './ShopPurchase.astro';
-import { lowestSale, salePrice, type SaleItem } from '~/utils/catalog/sales';
+import ShopPriceNotice from './ShopPriceNotice.astro';
+import { salePrice, type SaleItem } from '~/utils/catalog/sales';
 
 const { items } = Astro.props as { items: readonly SaleItem[] };
 
@@ -13,10 +14,9 @@ const plans = [
   { id: 'pro200', label: 'ChatGPT Pro 200', tier: 'pro200', slug: 'chatgpt-pro-200' },
   { id: 'pro500', label: 'ChatGPT Pro 500', tier: 'pro500', slug: 'chatgpt-pro-500' },
 ] as const;
-const selected = plans.map(({ tier }) => {
-  const monthly = items.filter((item) => item.tier === tier && item.months === 1 && item.eligibility === 'standard');
-  return { item: lowestSale(monthly), multiple: monthly.length > 1 };
-});
+const selected = plans.map(({ tier }) => ({
+  item: items.find((item) => item.modelId === tier && item.months === 1 && item.eligibility === 'standard'),
+}));
 
 const rows = [
   {
@@ -100,23 +100,15 @@ const rows = [
         {
           selected.some(({ item }) => item) && (
             <tr data-monthly>
-              <th scope="row">
-                月费
-                <br />
-                地区
-              </th>
+              <th scope="row">月卡起价</th>
               {plans.map((p, i) => {
-                const { item, multiple } = selected[i];
+                const { item } = selected[i];
                 return (
                   <td data-plan={p.id}>
                     {item ? (
-                      <>
-                        <span data-live-sales>
-                          <strong class="matrix-price">{salePrice(item.priceMinor)}</strong>
-                          {multiple && ' 起'}
-                        </span>{' '}
-                        <small data-live-sales>{item.region} · 1 个月</small>
-                      </>
+                      <strong class="matrix-price" data-plan-reference>
+                        {salePrice(item.priceMinor)}
+                      </strong>
                     ) : items.some(({ tier }) => tier === p.tier) ? (
                       <a href="#comparison-reference">查看其余规格</a>
                     ) : (
@@ -137,12 +129,12 @@ const rows = [
                 return (
                   <td data-plan={p.id}>
                     {item ? (
-                      <>
-                        <span data-live-sales>
-                          <strong class="delivery">{item.delivery}</strong>
-                          {item.condition}
-                        </span>
-                      </>
+                      <span data-plan-reference>
+                        <strong class="delivery">
+                          {item.region} · {item.delivery}
+                        </strong>
+                        {item.condition}
+                      </span>
                     ) : (
                       '查看账号内的订阅条件。'
                     )}
@@ -165,6 +157,7 @@ const rows = [
       </tbody>
     </table>
   </div>
+  {selected.some(({ item }) => item) && <ShopPriceNotice />}
   <section id="plan-upgrade" class="v4-section v4-body">
     <h2>什么时候值得升级？</h2>
     <p>平时只问问题、改短文，可以先看 Go。需要 Codex Cloud 的话，Go 不含这项功能，请先确认自己的 Plus 账号能否使用。</p>
@@ -208,8 +201,8 @@ const rows = [
             const same = first && second && first.textContent === second.textContent;
             const noMonthly =
               row.hasAttribute('data-monthly') &&
-              !first?.querySelector('[data-live-sales]') &&
-              !second?.querySelector('[data-live-sales]');
+              !first?.querySelector('[data-plan-reference]') &&
+              !second?.querySelector('[data-plan-reference]');
             row.hidden = noMonthly || (differences.checked && Boolean(same));
             if (!row.hidden) visibleRows++;
           }
@@ -235,14 +228,21 @@ const rows = [
       line-height: 1.55;
     }
   }
-  [data-matrix-controls][inert] {
-    display: none;
+  @media (scripting: none) {
+    [data-matrix-controls][inert] {
+      display: none;
+    }
+    [data-matrix-controls][inert] + .matrix-scroll table {
+      min-width: 56rem;
+    }
   }
   [data-matrix-summary] {
     min-height: 1lh;
   }
-  [data-matrix-controls][inert] + .matrix-scroll table {
-    min-width: 56rem;
+  @media (scripting: enabled) {
+    [data-matrix-controls][inert] + .matrix-scroll [data-plan]:not([data-plan='go'], [data-plan='plus']) {
+      display: none;
+    }
   }
   .matrix-scroll th a:not([data-purchase]) {
     display: inline-flex;
@@ -269,9 +269,6 @@ const rows = [
   }
   .matrix-scroll thead th {
     vertical-align: bottom;
-  }
-  .matrix-scroll small {
-    display: block;
   }
   [data-matrix-controls] {
     display: grid;

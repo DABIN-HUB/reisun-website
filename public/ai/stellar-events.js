@@ -24,13 +24,8 @@
       const name = action?.dataset.stellarEvent;
       if (name === 'product_purchase_click') {
         const { saleId, saleMinor } = action.dataset;
-        const validity = action.closest('[data-stellar]')?.querySelector('sale-validity');
-        const now = Date.now();
         if (
-          validity &&
-          !validity.hasAttribute('data-preview') &&
-          now >= Date.parse(validity.dataset.start) &&
-          now < Date.parse(validity.dataset.end) &&
+          action.dataset.purchase === 'store' &&
           saleId &&
           Number.isSafeInteger(Number(saleMinor)) &&
           Number(saleMinor) > 0

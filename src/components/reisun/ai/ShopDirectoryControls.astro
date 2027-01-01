@@ -32,6 +32,7 @@ const { fields, count } = Astro.props;
   </div>
   <details>
     <summary>地区、资格与排序 <span data-filter-count></span></summary>
+    <p>地区只用于筛选开通条件，型号起价不代表地区专属报价。</p>
     <div class="advanced">
       {
         fields
@@ -52,7 +53,7 @@ const { fields, count } = Astro.props;
   </details><div class="form-footer">
     <output aria-live="polite" aria-atomic="true">{count} 款商品</output>
     <label
-      ><span>按总价排序</span><select name="sort"
+      ><span>按起价排序</span><select name="sort"
         ><option value="">{fields.find((field) => field.name === 'sort')?.prompt}</option>{
           fields
             .find((field) => field.name === 'sort')
@@ -183,6 +184,10 @@ const { fields, count } = Astro.props;
     font-weight: 650;
     width: fit-content;
   }
+  details p {
+    color: #475467;
+    font-size: 0.875rem;
+  }
   .advanced {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -196,7 +201,7 @@ const { fields, count } = Astro.props;
   }
   @media (max-width: 800px) {
     form {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 5px;
       padding: 10px;
     }

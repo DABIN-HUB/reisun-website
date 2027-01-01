@@ -21,8 +21,8 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { caseStudy } = Astro.props;
 const [reading, question, diagram] = {
   industrial: ['停机和断线，差在最后一条记录', '网关在线，为什么还会漏读？', '一条读数怎样到达看板'],
-  enterprise: ['这张采购单怎样影响库存？', '同一批货提交两次怎么办？', '从采购单查到库存流水'],
-  contract: ['付款期限在哪一稿写清了？', '同名的附件，怎么找回审批原文？', '文件、审批和付款计划'],
+  enterprise: ['收货与库存对账', '同一批货提交两次怎么办？', '从采购单查到库存流水'],
+  contract: ['撤回旧稿后，审批意见归谁？', '同名的附件，怎么找回审批原文？', '文件、审批和付款计划'],
   mobile: ['改期时，原来的名额何时放出？', '两个人抢最后一个名额', '顾客和店员看到的预约进度'],
 }[caseStudy.variant];
 const nextCase = cases[(cases.findIndex((item) => item.id === caseStudy.id) + 1) % cases.length];
@@ -51,10 +51,7 @@ const metadata = {
         <a class="corp-link" href="#screens">读懂示例</a><a class="corp-link" href="#background">设计思路</a><a
           class="corp-link"
           href="#features">功能清单</a
-        ><a class="corp-link" href="#architecture">技术架构</a><a class="corp-link" href="#value">适用范围</a><a
-          class="corp-link"
-          href="/contact">咨询开发</a
-        >
+        ><a class="corp-link" href="#architecture">技术架构</a><a class="corp-link" href="#value">适用范围</a>
       </nav>
       <section id="screens" class="screens" data-kind={caseStudy.variant} aria-labelledby="screens-title">
         <CaseStage project={caseStudy} />
@@ -97,8 +94,11 @@ const metadata = {
             ) : caseStudy.variant === 'mobile' ? (
               <article>
                 <>
-                  <h3>先确认新位，再交还旧位</h3>
-                  <p>申请不会占用第二个名额。门店确认时要再查一次余位；如果新时段已经满员，顾客仍可按原时间到店。</p>
+                  <h3>最后一位给了谁？</h3>
+                  <p>
+                    次日 13:00 只剩一位。若门店先确认另一位顾客，余位从 1 变成 0。A-0610 改期失败，6 月 10 日 16:00
+                    的原预约仍有效。
+                  </p>
                   <a class="corp-link" href="#demo">
                     回放 A-0610 的改期过程
                   </a>
@@ -292,10 +292,6 @@ const metadata = {
   }
   .screens[data-kind='mobile'] {
     --accent: #6246a0;
-  }
-  .screens article {
-    border-left: 2px solid var(--corp-line);
-    padding-left: 16px;
   }
   .screens article h3 {
     font-size: 17px;

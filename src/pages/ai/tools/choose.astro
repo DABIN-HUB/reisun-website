@@ -5,11 +5,10 @@ import AiBreadcrumb from '~/components/reisun/ai/AiBreadcrumb.astro';
 import AncillaryFrame from '~/components/reisun/ai/AncillaryFrame.astro';
 import ToolNav from '~/components/reisun/ai/ToolNav.astro';
 import SaleRows from '~/components/reisun/ai/SaleRows.astro';
-import { BUILD_AT } from 'virtual:stellar-build';
 import { saleCatalog } from '~/utils/catalog/sales';
-import { tierLabels } from '~/utils/catalog/shop-view';
+import { tierLabels } from '~/utils/catalog/tiers';
 
-const items = saleCatalog(new Date(BUILD_AT), { preview: import.meta.env.MODE === 'preview' });
+const items = saleCatalog();
 const regions = [...new Set(items.map(({ region }) => region))].filter(
   (region) => !['多地区', '按账号条件'].includes(region)
 );
@@ -17,7 +16,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
 
 <AiLayout
   title="AI 会员怎么选？按用途比较套餐与预算"
-  description="从问答、文件分析、编程和 Google 文档等用途比较套餐，核对地区与续费条件。有店铺标价时可按预算筛选。"
+  description="从问答、文件分析、编程和 Google 文档等用途比较套餐，核对地区与续费条件。按型号参考起价筛选月费预算。"
   index
 >
   <AncillaryFrame>
@@ -28,7 +27,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         {
           items.length ? (
             <>
-              填好预算和用途，再选地区和账号类型。也可以直接<a href="/ai/products">查看全部套餐</a>。
+              按型号起价估算月费，地区只用来筛选开通条件。也可以直接<a href="/ai/products">查看全部套餐</a>。
             </>
           ) : (
             '按用途展开比较。可以同时打开几项，看看哪一档能解决你遇到的问题。'
@@ -38,9 +37,11 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
     </header>
     {
       items.length ? (
-        <stellar-v4-chooser data-live-sales>
-          <form hidden data-shop-controls data-assistant="yes" novalidate>
-            <p data-progress class="progress" aria-live="polite" />
+        <stellar-v4-chooser>
+          <form inert data-shop-controls data-assistant="yes" novalidate>
+            <p data-progress class="progress" aria-live="polite">
+              第 1 步 / 共 2 步
+            </p>
             <fieldset data-question>
               <legend tabindex="-1">预算和用途</legend>
               <p>留空不限预算，填 0 元只考虑免费方案。月费预算不含点数包或多月套餐。</p>
@@ -124,12 +125,12 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
             <h2 id="choose-results" tabindex="-1">
               按条件查看套餐
             </h2>
-            <p>结果仅按你填写的条件筛选，不代表账号已具备购买、优惠或续费资格。</p>
+            <p>型号起价不是地区专属报价。购买、优惠或续费资格请在店铺确认。</p>
             <output data-result-message aria-live="polite" />
             <label data-show-control hidden>
               <input type="checkbox" data-show-all /> 显示全部规格和筛选原因
             </label>
-            <SaleRows items={items} caption="店铺标价与账号条件" assistant />
+            <SaleRows items={items} caption="型号参考起价与账号条件" assistant />
             <p>
               <a href="/ai/products">查看全部套餐</a> · <a href="/ai/tools/compare#plan-matrix">比较 Go、Plus 和 Pro</a>
             </p>
@@ -182,7 +183,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       <p>想想上一次用到一半被打断，是文件太大、次数用完，还是缺少某个工具？选月卡时先看它能否解决这个问题。</p>
       <ul>
         <li>每周只润色几次短文，免费额度够用就可以继续用。</li>
-        <li>长任务经常因额度中断，可以对比 Plus 和 Pro 100 在同一地区的月费。</li>
+        <li>长任务经常因额度中断，先用 Plus 和 Pro 100 的起价估算升级成本，再到店核对同地区月费。</li>
       </ul>
       <dl class="choose-advice">
         <div><dt>首次开通</dt><dd>排除仅限续费或指定优惠的套餐。</dd></div>
@@ -263,7 +264,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
                 : budget === 0 || (budget !== undefined && d.month === '1' && Number(d.price) > budget)
                   ? budget === 0
                     ? '不是免费方案'
-                    : '月价超预算'
+                    : '起价超预算'
                   : eligibility && (restricted || eligibility === 'active') && eligibility !== d.eligibility
                     ? '限定资格不符'
                     : d.eligibility === 'paid' && ['new', 'expired'].includes(eligibility)
@@ -291,7 +292,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
               ? `不符合：${mismatch}`
               : guidance.length
                 ? guidance.join('；')
-                : (reasons[d.tier ?? ''] ?? (d.tier?.startsWith('pro') ? '高频编程与分析' : '按月费和地区比较'));
+                : (reasons[d.tier ?? ''] ?? (d.tier?.startsWith('pro') ? '高频编程与分析' : '按起价和开通条件比较'));
           const purchase = row.querySelector<HTMLElement>('[data-purchase="store"]');
           if (purchase) purchase.hidden = Boolean(mismatch);
         }
@@ -323,11 +324,11 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
         rows[0]?.parentElement?.append(...matches, ...excluded);
         message.value = matched
           ? limited
-            ? `共 ${matched} 项，先看不同套餐的低价月卡。到店后选择同一地区和规格。`
+            ? `共 ${matched} 项，先看不同套餐的月卡起价。到店后确认地区和规格。`
             : `共 ${matched} 项候选。到店后核对地区、规格和账号要求。`
           : budget === 0
             ? '当前没有符合条件的 0 元套餐。先试免费方案，或调整筛选。'
-            : '暂无匹配的有效报价。可返回调整，或查看其他套餐。';
+            : '没有符合条件的套餐。可返回调整，或查看其他套餐。';
         if (showControl)
           showControl.hidden = !rows.length || (matched === rows.length && !limited && !showAll?.checked);
         const table = results.querySelector<HTMLElement>('.sale-results');
@@ -384,7 +385,7 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
       );
       showAll?.addEventListener('change', renderMatches, { signal });
       if (!rows.length) return;
-      form.hidden = false;
+      form.inert = false;
       render(false);
     }
     disconnectedCallback() {
@@ -395,6 +396,16 @@ const regions = [...new Set(items.map(({ region }) => region))].filter(
 </script>
 
 <style>
+  @media (scripting: enabled) {
+    form[inert] + [data-results] {
+      display: none;
+    }
+  }
+  @media (scripting: none) {
+    form[inert] {
+      display: none;
+    }
+  }
   .task-picker h2 {
     margin-bottom: 1rem;
   }

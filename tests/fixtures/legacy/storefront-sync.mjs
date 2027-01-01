@@ -1,22 +1,20 @@
 import { createHash } from 'node:crypto';
 import { open, readFile, rename, unlink } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
-import { SHOP_URL } from '../src/utils/catalog/links.ts';
+import { SHOP_URL } from '../../../src/utils/catalog/links.ts';
 import identities from './storefront-identities.json' with { type: 'json' };
 import {
   BuyerError,
   categoryByTier,
   checkSource,
   parseCard,
-  readStorefront,
   reviewedDetails,
   validPrice,
 } from './storefront-buyer.mjs';
-export { parseCard, readBuyerPage, groupCards, deniedFromCards } from './storefront-buyer.mjs';
+export { parseCard, groupCards, deniedFromCards } from './storefront-buyer.mjs';
 
-const file = 'src/data/catalog/storefront-sales.json';
+const file = 'tests/fixtures/legacy/storefront-sales.json';
 const day = 86_400_000;
 const renewal = 6 * 60 * 60 * 1000;
 const inStock = (item) => item.availability === 'IN_STOCK';
@@ -134,7 +132,7 @@ function failure(error, count = 0, deniedIds = []) {
 }
 
 // A single verified batch powers both the diff and the immutable JSON candidate.
-export async function acquire(old, { catalog, read = readStorefront, clock = Date.now } = {}) {
+export async function acquire(old, { catalog, read, clock = Date.now } = {}) {
   const denied = new Set();
   let count = 0;
   try {
@@ -168,7 +166,7 @@ export async function acquire(old, { catalog, read = readStorefront, clock = Dat
     if (withdrawn) {
       if (!candidate.items.every((i) => i.availability === 'OUT_OF_STOCK'))
         throw new BuyerError('incomplete', 'not-all-explicit');
-      // readStorefront launches a new isolated browser for the confirmation.
+      // Replay a second independent fixture.
       const confirmation = await observe();
       if (!isDeepStrictEqual(confirmation.items, candidate.items))
         throw new BuyerError('incomplete', 'withdrawal-conflict');
@@ -232,41 +230,3 @@ export async function replaceSnapshot(file, candidate, old, clock = Date.now) {
     if (!published) await unlink(temp);
   }
 }
-
-async function main(args) {
-  const json = args.includes('--json');
-  const write = args.includes('--write');
-  let result;
-  try {
-    const rest = args.filter((a) => !['--json', '--dry-run', '--write'].includes(a));
-    if (
-      (write && (json || args.includes('--dry-run') || rest.length)) ||
-      (rest.length && (rest.length !== 2 || rest[0] !== '--baseline' || !rest[1] || rest[1].startsWith('--')))
-    )
-      throw new BuyerError('invalid', 'arguments');
-    const catalog = await readBaseline();
-    const old = rest.length ? await readBaseline(rest[1]) : catalog;
-    result = await acquire(old, { catalog });
-    if (write && result.candidate) await replaceSnapshot(file, result.candidate, old);
-  } catch (error) {
-    result = failure(error);
-  }
-  if (json) console.log(JSON.stringify(result));
-  else if (!result.candidate)
-    console.error('停止同步', result.status, result.reason, result.key ?? '', result.deniedIds ?? []);
-  else {
-    console.table(result.changes);
-    console.log(
-      '公开商品',
-      result.count,
-      '可售',
-      result.candidate.items.filter(inStock).length,
-      '变动',
-      result.changes.length,
-      result.status
-    );
-  }
-  if (!result.candidate) process.exitCode = 2;
-  else if (!json && !write && result.status !== 'unchanged') process.exitCode = 1;
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
